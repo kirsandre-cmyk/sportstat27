@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>СпортСтат 27 — открытая статистика EA FC 27 · NHL 27 · NBA 2K27</title>
+<meta name="description" content="Полная открытая статистика EA FC 27, EA NHL 27 и NBA 2K27: турнирные таблицы, группы, плей-офф, бомбардиры, чемпионаты, рекорды, прогнозы. Все данные доступны без регистрации.">
+<meta name="author" content="СпортСтат 27">
+<meta name="keywords" content="EA FC 27,NHL 27,NBA 2K27,статистика,турнирная таблица,бомбардиры,открытые данные">
+<meta property="og:title" content="СпортСтат 27 — открытая статистика">
+<meta property="og:description" content="Турнирные таблицы, бомбардиры, плей-офф, рекорды и прогнозы по EA FC 27, EA NHL 27 и NBA 2K27. Все данные открыты.">
+<meta property="og:site_name" content="СпортСтат 27">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2322d3ee'/%3E%3Ctext x='16' y='22' font-family='system-ui' font-size='15' font-weight='700' text-anchor='middle' fill='%23041014'%3ECC%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar__inner">
+    <a class="brand" href="#/">
+      <span class="brand__logo">СС</span>
+      <span class="brand__text">
+        <strong>СпортСтат 27</strong>
+        <small>EA FC · NHL · NBA 2K</small>
+      </span>
+    </a>
+
+    <nav class="mainnav" id="mainnav">
+      <a href="#/" data-nav="overview">Обзор</a>
+      <a href="#/countries" data-nav="countries">Страны</a>
+      <a href="#/players" data-nav="players">Игроки</a>
+      <a href="#/analytics" data-nav="analytics">Аналитика</a>
+      <a href="#/data" data-nav="data">Данные</a>
+    </nav>
+
+    <div class="topbar__side">
+      <button class="searchbtn" id="searchOpen" type="button" aria-label="Поиск по всем данным">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span>Поиск по данным</span>
+        <kbd>/</kbd>
+      </button>
+      <div class="badge-count" id="topCount" title="Всего таблиц в открытом доступе">780 таблиц</div>
+      <button class="iconbtn" id="themeToggle" type="button" aria-label="Переключить тему">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="i-sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+      </button>
+      <button class="iconbtn burger" id="burger" type="button" aria-label="Меню">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="app" class="app">
+  <div class="loading">
+    <div class="loading__spinner"></div>
+    <p>Загрузка статистики…</p>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <p><strong>СпортСтат 27</strong> · открытая статистика по EA FC 27, EA NHL 27 и NBA 2K27</p>
+    <p class="muted" id="footStats">Данные: публичный API · обновлено —</p>
+  </div>
+</footer>
+
+<div class="searchmodal" id="searchModal" hidden>
+  <div class="searchmodal__backdrop" data-close></div>
+  <div class="searchmodal__panel" role="dialog" aria-label="Поиск по данным">
+    <div class="searchmodal__head">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="searchInput" type="text" placeholder="Команда, игрок, турнир, таблица…" autocomplete="off">
+      <button class="iconbtn" data-close type="button" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="searchmodal__hints" id="searchHints">
+      <span>Например: <button type="button" data-q="Real Madrid">Real Madrid</button>, <button type="button" data-q="Ламин Ямаль">Ламин Ямаль</button>, <button type="button" data-q="Лига чемпионов">Лига чемпионов</button></span>
+    </div>
+    <div class="searchmodal__results" id="searchResults"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
