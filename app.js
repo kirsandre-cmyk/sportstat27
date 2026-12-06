@@ -1,28 +1,32 @@
-/* ============================================================
+/* =========================================================
    СпортСтат 27 — открытая статистика
-   Одностраничное приложение (vanilla JS), данные: data/data.json
-   ============================================================ */
+   SPA без зависимостей. Навигация: Игра → Сезон → Раздел → Таблица
+   Данные: data/data.json (или window.__SPORTSTAT_DATA__ в автономной сборке)
+   ========================================================= */
 (() => {
   'use strict';
 
+  /* ---------------- утилиты ---------------- */
   const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const app = $('#app');
 
-  /* ---------------- утилиты ---------------- */
   const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
-  const hasData = (t) => t.r.length > 0;
   const fmt = (v) => {
     if (v === null || v === undefined || v === '') return '—';
     if (isNum(v)) return v.toLocaleString('ru-RU', { maximumFractionDigits: 2 });
     return String(v);
   };
   const plural = (n, one, few, many) => {
-    const m10 = n % 10, m100 = n % 100;
+    const a = Math.abs(n), m10 = a % 10, m100 = a % 100;
     if (m10 === 1 && m100 !== 11) return one;
     if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
     return many;
   };
+  const clean = (s) => String(s || '').replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '').trim();
+  const initials = (name) => String(name || '?').split(/\s+/).slice(0, 2).map((w) => (w[0] || '').toUpperCase()).join('');
+
   const GAME_IDS = ['fc27', 'nhl27', 'nba2k27'];
   const GAME_NAME = { fc27: 'EA FC 27', nhl27: 'EA NHL 27', nba2k27: 'NBA 2K27' };
   const GAME_ACCENT = { fc27: '#22d3ee', nhl27: '#60a5fa', nba2k27: '#f59e0b' };
@@ -33,19 +37,15 @@
   };
   const SEC_ORDER = [
     'Участники СЛ', 'Группы', 'Плей-офф', 'Мини-турнир', 'Общий топ-5', 'Лига чемпионов', 'Лига Европы',
-    'Лига конференций', 'Чемпионаты', 'Ростеры', 'NBA Standings', 'Standings by Division', 'NBA Cup',
-    'Плей-офф', 'Плей-офф NBA', 'Season Awards', 'Award Races', 'Player of the Month', 'Player of the Week',
-    'Rookie of the Month', 'All-Star Voting', 'All-Star Game', 'League Leaders', 'Rookie Leaders', 'By Position',
-    'Team Stats', 'Power Rankings', 'Home/Away Records', 'Monthly Records', '40-Point Performances',
-    'Triple-Doubles Leaders', 'Play-in Tournament', 'Rosters', 'NBA — Новости', 'Новости',
-    'Новости (все сезоны)', 'Лучшие матчи', 'Лучшие матчи (все сезоны)', 'Страны', 'Рейтинг',
-    'Исторические таблицы', 'Зал славы', 'MVP-трекер', 'Награды',
+    'Лига конференций', 'Чемпионаты', 'Ростеры', 'Новости', 'Лучшие матчи', 'Страны', 'Рейтинг',
+    'Исторические таблицы', 'Зал славы', 'MVP-трекер', 'Награды', 'Новости (все сезоны)', 'Лучшие матчи (все сезоны)',
   ];
   const SEC_ORDER_BY_GAME = {
     nba2k27: ['NBA Standings', 'Standings by Division', 'NBA Cup', 'Плей-офф', 'Season Awards', 'Award Races',
       'Player of the Month', 'Player of the Week', 'Rookie of the Month', 'All-Star Voting', 'All-Star Game',
       'League Leaders', 'Rookie Leaders', 'By Position', 'Team Stats', 'Power Rankings', 'Home/Away Records',
-      'Monthly Records', '40-Point Performances', 'Triple-Doubles Leaders', 'Play-in Tournament', 'Rosters'],
+      'Monthly Records', '40-Point Performances', 'Triple-Doubles Leaders', 'Play-in Tournament', 'Rosters',
+      'NBA — Новости'],
     nhl27: ['Турнирная', 'Бомбардиры', 'Игроки'],
   };
   const secOrder = (g) => [...(SEC_ORDER_BY_GAME[g] || []), ...SEC_ORDER];
@@ -56,179 +56,17 @@
     score1: 'Счёт хозяев', score2: 'Счёт гостей', homeGoals: 'Голы хозяев', awayGoals: 'Голы гостей',
     team1: 'Команда 1', team2: 'Команда 2', aggScore: 'Общий счёт', result: 'Результат',
     pointsFor: 'Очки за', pointsAgainst: 'Очки против', value: 'Значение', note: 'Примечание',
+    winPct: '% побед', perMatch: 'За игру', avgRating: 'Средняя оценка', cleanSheets: 'Сухари',
   };
   const labelOf = (c) => LABEL_FIX[c[0]] || c[1];
 
-  /* ---------------- состояние ---------------- */
-  const S = {
-    data: null,
-    idx: null,
-    view: 'overview',
-    game: 'fc27',
-    season: 'all',
-    q: '',
-    showEmpty: false,
-    open: new Set(),
-    table: { sort: null, q: '', hidden: new Set(), metric: null, limit: 400 },
-  };
-
-  /* ---------------- загрузка ---------------- */
-  function boot(d) {
-    S.data = d;
-    buildIndex();
-    window.addEventListener('hashchange', route);
-    route();
-    $('#topCount').textContent = d.stats.tables + ' ' + plural(d.stats.tables, 'таблица', 'таблицы', 'таблиц');
-    $('#footStats').textContent = `Данные: ${d.meta.source} · снимок от ${d.meta.generated} · ${d.stats.rows.toLocaleString('ru-RU')} строк`;
-  }
-
-  if (window.__SPORTSTAT_DATA__) {
-    // автономная сборка: даём модулю инициализироваться целиком
-    setTimeout(() => boot(window.__SPORTSTAT_DATA__), 0);
-  } else {
-    fetch('data/data.json')
-      .then((r) => r.json())
-      .then(boot)
-      .catch((e) => {
-        app.innerHTML = `<div class="empty">Не удалось загрузить данные: ${esc(e.message)}<br><br>
-          <a class="btn" href="data/data.json" download>Скачать data.json</a></div>`;
-      });
-  }
-
-  function buildIndex() {
-    const d = S.data;
-    const byId = new Map();
-    const byGame = {};
-    for (const g of GAME_IDS) byGame[g] = { sections: new Map(), tables: [], rows: 0 };
-    const players = new Map();
-
-    for (const t of d.tables) {
-      byId.set(t.i, t);
-      const g = byGame[t.g];
-      g.tables.push(t);
-      g.rows += t.r.length;
-      if (!g.sections.has(t.sec)) g.sections.set(t.sec, { name: t.sec, tables: [], rows: 0, filled: 0 });
-      const sec = g.sections.get(t.sec);
-      sec.tables.push(t);
-      sec.rows += t.r.length;
-      if (t.r.length) sec.filled++;
-
-      // игроки
-      const pi = t.c.findIndex((c) => c[0] === 'player' || c[0] === 'name');
-      if (pi >= 0 && PLAYER_SECTIONS.test(t.sec) && t.r.length) {
-        const labels = t.c.map((c) => c[1]);
-        for (const row of t.r) {
-          const name = row[pi];
-          if (!name || typeof name !== 'string') continue;
-          const clean = name.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '').trim();
-          if (!clean) continue;
-          const key = t.g + '|' + clean.toLowerCase();
-          let p = players.get(key);
-          if (!p) {
-            p = { game: t.g, name: clean, raw: clean, team: null, seasons: new Set(), entries: [], num: {} };
-            players.set(key, p);
-          }
-          if (t.s) p.seasons.add(t.s);
-          const teamI = t.c.findIndex((c, ci) => ci !== pi && ['team', 'team1', 'name'].includes(c[0]));
-          const team = teamI >= 0 ? row[teamI] : null;
-          p.entries.push({ table: t, row, labels, team });
-          if (team && typeof team === 'string') p.team = team;
-          t.c.forEach((c, i) => {
-            if (c[2] === 'n' && isNum(row[i])) {
-              const acc = p.num[c[0]] || (p.num[c[0]] = { sum: 0, max: -Infinity, n: 0 });
-              acc.sum += row[i];
-              acc.max = Math.max(acc.max, row[i]);
-              acc.n += 1;
-            }
-          });
-        }
-      }
-    }
-
-    for (const g of GAME_IDS) {
-      byGame[g].sectionList = [...byGame[g].sections.values()].sort((a, b) => {
-        const order = secOrder(g);
-        const ia = order.indexOf(a.name), ib = order.indexOf(b.name);
-        if (ia !== -1 && ib !== -1) return ia - ib;
-        if (ia !== -1) return -1;
-        if (ib !== -1) return 1;
-        return a.name.localeCompare(b.name, 'ru');
-      });
-    }
-
-    S.idx = { byId, byGame, players: [...players.values()] };
-  }
-
-  /* ---------------- роутер ---------------- */
-  function route() {
-    const raw = location.hash.replace(/^#\/?/, '');
-    const [path, qs] = raw.split('?');
-    const p = new URLSearchParams(qs || '');
-    const parts = path.split('/').filter(Boolean);
-
-    if (p.get('g') && GAME_IDS.includes(p.get('g'))) S.game = p.get('g');
-    if (p.get('s')) S.season = p.get('s');
-
-    let view = 'overview';
-    if (parts[0] === 'g' && parts[1]) { view = 'overview'; S.game = parts[1]; }
-    else if (parts[0] === 't' && parts[1]) view = 'table';
-    else if (parts[0] === 'countries') view = 'countries';
-    else if (parts[0] === 'players') view = 'players';
-    else if (parts[0] === 'analytics') view = 'analytics';
-    else if (parts[0] === 'data') view = 'data';
-
-    S.view = view;
-    if (view === 'overview' && p.get('q')) S.q = p.get('q');
-    else if (view === 'overview') S.q = S.q || '';
-
-    document.querySelectorAll('.mainnav a').forEach((a) => {
-      a.classList.toggle('is-active', a.dataset.nav === view ||
-        (view === 'overview' && a.dataset.nav === 'overview'));
-    });
-    $('#mainnav').classList.remove('is-open');
-
-    if (view === 'overview') renderOverview();
-    else if (view === 'table') renderTable(parts[1], p.get('q') || '');
-    else if (view === 'countries') renderCountries();
-    else if (view === 'players') renderPlayers(p.get('q') || '');
-    else if (view === 'analytics') renderAnalytics();
-    else if (view === 'data') renderData();
-    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
-  }
-
-  const go = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
-
-  /* ---------------- общие компоненты ---------------- */
-  function tableChip(t, showSeason) {
-    const rows = t.r.length;
-    return `<a class="tablepill ${rows ? '' : 'tablepill--empty'}" href="#/t/${t.i}">
-      <span class="tablepill__ic">${rows ? icon('table') : icon('minus')}</span>
-      <span>${esc(t.n)}</span>
-      ${showSeason && t.s ? `<span class="tablepill__rows">${t.s}</span>` : ''}
-      <span class="tablepill__rows">${rows ? rows + ' ' + plural(rows, 'строка', 'строки', 'строк') : 'нет данных'}</span>
-    </a>`;
-  }
-
-  function sectionAcc(item) {
-    const open = S.open.has(item.key);
-    return `<div class="acc__item ${open ? 'is-open' : ''}" data-sec="${esc(item.key)}">
-      <button class="acc__btn" type="button" data-toggle="${esc(item.key)}">
-        <span class="acc__icon">${icon('layers')}</span>
-        <span class="acc__title">${esc(item.title)}</span>
-        <span class="acc__count">${item.tables.length}</span>
-        <span class="acc__chev">${icon('chev')}</span>
-      </button>
-      <div class="acc__body" ${open ? '' : 'hidden'}>
-        <div class="tablegrid">${item.tables.map((t) => tableChip(t, S.season === 'all')).join('')}</div>
-      </div>
-    </div>`;
-  }
-
-  /* ---------------- иконки ---------------- */
   const ICONS = {
+    home: '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/>',
     table: '<path d="M4 5h16v14H4zM4 10h16M10 10v9"/>',
     layers: '<path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5L12 21l8-4.5"/>',
     chev: '<path d="m6 9 6 6 6-6"/>',
+    chevL: '<path d="m14 6-6 6 6 6"/>',
+    chevR: '<path d="m10 6 6 6-6 6"/>',
     minus: '<path d="M5 12h14"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
     download: '<path d="M12 3v12M7 11l5 5 5-5M4 20h16"/>',
@@ -246,211 +84,627 @@
     link: '<path d="M10 13a5 5 0 0 1 0-7l1-1a5 5 0 0 1 7 7l-1 1"/><path d="M14 11a5 5 0 0 1 0 7l-1 1a5 5 0 0 1-7-7l1-1"/>',
     check: '<path d="m5 13 4 4L19 7"/>',
     code: '<path d="m9 8-4 4 4 4M15 8l4 4-4 4"/>',
+    ball: '<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/>',
+    news: '<path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+    medal: '<circle cx="12" cy="14" r="5"/><path d="M8 4l2 5M16 4l-2 5"/>',
   };
   const icon = (n, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
 
-  const statCard = (ic, label, value, sub) => `<div class="stat">
-      <div class="stat__label">${icon(ic)} ${label}</div>
-      <div class="stat__value">${value}</div>
-      <div class="stat__sub">${sub}</div>
-    </div>`;
+  /* ---------------- состояние ---------------- */
+  const S = {
+    data: null,
+    idx: null,
+    game: 'fc27',
+    season: null,
+    view: 'home',
+    sec: null,
+    tableId: null,
+    table: { forId: null, sort: null, q: '', hidden: new Set(), metric: null, limit: 400 },
+    showEmptySide: false,
+    cat: { game: 'all', season: 'all', sec: 'all', q: '', empty: false },
+    players: { game: 'nba2k27', q: '' },
+    countriesSeason: null,
+  };
 
-  /* ---------------- обзор ---------------- */
-  function renderOverview() {
-    const d = S.data;
-    const gi = S.idx.byGame[S.game];
-    const q = (S.q || '').toLowerCase().trim();
+  /* ---------------- загрузка ---------------- */
+  function boot(d) {
+    S.data = d;
+    buildIndex();
+    if (!S.season) S.season = defaultSeason(S.game);
+    window.addEventListener('hashchange', route);
+    route();
+    $('#footStats').textContent = `Данные: ${d.meta.source} · снимок от ${d.meta.generated} · ${d.stats.rows.toLocaleString('ru-RU')} строк`;
+  }
 
-    // группируем разделы под выбранный сезон
-    let sections;
-    if (S.season === 'all') {
-      sections = gi.sectionList.map((s) => ({ key: S.game + '|' + s.name + '|all', title: s.name, tables: s.tables, rows: s.rows }));
-    } else {
-      const map = new Map();
-      for (const t of gi.tables) {
-        if (String(t.s) !== String(S.season)) continue;
-        if (!map.has(t.sec)) map.set(t.sec, {
-          key: S.game + '|' + t.sec + '|' + S.season, title: t.sec, tables: [], rows: 0,
-        });
-        map.get(t.sec).tables.push(t);
-        map.get(t.sec).rows += t.r.length;
-      }
-      const order = secOrder(S.game);
-      sections = [...map.values()].sort((a, b) => {
-        const ia = order.indexOf(a.title), ib = order.indexOf(b.title);
-        if (ia !== -1 && ib !== -1) return ia - ib;
-        if (ia !== -1) return -1;
-        if (ib !== -1) return 1;
-        return a.title.localeCompare(b.title, 'ru');
+  if (window.__SPORTSTAT_DATA__) {
+    setTimeout(() => boot(window.__SPORTSTAT_DATA__), 0);
+  } else {
+    fetch('data/data.json')
+      .then((r) => r.json())
+      .then(boot)
+      .catch((e) => {
+        app.innerHTML = `<div class="empty">Не удалось загрузить данные: ${esc(e.message)}<br><br>
+          <a class="btn" href="data/data.json" download>Скачать data.json</a></div>`;
       });
+  }
+
+  /* ---------------- индекс ---------------- */
+  function buildIndex() {
+    const d = S.data;
+    const byId = new Map();
+    const byGame = {};
+    const players = new Map();
+    for (const g of GAME_IDS) byGame[g] = { tables: [], rows: 0, seasons: new Map() };
+
+    for (const t of d.tables) {
+      byId.set(t.i, t);
+      const G = byGame[t.g];
+      G.tables.push(t);
+      G.rows += t.r.length;
+      if (!G.seasons.has(t.s)) G.seasons.set(t.s, { season: t.s, tables: [], rows: 0, sections: new Map() });
+      const SE = G.seasons.get(t.s);
+      SE.tables.push(t);
+      SE.rows += t.r.length;
+      if (!SE.sections.has(t.sec)) SE.sections.set(t.sec, { name: t.sec, tables: [], rows: 0, filled: 0 });
+      const sec = SE.sections.get(t.sec);
+      sec.tables.push(t);
+      sec.rows += t.r.length;
+      if (t.r.length) sec.filled++;
+
+      const pi = t.c.findIndex((c) => c[0] === 'player' || c[0] === 'name');
+      if (pi >= 0 && PLAYER_SECTIONS.test(t.sec) && t.r.length) {
+        for (const row of t.r) {
+          const name = row[pi];
+          if (!name || typeof name !== 'string') continue;
+          const nm = clean(name);
+          if (!nm) continue;
+          const key = t.g + '|' + nm.toLowerCase();
+          let p = players.get(key);
+          if (!p) { p = { game: t.g, name: nm, team: null, seasons: new Set(), entries: [], num: {} }; players.set(key, p); }
+          p.seasons.add(t.s);
+          const ti = t.c.findIndex((c, ci) => ci !== pi && ['team', 'team1', 'name'].includes(c[0]));
+          const team = ti >= 0 ? row[ti] : null;
+          p.entries.push({ table: t, row, team });
+          if (team && typeof team === 'string') p.team = team;
+          t.c.forEach((c, i) => {
+            if (c[2] === 'n' && isNum(row[i])) {
+              const acc = p.num[c[0]] || (p.num[c[0]] = { sum: 0, max: -Infinity, n: 0 });
+              acc.sum += row[i]; acc.max = Math.max(acc.max, row[i]); acc.n += 1;
+            }
+          });
+        }
+      }
     }
 
-    if (q) {
-      sections = sections
-        .map((s) => ({ ...s, tables: s.tables.filter((t) => (t.n + ' ' + t.sec).toLowerCase().includes(q)) }))
-        .filter((s) => s.tables.length);
+    for (const g of GAME_IDS) {
+      for (const se of byGame[g].seasons.values()) {
+        se.sectionList = [...se.sections.values()].sort((a, b) => {
+          const order = secOrder(g);
+          const ia = order.indexOf(a.name), ib = order.indexOf(b.name);
+          if (ia !== -1 && ib !== -1) return ia - ib;
+          if (ia !== -1) return -1;
+          if (ib !== -1) return 1;
+          return a.name.localeCompare(b.name, 'ru');
+        });
+      }
     }
-    const beforeFilter = sections.reduce((a, s) => a + s.tables.length, 0);
-    if (!S.showEmpty) {
-      sections = sections
-        .map((s) => ({ ...s, tables: s.tables.filter((t) => t.r.length) }))
-        .filter((s) => s.tables.length);
+
+    // сезон по умолчанию: текущий, если в нём есть данные, иначе самый наполненный
+    const defSeason = {};
+    for (const g of GAME_IDS) {
+      const seasons = byGame[g].seasons;
+      const cur = d.currentSeason;
+      if (seasons.has(cur) && seasons.get(cur).rows > 0) defSeason[g] = cur;
+      else {
+        let best = null;
+        for (const se of seasons.values()) if (!best || se.rows > best.rows) best = se;
+        defSeason[g] = best ? best.season : cur;
+      }
     }
-    const afterFilter = sections.reduce((a, s) => a + s.tables.length, 0);
-    const hiddenEmpty = beforeFilter - afterFilter;
 
-    if (!S.open.size && sections.length && !q) S.open.add(sections[0].key);
+    S.idx = { byId, byGame, players: [...players.values()], defSeason };
+  }
 
-    const totalRows = sections.reduce((a, s) => a + s.rows, 0);
-    const totalTables = sections.reduce((a, s) => a + s.tables.length, 0);
+  const defaultSeason = (g) => (S.idx && S.idx.defSeason[g]) || S.data.currentSeason;
+  const tableById = (id) => S.idx.byId.get(id);
+  const seasonData = (g = S.game, s = S.season) => S.idx.byGame[g].seasons.get(Number(s)) || null;
+  const tablesIn = (g, s, sec) => {
+    const se = seasonData(g, s);
+    if (!se) return [];
+    return sec ? (se.sections.get(sec)?.tables || []) : se.tables;
+  };
+  const sectionsIn = (g, s) => seasonData(g, s)?.sectionList || [];
+  const seasonRows = (g, s) => seasonData(g, s)?.rows || 0;
 
-    const seasonChips = [
-      `<button class="chip ${S.season === 'all' ? 'is-active' : ''}" data-season="all">Все сезоны</button>`,
-      ...d.seasons.map((s) => `<button class="chip ${String(S.season) === String(s) ? 'is-active' : ''}" data-season="${s}">Сезон ${s}${s === d.currentSeason ? ' · текущий' : ''}</button>`),
-    ].join('');
+  /* ---------------- роутер ---------------- */
+  function route() {
+    const raw = location.hash.replace(/^#\/?/, '');
+    const [path, qs] = raw.split('?');
+    const p = new URLSearchParams(qs || '');
+    const parts = path.split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
+
+    let view = 'home';
+    if (parts[0] === 'g' && parts[1] && GAME_IDS.includes(parts[1])) {
+      S.game = parts[1];
+      if (parts[2]) S.season = Number(parts[2]);
+      else S.season = S.season && S.idx.byGame[S.game].seasons.has(Number(S.season)) ? Number(S.season) : defaultSeason(S.game);
+      if (parts[3]) { view = 'section'; S.sec = parts[3]; } else { view = 'home'; S.sec = null; }
+    } else if (parts[0] === 't' && parts[1]) {
+      view = 'table'; S.tableId = parts[1];
+      const t = tableById(parts[1]);
+      if (t) { S.game = t.g; S.season = t.s; S.sec = t.sec; }
+    } else if (parts[0] === 'tables') {
+      view = 'tables';
+    } else if (parts[0] === 'countries') {
+      view = 'countries';
+      if (p.get('s')) S.countriesSeason = Number(p.get('s'));
+    } else if (parts[0] === 'players') {
+      view = 'players';
+      if (p.get('g') && GAME_IDS.includes(p.get('g'))) S.players.game = p.get('g');
+      if (p.get('q') !== null) S.players.q = p.get('q') || '';
+    } else if (parts[0] === 'analytics') {
+      view = 'analytics';
+    } else if (parts[0] === 'data') {
+      view = 'data';
+    }
+
+    if (!S.season) S.season = defaultSeason(S.game);
+    if (!S.idx.byGame[S.game].seasons.has(Number(S.season))) S.season = defaultSeason(S.game);
+
+    S.view = view;
+    markNav();
+    renderSidebar();
+
+    if (view === 'home') renderHome();
+    else if (view === 'section') renderSection();
+    else if (view === 'table') renderTable(parts[1], p.get('q') || '');
+    else if (view === 'tables') renderCatalog();
+    else if (view === 'countries') renderCountries();
+    else if (view === 'players') renderPlayers();
+    else if (view === 'analytics') renderAnalytics();
+    else if (view === 'data') renderData();
+
+    document.body.classList.remove('drawer-open');
+    $('#scrim').hidden = true;
+    window.scrollTo(0, 0);
+  }
+
+  const go = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
+  const urlHome = (g = S.game, s = S.season) => `#/g/${g}/${s}`;
+  const urlSection = (sec, g = S.game, s = S.season) => `#/g/${g}/${s}/${encodeURIComponent(sec)}`;
+  const urlTable = (id) => `#/t/${id}`;
+
+  function markNav() {
+    const map = { home: ['home'], tables: ['tables'], countries: ['countries'], players: ['players'], analytics: ['analytics'], data: ['data'], section: ['home'], table: ['home'] };
+    const active = map[S.view] || [];
+    $$('#mainnav a').forEach((a) => a.classList.toggle('is-active', active.includes(a.dataset.nav)));
+  }
+
+  /* ---------------- сайдбар ---------------- */
+  function renderSidebar() {
+    const side = $('#sidebar');
+    if (!side || !S.idx) return;
+    const g = S.game;
+    const seasons = S.data.seasons;
+    const secs = sectionsIn(g, S.season);
+
+    const visibleSecs = secs.filter((s) => s.rows > 0 || S.showEmptySide);
+    const emptyCount = secs.filter((s) => !s.rows).length;
+
+    side.innerHTML = `
+      <div>
+        <div class="side__label">Игра</div>
+        <div class="seg seg--games">
+          ${GAME_IDS.map((id) => {
+            const G = S.idx.byGame[id];
+            return `<button class="seg__btn ${id === g ? 'is-active' : ''}" data-game="${id}" style="--gaccent:${GAME_ACCENT[id]}">
+              <span class="seg__dot"></span>
+              <span>${GAME_NAME[id]}</span>
+              <span class="seg__meta">${G.tables.length}</span>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div>
+        <div class="side__label">Сезон</div>
+        <div class="seg seg--seasons">
+          ${seasons.map((s) => {
+            const rows = seasonRows(g, s);
+            return `<button class="seg__season ${Number(s) === Number(S.season) ? 'is-active' : ''} ${rows ? '' : 'is-empty'}"
+              data-season="${s}" title="${rows ? rows + ' строк данных' : 'нет данных за этот сезон'}">${s}</button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="side__scroll">
+        <div class="side__label">Разделы <span class="side__count">${visibleSecs.length}${emptyCount && !S.showEmptySide ? ' / ' + secs.length : ''}</span></div>
+        <div class="side__list">
+          ${visibleSecs.length ? visibleSecs.map((s) => `
+            <a class="side__item ${S.view === 'section' && S.sec === s.name ? 'is-active' : ''} ${s.rows ? '' : 'is-empty'}"
+               href="${urlSection(s.name)}">
+              ${icon('layers')}<span>${esc(s.name)}</span><span class="side__n">${s.rows ? s.tables.length : '—'}</span>
+            </a>`).join('') : `<p class="hint" style="padding:6px 9px">За сезон ${S.season} данных нет — выберите другой сезон.</p>`}
+        </div>
+        ${emptyCount ? `<button class="side__link" id="toggleEmptySide" type="button" style="width:100%;text-align:left">
+          ${icon(S.showEmptySide ? 'minus' : 'layers')} ${S.showEmptySide ? 'Скрыть пустые разделы' : 'Показать пустые (' + emptyCount + ')'}
+        </button>` : ''}
+      </div>
+
+      <div class="side__foot">
+        <div class="side__label" style="padding:0 0 6px">Ещё · все игры</div>
+        <a class="side__link" href="#/tables">${icon('table')} Каталог всех таблиц <span class="side__n">${S.data.stats.tables}</span></a>
+        <a class="side__link" href="#/countries">${icon('flag')} Страны и чемпионаты</a>
+        <a class="side__link" href="#/players">${icon('user')} Игроки</a>
+        <a class="side__link" href="#/analytics">${icon('chart')} Аналитика</a>
+        <a class="side__link" href="#/data">${icon('db')} Открытые данные</a>
+      </div>
+    `;
+
+    $$('#sidebar [data-game]').forEach((b) => b.addEventListener('click', () => {
+      const ng = b.dataset.game;
+      S.game = ng;
+      S.season = defaultSeason(ng);
+      S.showEmptySide = false;
+      go(urlHome(ng, S.season));
+    }));
+    $$('#sidebar [data-season]').forEach((b) => b.addEventListener('click', () => {
+      S.season = Number(b.dataset.season);
+      S.showEmptySide = false;
+      go(S.view === 'section' && S.sec ? urlSection(S.sec) : urlHome());
+    }));
+    const te = $('#toggleEmptySide');
+    if (te) te.addEventListener('click', () => { S.showEmptySide = !S.showEmptySide; renderSidebar(); });
+  }
+
+  /* ---------------- крошки ---------------- */
+  const crumbs = (items) => `<nav class="crumbs">${items.map((it, i) => {
+    const last = i === items.length - 1;
+    return `${i ? '<span class="sep">/</span>' : ''}${it.href && !last
+      ? `<a href="${it.href}">${esc(it.label)}</a>`
+      : `<span class="${last ? 'cur' : ''}">${esc(it.label)}</span>`}`;
+  }).join('')}</nav>`;
+
+  const baseCrumbs = () => [{ label: 'Главная', href: '#/' }, { label: GAME_NAME[S.game], href: urlHome() }, { label: 'Сезон ' + S.season, href: urlHome() }];
+
+  /* ---------------- ГЛАВНАЯ ---------------- */
+  function renderHome() {
+    const d = S.data, g = S.game, s = S.season;
+    const se = seasonData(g, s);
+    const secs = (se ? se.sectionList : []).filter((x) => x.rows > 0);
+    const rows = se ? se.rows : 0;
+    const tables = se ? se.tables.length : 0;
+
+    const champ = findChampion(g, s);
+    const cards = [];
+    if (champ) cards.push(championCard(champ));
+    for (const c of topCards(g, s)) cards.push(c);
+    if (g === 'nba2k27') for (const c of standingsCards(g, s)) cards.push(c);
+
+    const news = newsItems(g, s);
+    const recent = recentTables(g, s, 6);
 
     app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[g] }])}
       <section class="hero">
-        <div class="eyebrow">Открытая статистика · без регистрации</div>
-        <h1>СпортСтат 27 — вся статистика EA FC 27, EA NHL 27 и NBA 2K27</h1>
-        <p>Турнирные таблицы Суперлиги и групп, сетки плей-офф, бомбардиры и ассистенты, чемпионаты 22 стран,
-           ростеры, награды, рекорды и прогнозы. Все данные открыты: смотрите на сайте, выгружайте в CSV или забирайте полный JSON.</p>
-        <div class="hero__tags">
-          <span class="tag tag--accent">${d.stats.tables} ${plural(d.stats.tables, 'таблица', 'таблицы', 'таблиц')}</span>
-          <span class="tag">${d.stats.rows.toLocaleString('ru-RU')} ${plural(d.stats.rows, 'строка', 'строки', 'строк')} данных</span>
-          <span class="tag">${d.seasons.length} ${plural(d.seasons.length, 'сезон', 'сезона', 'сезонов')}</span>
-          <span class="tag">3 игры</span>
-          <a class="tag" href="#/data">Скачать данные →</a>
+        <div class="eyebrow" style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700">Открытая статистика · без регистрации</div>
+        <h1>${GAME_NAME[g]} — сезон ${s}</h1>
+        <p>Все таблицы, группы и плей-офф, бомбардиры, чемпионаты, ростеры и награды. Данные открыты: читайте на сайте, выгружайте в CSV или забирайте полный JSON.</p>
+        <div class="hero__row">
+          <a class="btn btn--primary" href="#/tables">${icon('table')} Все таблицы</a>
+          <a class="btn" href="#/data">${icon('download')} Скачать данные</a>
+          <a class="btn" href="#/analytics">${icon('chart')} Аналитика сезона</a>
+        </div>
+        <div class="hero__stats">
+          <div class="hero__stat"><b>${tables}</b><span>таблиц</span></div>
+          <div class="hero__stat"><b>${rows.toLocaleString('ru-RU')}</b><span>строк данных</span></div>
+          <div class="hero__stat"><b>${secs.length}</b><span>разделов</span></div>
+          <div class="hero__stat"><b>${d.stats.rows.toLocaleString('ru-RU')}</b><span>строк всего</span></div>
         </div>
       </section>
 
-      <div class="stats">
-        ${statCard('layers', 'Всего таблиц', d.stats.tables, `${d.stats.filled} с данными · ${d.stats.empty} пустых`)}
-        ${statCard('db', 'Строк данных', d.stats.rows.toLocaleString('ru-RU'), 'во всех таблицах')}
-        ${statCard('calendar', S.season === 'all' ? 'Сезоны' : 'Активный сезон', S.season === 'all' ? d.seasons.join(' · ') : S.season, S.season === 'all' ? `текущий ${d.currentSeason}` : 'только этот сезон')}
-        ${statCard('users', 'Страны', d.countries.length, 'в исторической таблице')}
-      </div>
+      ${!se || !rows ? `<div class="card"><div class="empty">
+          <strong>За сезон ${s} по игре ${GAME_NAME[g]} данных пока нет</strong>
+          <span class="hint">Выберите другой сезон в панели слева — например, ${d.seasons.filter((x) => seasonRows(g, x) > 0).join(' или ') || 'другую игру'}.</span>
+        </div></div>` : ''}
 
-      <div class="gametabs">
-        ${GAME_IDS.map((g) => {
-          const gg = S.idx.byGame[g];
-          const game = d.games.find((x) => x.id === g);
-          return `<button class="gametab ${S.game === g ? 'is-active' : ''}" data-game="${g}" style="--tab-accent:${GAME_ACCENT[g]}">
-            <span class="gametab__accent"></span>
-            <div class="gametab__name">${GAME_NAME[g]} ${S.game === g ? '<span class="dot"></span>' : ''}</div>
-            <div class="gametab__meta">${gg.tables.length} ${plural(gg.tables.length, 'таблица', 'таблицы', 'таблиц')} · ${gg.rows.toLocaleString('ru-RU')} ${plural(gg.rows, 'строка', 'строки', 'строк')}</div>
-          </button>`;
-        }).join('')}
-      </div>
+      ${cards.length ? `<div class="cards-grid" style="margin-bottom:18px">${cards.join('')}</div>` : ''}
 
-      <div class="toolbar">
-        <div class="chips">${seasonChips}</div>
-        <label class="searchfield">
-          ${icon('search')}
-          <input id="ovSearch" type="search" placeholder="Фильтр по названию таблицы или разделу…" value="${esc(S.q || '')}">
-        </label>
-        <button class="btn ${S.showEmpty ? 'is-on' : ''}" id="toggleEmpty" type="button" title="Таблицы без заполненных строк">
-          ${icon(S.showEmpty ? 'check' : 'minus')} ${S.showEmpty ? 'Скрыть пустые' : `Показать пустые${hiddenEmpty ? ' (' + hiddenEmpty + ')' : ''}`}
-        </button>
-        <button class="btn" id="expandAll" type="button">${icon('layers')} Раскрыть все</button>
-      </div>
+      ${secs.length ? `<div class="card" style="margin-bottom:18px">
+        <div class="card__head"><span class="card__ic">${icon('layers')}</span><h2>Разделы сезона ${s}</h2>
+          <a class="card__more" href="${urlSection(secs[0].name)}">открыть первый →</a></div>
+        <div class="card__body">
+          <div class="seccards">
+            ${secs.map((x) => `<a class="seccard" href="${urlSection(x.name)}">
+              <span class="seccard__name">${esc(x.name)}</span>
+              <span class="seccard__meta">${x.tables.length} ${plural(x.tables.length, 'таблица', 'таблицы', 'таблиц')} · ${x.rows.toLocaleString('ru-RU')} ${plural(x.rows, 'строка', 'строки', 'строк')}</span>
+            </a>`).join('')}
+          </div>
+        </div>
+      </div>` : ''}
 
-      <div class="acc" id="acc">
-        ${sections.length ? sections.map(sectionAcc).join('') : `<div class="panel"><div class="empty">Ничего не найдено. Попробуйте изменить фильтр или сезон.</div></div>`}
+      <div class="grid grid--2">
+        ${recent.length ? `<div class="card">
+          <div class="card__head"><span class="card__ic">${icon('clock')}</span><h2>Свежие обновления</h2></div>
+          <div class="updates">
+            ${recent.map((t) => `<a class="upd" href="${urlTable(t.i)}">
+              <span style="min-width:0"><span class="upd__name" style="display:block">${esc(t.n)}</span>
+              <span class="upd__sec">${esc(t.sec)}</span></span>
+              <span class="upd__date">${esc(t.u || '')}</span>
+            </a>`).join('')}
+          </div>
+        </div>` : ''}
+        ${news.length ? `<div class="card">
+          <div class="card__head"><span class="card__ic">${icon('news')}</span><h2>Новости сезона</h2>
+            ${news.table ? `<a class="card__more" href="${urlTable(news.table.i)}">все →</a>` : ''}</div>
+          <div class="updates">
+            ${news.items.map((n) => `<a class="upd" href="${urlTable(news.table.i)}" style="align-items:flex-start">
+              <span style="min-width:0"><span class="upd__name" style="white-space:normal;font-weight:600">${esc(n.title)}</span>
+              <span class="upd__sec">${esc(n.sub)}</span></span>
+            </a>`).join('')}
+          </div>
+        </div>` : ''}
       </div>
-
-      <p class="hint" style="margin-top:14px">
-        Показано ${totalTables} ${plural(totalTables, 'таблица', 'таблицы', 'таблиц')} · ${totalRows.toLocaleString('ru-RU')} ${plural(totalRows, 'строка', 'строки', 'строк')}
-        ${S.season === 'all' ? 'за все сезоны' : 'за сезон ' + S.season}.
-      </p>
     `;
-
-    // обработчики
-    app.querySelectorAll('[data-game]').forEach((b) => b.addEventListener('click', () => {
-      S.game = b.dataset.game;
-      S.season = 'all';
-      S.open.clear();
-      go('#/g/' + S.game);
-    }));
-    app.querySelectorAll('[data-season]').forEach((b) => b.addEventListener('click', () => {
-      S.season = b.dataset.season === 'all' ? 'all' : Number(b.dataset.season);
-      S.open.clear();
-      go(S.season === 'all' ? '#/g/' + S.game : `#/g/${S.game}?s=${S.season}`);
-    }));
-    app.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', () => {
-      const key = b.dataset.toggle;
-      if (S.open.has(key)) S.open.delete(key); else S.open.add(key);
-      const item = b.closest('.acc__item');
-      item.classList.toggle('is-open');
-      item.querySelector('.acc__body').hidden = !S.open.has(key);
-    }));
-    const ovSearch = $('#ovSearch');
-    if (ovSearch) {
-      let tId;
-      ovSearch.addEventListener('input', (e) => {
-        clearTimeout(tId);
-        const v = e.target.value;
-        tId = setTimeout(() => {
-          S.q = v;
-          const scroll = window.scrollY;
-          renderOverview();
-          window.scrollTo(0, scroll);
-          const inp = $('#ovSearch');
-          if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
-        }, 220);
-      });
-    }
-    const toggleEmpty = $('#toggleEmpty');
-    if (toggleEmpty) toggleEmpty.addEventListener('click', () => {
-      S.showEmpty = !S.showEmpty;
-      S.q = S.q || '';
-      renderOverview();
-    });
-
-    const expand = $('#expandAll');
-    if (expand) {
-      expand.addEventListener('click', () => {
-        const items = [...app.querySelectorAll('.acc__item')];
-        const allOpen = items.every((i) => i.classList.contains('is-open'));
-        items.forEach((i) => {
-          const key = i.dataset.sec;
-          if (allOpen) S.open.delete(key); else S.open.add(key);
-          i.classList.toggle('is-open', !allOpen);
-          i.querySelector('.acc__body').hidden = allOpen;
-        });
-        expand.innerHTML = (allOpen ? icon('layers') + ' Раскрыть все' : icon('minus') + ' Свернуть все');
-      });
-    }
   }
 
+  /* --- блоки главной --- */
+  function findChampion(g, s) {
+    const tables = tablesIn(g, s);
+    for (const t of tables) {
+      const iTitle = t.c.findIndex((c) => c[0] === 'title');
+      const iWin = t.c.findIndex((c) => ['winner', 'team', 'champion'].includes(c[0]));
+      const iSeason = t.c.findIndex((c) => c[0] === 'season');
+      if (iTitle < 0 || iWin < 0) continue;
+      for (const row of t.r) {
+        const title = String(row[iTitle] || '');
+        if (!/чемпион/i.test(title)) continue;
+        if (/бомбардир|ассистент|перчатк|мяч|команд|тренер/i.test(title)) continue;
+        if (iSeason >= 0 && row[iSeason] && String(row[iSeason]) !== String(s)) continue;
+        const desc = t.c.findIndex((c) => c[0] === 'description');
+        return { team: row[iWin], title, note: desc >= 0 ? row[desc] : '', table: t, icon: '👑' };
+      }
+    }
+    // плей-офф: финал и победитель
+    for (const t of tables) {
+      const iRound = t.c.findIndex((c) => c[0] === 'round');
+      const iWin = t.c.findIndex((c) => c[0] === 'winner');
+      if (iRound < 0 || iWin < 0) continue;
+      const finals = t.r.filter((r) => /финал/i.test(String(r[iRound] || '')) && r[iWin]);
+      if (finals.length) {
+        const f = finals[finals.length - 1];
+        return { team: f[iWin], title: /конференц/i.test(String(f[iRound])) ? 'Победитель плей-офф' : 'Чемпион', note: String(f[iRound]), table: t, icon: '🏆' };
+      }
+    }
+    return null;
+  }
 
-  /* ---------------- таблица ---------------- */
+  function championCard(c) {
+    return `<div class="card card--champ">
+      <div class="card__head"><span class="card__ic">${icon('trophy')}</span><h2>${esc(c.title)}</h2>
+        <a class="card__more" href="${urlTable(c.table.i)}">таблица →</a></div>
+      <div class="card__body">
+        <div class="champ">
+          <span class="champ__ring">${icon('trophy')}</span>
+          <span style="min-width:0">
+            <span class="champ__team" style="display:block">${esc(clean(c.team))}</span>
+            <span class="champ__note" style="display:block">${esc(c.note || c.title)}</span>
+          </span>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  const TOP_SECTIONS = ['Общий топ-5', 'League Leaders', 'Rookie Leaders'];
+
+  function topCards(g, s) {
+    const out = [];
+    for (const secName of TOP_SECTIONS) {
+      for (const t of tablesIn(g, s, secName)) {
+        if (!t.r.length) continue;
+        const nameI = t.c.findIndex((c) => ['player', 'name'].includes(c[0]));
+        const teamI = t.c.findIndex((c) => c[0] === 'team');
+        const valI = t.c.findIndex((c) => c[2] === 'n');
+        if (nameI < 0 || valI < 0) continue;
+        out.push(topCard(t, nameI, teamI, valI));
+      }
+    }
+    return out.slice(0, 4);
+  }
+
+  const METRIC_HINTS = [
+    [/гол|бомбардир|scor|points|ppg/i, ['goals', 'points', 'totalPoints', 'ppg', 'value']],
+    [/ассист|передач|assist|apg/i, ['assists', 'apg', 'value']],
+    [/сухар|вратар|чист|clean/i, ['cleanSheets', 'cleanSheetPct', 'value']],
+    [/оцен|рейтинг|rating/i, ['avgRating', 'rating', 'value']],
+  ];
+
+  function pickMetric(t) {
+    for (const [re, keys] of METRIC_HINTS) {
+      if (!re.test(t.n) && !re.test(t.sec)) continue;
+      for (const k of keys) {
+        const i = t.c.findIndex((c) => c[0] === k && c[2] === 'n');
+        if (i >= 0) return i;
+      }
+    }
+    for (const k of ['value', 'points', 'goals', 'avgRating', 'winPct', 'ovr', 'ppg']) {
+      const i = t.c.findIndex((c) => c[0] === k && c[2] === 'n');
+      if (i >= 0) return i;
+    }
+    return t.c.findIndex((c) => c[2] === 'n');
+  }
+
+  function topCard(t, nameI, teamI, valI) {
+    const picked = pickMetric(t);
+    if (picked >= 0) valI = picked;
+    const title = t.n.replace(/\s*\(.*?\)\s*$/, '');
+    const rows = t.r.slice(0, 5);
+    return `<a class="card" href="${urlTable(t.i)}" style="text-decoration:none">
+      <div class="card__head"><span class="card__ic">${icon('medal')}</span><h2>${esc(title)}</h2>
+        ${clean(labelOf(t.c[valI])).toLowerCase() === clean(title).toLowerCase() ? '' : `<span class="card__more">${esc(labelOf(t.c[valI]))}</span>`}</div>
+      <div class="card__body">
+        <div class="toplist">
+          ${rows.map((r, i) => `<div class="toprow">
+            <span class="toprow__i">${i + 1}</span>
+            <span style="min-width:0">
+              <span class="toprow__name" style="display:block">${esc(clean(r[nameI]))}</span>
+              ${teamI >= 0 ? `<span class="toprow__team" style="display:block">${esc(clean(r[teamI]))}</span>` : ''}
+            </span>
+            <span class="toprow__val">${esc(fmt(r[valI]))}</span>
+          </div>`).join('')}
+        </div>
+      </div>
+    </a>`;
+  }
+
+  function standingsCards(g, s) {
+    return tablesIn(g, s, 'NBA Standings').filter((t) => t.r.length).map((t) => {
+      const nameI = t.c.findIndex((c) => c[0] === 'team');
+      const wI = t.c.findIndex((c) => c[0] === 'wins');
+      const lI = t.c.findIndex((c) => c[0] === 'losses');
+      const pI = t.c.findIndex((c) => c[0] === 'winPct');
+      return `<a class="card" href="${urlTable(t.i)}">
+        <div class="card__head"><span class="card__ic">${icon('table')}</span><h2>${esc(t.n)}</h2>
+          <span class="card__more">${t.r.length} команд</span></div>
+        <div class="card__body"><div class="toplist">
+          ${t.r.slice(0, 5).map((r, i) => `<div class="toprow">
+            <span class="toprow__i">${i + 1}</span>
+            <span class="toprow__name" title="${esc(clean(r[nameI]))}">${esc(clean(r[nameI]))}</span>
+            <span class="toprow__val">${wI >= 0 ? r[wI] + '–' + (lI >= 0 ? r[lI] : '?') : ''}<span class="muted" style="font-weight:400;font-size:11px"> ${pI >= 0 ? fmt(r[pI]) + '%' : ''}</span></span>
+          </div>`).join('')}
+        </div></div>
+      </a>`;
+    });
+  }
+
+  function newsItems(g, s) {
+    const cand = [...tablesIn(g, s, 'Новости'), ...tablesIn(g, s, 'NBA — Новости')].filter((t) => t.r.length);
+    if (!cand.length) return { items: [] };
+    const t = cand[0];
+    const iHead = t.c.findIndex((c) => ['headline', 'title', 'name'].includes(c[0]));
+    const iStage = t.c.findIndex((c) => ['stage', 'date', 'season'].includes(c[0]));
+    const iScore = t.c.findIndex((c) => c[0] === 'score');
+    if (iHead < 0) return { items: [] };
+    return {
+      table: t,
+      items: t.r.slice(0, 3).map((r) => ({
+        title: String(r[iHead] || '').slice(0, 110),
+        sub: [iStage >= 0 ? r[iStage] : '', iScore >= 0 ? r[iScore] : ''].filter(Boolean).join(' · '),
+      })),
+    };
+  }
+
+  function recentTables(g, s, limit) {
+    return tablesIn(g, s).filter((t) => t.r.length)
+      .sort((a, b) => String(b.u || '').localeCompare(String(a.u || '')))
+      .slice(0, limit);
+  }
+
+  /* ---------------- РАЗДЕЛ ---------------- */
+  function renderSection() {
+    const sec = S.sec;
+    const se = seasonData();
+    const section = se ? se.sections.get(sec) : null;
+    const list = section ? section.tables : [];
+    const secs = sectionsIn().filter((x) => x.rows > 0);
+    const idx = secs.findIndex((x) => x.name === sec);
+    const prev = idx > 0 ? secs[idx - 1] : null;
+    const next = idx >= 0 && idx < secs.length - 1 ? secs[idx + 1] : null;
+
+    if (!section) {
+      app.innerHTML = `${crumbs([...baseCrumbs(), { label: sec || 'Раздел' }])}
+        <div class="card"><div class="empty"><strong>Раздел «${esc(sec)}» не найден</strong>
+          <span class="hint">Возможно, он относится к другому сезону.</span>
+          <a class="btn" href="${urlHome()}">← К сезону ${S.season}</a></div></div>`;
+      return;
+    }
+
+    app.innerHTML = `
+      ${crumbs([...baseCrumbs(), { label: sec }])}
+      <div class="pagehead">
+        <div>
+          <h1>${esc(sec)}</h1>
+          <div class="pagehead__meta">
+            <span class="tag tag--accent">${GAME_NAME[S.game]}</span>
+            <span class="tag">сезон ${S.season}</span>
+            <span class="tag">${list.length} ${plural(list.length, 'таблица', 'таблицы', 'таблиц')}</span>
+            <span class="tag">${section.rows.toLocaleString('ru-RU')} ${plural(section.rows, 'строка', 'строки', 'строк')}</span>
+          </div>
+        </div>
+        <div class="pagehead__actions">
+          <a class="btn" href="#/tables">${icon('table')} Все таблицы</a>
+        </div>
+      </div>
+
+      ${list.length ? `<div class="tablecards">
+        ${list.map((t) => tcard(t)).join('')}
+      </div>` : `<div class="card"><div class="empty"><strong>В этом разделе пока нет данных</strong>
+        <span class="hint">Структура таблиц есть, но строки не заполнены.</span></div></div>`}
+
+      <div class="pos-nav">
+        ${prev ? `<a class="btn" href="${urlSection(prev.name)}">${icon('chevL')} <span>${esc(prev.name)}</span></a>` : '<span></span>'}
+        ${next ? `<a class="btn" href="${urlSection(next.name)}"><span>${esc(next.name)}</span> ${icon('chevR')}</a>` : '<span></span>'}
+      </div>
+    `;
+  }
+
+  function tcard(t) {
+    const rows = t.r.length;
+    const cols = t.c.map((c, i) => ({ c, i }));
+    const showCols = cols.slice(0, 6);
+    const preview = rows
+      ? `<div class="tcard__preview"><table><thead><tr>${showCols.map(({ c }) => `<th class="${c[2] === 'n' ? 'num' : ''}">${esc(labelOf(c))}</th>`).join('')}</tr></thead>
+          <tbody>${t.r.slice(0, 3).map((r) => `<tr>${showCols.map(({ c, i }) => `<td class="${c[2] === 'n' ? 'num' : ''}">${esc(fmt(r[i]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+      : '';
+    return `<div class="tcard ${rows ? '' : 'tcard--empty'}">
+      <div class="tcard__head">
+        <span class="tcard__ic">${icon(rows ? 'table' : 'minus')}</span>
+        <span class="tcard__name">${esc(t.n)}</span>
+        <span class="tcard__rows">${rows ? rows + ' ' + plural(rows, 'строка', 'строки', 'строк') : 'нет данных'}</span>
+      </div>
+      ${preview}
+      <div class="tcard__foot">
+        <span>${TYPE_LABEL[t.ty] || t.ty}${t.u ? ' · ' + t.u : ''}</span>
+        <a class="tcard__open" href="${urlTable(t.i)}">Открыть →</a>
+      </div>
+    </div>`;
+  }
+
+  /* ---------------- ТАБЛИЦА ---------------- */
   function renderTable(id, q) {
-    const t = S.idx.byId.get(id);
-    if (!t) { app.innerHTML = `<div class="panel"><div class="empty">Таблица не найдена. <a href="#/">← вернуться к обзору</a></div></div>`; return; }
+    const t = tableById(id);
+    if (!t) {
+      app.innerHTML = `${crumbs([{ label: 'Главная', href: '#/' }])}
+        <div class="card"><div class="empty"><strong>Таблица не найдена</strong>
+        <a class="btn" href="#/tables">Каталог таблиц</a></div></div>`;
+      return;
+    }
 
     if (S.table.forId !== id) {
       S.table = { forId: id, sort: null, q: q || '', hidden: new Set(), metric: null, limit: 400 };
-    } else if (q !== undefined) {
+    } else {
       S.table.q = q || '';
     }
 
+    S.game = t.g; S.season = t.s; S.sec = t.sec;
+
+    const siblings = tablesIn(t.g, t.s, t.sec);
+    const pos = siblings.findIndex((x) => x.i === t.i);
+    const prev = pos > 0 ? siblings[pos - 1] : null;
+    const next = pos >= 0 && pos < siblings.length - 1 ? siblings[pos + 1] : null;
     const nums = t.c.map((c, i) => ({ c, i })).filter(({ c }) => c[2] === 'n');
-    const hasRows = t.r.length > 0;
 
     app.innerHTML = `
-      <div class="crumbs">
-        <a href="#/g/${t.g}">Обзор</a><span class="sep">/</span>
-        <a href="#/g/${t.g}">${GAME_NAME[t.g]}</a><span class="sep">/</span>
-        <span>${esc(t.sec)}</span>
-      </div>
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[t.g], href: urlHome(t.g, t.s) },
+        { label: 'Сезон ' + t.s, href: urlHome(t.g, t.s) }, { label: t.sec, href: urlSection(t.sec, t.g, t.s) }, { label: t.n }])}
+
       <div class="pagehead">
         <div>
           <h1>${esc(t.n)}</h1>
           <div class="pagehead__meta">
             <span class="tag tag--accent">${GAME_NAME[t.g]}</span>
-            <span class="tag">${t.s ? 'Сезон ' + t.s : 'Все сезоны'}</span>
-            <span class="tag">${esc(t.sec)}</span>
+            <span class="tag">сезон ${t.s}</span>
+            <a class="tag" href="${urlSection(t.sec, t.g, t.s)}">${esc(t.sec)}</a>
             <span class="tag">${TYPE_LABEL[t.ty] || t.ty}</span>
             <span class="tag">${t.r.length} ${plural(t.r.length, 'строка', 'строки', 'строк')}</span>
             <span class="tag">${t.c.length} ${plural(t.c.length, 'колонка', 'колонки', 'колонок')}</span>
@@ -458,13 +712,13 @@
           </div>
         </div>
         <div class="pagehead__actions">
-          <button class="btn" type="button" id="csvBtn">${icon('download')} Скачать CSV</button>
-          <button class="btn" type="button" id="jsonBtn">${icon('download')} Скачать JSON</button>
+          <button class="btn" type="button" id="csvBtn">${icon('download')} CSV</button>
+          <button class="btn" type="button" id="jsonBtn">${icon('download')} JSON</button>
           <button class="btn" type="button" id="linkBtn">${icon('link')} Ссылка</button>
         </div>
       </div>
 
-      <div id="chartsBlock">${hasRows ? chartsHTML(t, nums) : ''}</div>
+      <div id="chartsBlock">${t.r.length ? chartsHTML(t, nums) : ''}</div>
 
       <div class="panel">
         <div class="tabletools">
@@ -473,30 +727,37 @@
             <input id="tSearch" type="search" placeholder="Поиск по таблице…" value="${esc(S.table.q)}">
           </label>
           <button class="btn" type="button" id="resetSort">${icon('sort')} Сброс сортировки</button>
-          <div style="position:relative">
+          <div class="dropdown">
             <button class="btn" type="button" id="colsBtn">${icon('columns')} Колонки</button>
-            <div id="colsMenu" hidden style="position:absolute;right:0;top:calc(100% + 6px);z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;min-width:230px;max-height:320px;overflow:auto;box-shadow:var(--shadow)">
-              ${t.c.map((c, i) => `<label style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;font-size:13px;cursor:pointer">
-                <input type="checkbox" data-col="${i}" ${S.table.hidden.has(i) ? '' : 'checked'}>
-                <span>${esc(labelOf(c))}</span></label>`).join('')}
+            <div class="dropdown__menu" id="colsMenu" hidden>
+              ${t.c.map((c, i) => `<label><input type="checkbox" data-col="${i}" ${S.table.hidden.has(i) ? '' : 'checked'}><span>${esc(labelOf(c))}</span></label>`).join('')}
             </div>
           </div>
-          <button class="btn" type="button" id="jsonCopy">${icon('copy')} Скопировать JSON</button>
+          <button class="btn" type="button" id="jsonCopy">${icon('copy')} JSON</button>
         </div>
         <div id="tableHost">${tableHTML(t)}</div>
         <div class="tablefoot">
-          <span>Всего строк: <b>${t.r.length}</b> · отфильтровано: <b id="filteredCount">${t.r.length}</b> · источник: открытые данные</span>
+          <span>Всего строк: <b>${t.r.length}</b> · отфильтровано: <b id="filteredCount">${t.r.length}</b></span>
           <span>Клик по заголовку — сортировка</span>
         </div>
       </div>
+
+      <div class="relrow">
+        ${siblings.map((x) => `<a class="${x.i === t.i ? 'is-cur' : ''}" href="${urlTable(x.i)}">${esc(x.n)}</a>`).join('')}
+      </div>
+
+      <div class="pos-nav">
+        ${prev ? `<a class="btn" href="${urlTable(prev.i)}">${icon('chevL')} <span>${esc(prev.n)}</span></a>` : '<span></span>'}
+        ${next ? `<a class="btn" href="${urlTable(next.i)}"><span>${esc(next.n)}</span> ${icon('chevR')}</a>` : '<span></span>'}
+      </div>
     `;
 
-    // события
     $('#csvBtn').onclick = () => downloadFile(safeName(t.n) + '.csv', toCSV(t), 'text/csv;charset=utf-8');
     $('#jsonBtn').onclick = () => downloadFile(safeName(t.n) + '.json', tableJSON(t), 'application/json;charset=utf-8');
     $('#linkBtn').onclick = () => copyText(location.href);
     $('#jsonCopy').onclick = () => copyText(tableJSON(t));
     $('#resetSort').onclick = () => { S.table.sort = null; $('#tableHost').innerHTML = tableHTML(t); bindTable(); };
+
     const tSearch = $('#tSearch');
     let tid;
     tSearch.oninput = (e) => {
@@ -506,7 +767,7 @@
         $('#tableHost').innerHTML = tableHTML(t);
         bindTable();
         $('#filteredCount').textContent = filteredRows(t).length;
-      }, 160);
+      }, 150);
     };
     const colsBtn = $('#colsBtn'), colsMenu = $('#colsMenu');
     colsBtn.onclick = (e) => { e.stopPropagation(); colsMenu.hidden = !colsMenu.hidden; };
@@ -516,18 +777,18 @@
       $('#tableHost').innerHTML = tableHTML(t);
       bindTable();
     }));
+
     bindCharts();
     bindTable();
   }
 
   function bindTable() {
-    document.querySelectorAll('#tableHost th[data-sort]').forEach((th) => {
+    $$('#tableHost th[data-sort]').forEach((th) => {
       th.onclick = () => {
         const i = Number(th.dataset.sort);
         const cur = S.table.sort;
-        if (cur && cur.i === i) S.table.sort = { i, dir: cur.dir === 'asc' ? 'desc' : 'asc' };
-        else S.table.sort = { i, dir: 'desc' };
-        const t = S.idx.byId.get(S.table.forId);
+        S.table.sort = cur && cur.i === i ? { i, dir: cur.dir === 'asc' ? 'desc' : 'asc' } : { i, dir: 'desc' };
+        const t = tableById(S.table.forId);
         $('#tableHost').innerHTML = tableHTML(t);
         bindTable();
       };
@@ -535,8 +796,7 @@
     const more = $('#moreRows');
     if (more) more.onclick = () => {
       S.table.limit += 400;
-      const t = S.idx.byId.get(S.table.forId);
-      $('#tableHost').innerHTML = tableHTML(t);
+      $('#tableHost').innerHTML = tableHTML(tableById(S.table.forId));
       bindTable();
     };
   }
@@ -551,9 +811,7 @@
         const va = a[i], vb = b[i];
         if (va === null || va === '') return 1;
         if (vb === null || vb === '') return -1;
-        let c;
-        if (isNum(va) && isNum(vb)) c = va - vb;
-        else c = String(va).localeCompare(String(vb), 'ru', { numeric: true });
+        const c = isNum(va) && isNum(vb) ? va - vb : String(va).localeCompare(String(vb), 'ru', { numeric: true });
         return dir === 'asc' ? c : -c;
       });
     }
@@ -561,7 +819,13 @@
   }
 
   function tableHTML(t) {
+    if (!t.r.length) {
+      return `<div class="empty"><strong>В таблице пока нет данных</strong>
+        <span class="hint">Раздел существует в структуре, но строки не заполнены.</span></div>`;
+    }
     const rows = filteredRows(t);
+    if (!rows.length) return `<div class="empty">По запросу «${esc(S.table.q)}» ничего не найдено.</div>`;
+
     const show = rows.slice(0, S.table.limit);
     const cols = t.c.map((c, i) => i).filter((i) => !S.table.hidden.has(i));
     const rankI = t.c.findIndex((c) => ['rank', 'position'].includes(c[0]));
@@ -572,48 +836,31 @@
       const vals = rows.map((r) => r[i]).filter(isNum);
       if (!vals.length) return '';
       const isAvg = /%|оцен|рейтинг|avg|сред|OVR|сила|возр/i.test(labelOf(c));
-      if (isAvg) return fmt(vals.reduce((a, b) => a + b, 0) / vals.length);
-      return fmt(vals.reduce((a, b) => a + b, 0));
+      return fmt(isAvg ? vals.reduce((a, b) => a + b, 0) / vals.length : vals.reduce((a, b) => a + b, 0));
     };
-
-    if (!t.r.length) {
-      return `<div class="empty">В этой таблице пока нет данных.<br><span class="hint">Раздел существует в структуре, но строки ещё не заполнены. Данные других разделов доступны в обзоре.</span></div>`;
-    }
-    if (!rows.length) {
-      return `<div class="empty">По запросу «${esc(S.table.q)}» ничего не найдено.</div>`;
-    }
 
     return `<div class="tablewrap">
       <table class="data">
         <thead><tr>
           <th class="idx">#</th>
           ${cols.map((i) => {
-            const c = t.c[i];
             const sorted = S.table.sort && S.table.sort.i === i;
-            return `<th class="${c[2] === 'n' ? 'num' : ''} ${sorted ? 'is-sorted' : ''}" data-sort="${i}">
-              ${esc(labelOf(c))}<span class="sortic">${sorted ? (S.table.sort.dir === 'asc' ? '▲' : '▼') : '↕'}</span>
+            return `<th class="${t.c[i][2] === 'n' ? 'num' : ''} ${sorted ? 'is-sorted' : ''}" data-sort="${i}">
+              ${esc(labelOf(t.c[i]))}<span class="sortic">${sorted ? (S.table.sort.dir === 'asc' ? '▲' : '▼') : '↕'}</span>
             </th>`;
           }).join('')}
         </tr></thead>
         <tbody>
-          ${show.map((r, ri) => {
-            const cls = '';
-            return `<tr class="${cls}">
-              <td class="idx">${ri + 1}</td>
-              ${cols.map((i) => {
-                const c = t.c[i];
-                const v = r[i];
-                const medal = i === rankI && isNum(v) && v >= 1 && v <= 3 ? ` medal-${v}` : '';
-                const txt = cellHTML(c, v);
-                return `<td class="${c[2] === 'n' ? 'num' : ''} ${v === null || v === '' ? 'dim' : ''}${medal}">${txt}</td>`;
-              }).join('')}
-            </tr>`;
-          }).join('')}
+          ${show.map((r, ri) => `<tr>
+            <td class="idx">${ri + 1}</td>
+            ${cols.map((i) => {
+              const c = t.c[i], v = r[i];
+              const medal = i === rankI && isNum(v) && v >= 1 && v <= 3 ? ` medal-${v}` : '';
+              return `<td class="${c[2] === 'n' ? 'num' : ''} ${v === null || v === '' ? 'dim' : ''}${medal}">${cellHTML(c, v)}</td>`;
+            }).join('')}
+          </tr>`).join('')}
         </tbody>
-        <tfoot><tr>
-          <td class="idx">Σ</td>
-          ${cols.map((i) => `<td class="${t.c[i][2] === 'n' ? 'num' : ''}">${agg(i)}</td>`).join('')}
-        </tr></tfoot>
+        <tfoot><tr><td class="idx">Σ</td>${cols.map((i) => `<td class="${t.c[i][2] === 'n' ? 'num' : ''}">${agg(i)}</td>`).join('')}</tr></tfoot>
       </table>
     </div>
     ${rows.length > show.length ? `<div style="padding:12px 14px;border-top:1px solid var(--line-soft)">
@@ -625,21 +872,20 @@
     if (v === null || v === undefined || v === '') return '—';
     if (c[2] === 'n') return esc(fmt(v));
     const s = String(v);
-    if (/^(В|W|Победа|Победа в матче)$/i.test(s)) return `<span class="win">${esc(s)}</span>`;
-    if (/^(П|L|Поражение|Поражение в матче)$/i.test(s)) return `<span class="loss">${esc(s)}</span>`;
+    if (/^(В|W|Победа)$/i.test(s)) return `<span class="win">${esc(s)}</span>`;
+    if (/^(П|L|Поражение)$/i.test(s)) return `<span class="loss">${esc(s)}</span>`;
     if (/^(🏆|\+)$/.test(s)) return `<span class="badge badge--champ">${esc(s)}</span>`;
-    if (/^(Прошёл|Прошла|Прошли|Победа|Выход)/i.test(s)) return `<span class="badge badge--go">${esc(s)}</span>`;
+    if (/^(Прошёл|Прошла|Прошли|Выход)/i.test(s)) return `<span class="badge badge--go">${esc(s)}</span>`;
     if (/^(Вылет|Выбыл|Выбыла|❌)/i.test(s)) return `<span class="badge badge--out">${esc(s)}</span>`;
     return esc(s);
   }
 
   /* ---------------- графики ---------------- */
-  const METRIC_PRIORITY = ['points', 'totalPoints', 'goalsFor', 'goals', 'ppg', 'pointsFor', 'wins', 'winPct', 'ovr', 'value', 'score', 'totalValue'];
+  const METRIC_PRIORITY = ['points', 'totalPoints', 'goalsFor', 'goals', 'ppg', 'pointsFor', 'wins', 'winPct', 'ovr', 'value', 'totalValue'];
   const LABEL_PRIORITY = ['team', 'player', 'name', 'team1', 'homeTeam', 'country', 'round'];
 
   function chartsHTML(t, nums) {
     if (!nums.length) return '';
-    // для таблиц матчей графики не имеют смысла
     if (t.ty === 'matches' || t.c.some((c) => ['homeGoals', 'score1', 'homeTeam'].includes(c[0]))) return '';
     let mi = -1;
     for (const k of METRIC_PRIORITY) { mi = nums.findIndex(({ c }) => c[0] === k); if (mi >= 0) break; }
@@ -647,19 +893,20 @@
     let idx = nums[mi].i;
     if (S.table.metric !== null && nums.some((n) => n.i === S.table.metric)) idx = S.table.metric;
     S.table.metric = idx;
+
     let labelI = -1;
     for (const k of LABEL_PRIORITY) { labelI = t.c.findIndex((c) => c[0] === k && c[2] === 't'); if (labelI >= 0) break; }
     if (labelI < 0) labelI = t.c.findIndex((c) => c[2] === 't');
+
     const data = t.r
-      .map((r) => ({ label: labelI >= 0 && r[labelI] ? String(r[labelI]) : '—', value: isNum(r[idx]) ? r[idx] : 0 }))
-      .filter((x) => x.value > 0)
-      .sort((a, b) => b.value - a.value);
+      .map((r) => ({ label: labelI >= 0 && r[labelI] ? clean(r[labelI]) : '—', value: isNum(r[idx]) ? r[idx] : 0 }))
+      .filter((x) => x.value > 0).sort((a, b) => b.value - a.value);
     const top = data.slice(0, 10);
+    if (!top.length) return '';
     const max = Math.max(1, ...top.map((x) => x.value));
     const sum = data.reduce((a, x) => a + x.value, 0) || 1;
     const donut = data.slice(0, 8);
     const rest = data.slice(8).reduce((a, x) => a + x.value, 0);
-
     const donutR = 54, donutC = 2 * Math.PI * donutR;
     let offset = 0;
     const segs = donut.map((x, i) => {
@@ -678,20 +925,17 @@
           <select id="metricSel">${nums.map(({ c, i }) => `<option value="${i}" ${i === idx ? 'selected' : ''}>${esc(labelOf(c))}</option>`).join('')}</select>
         </div>
         <div class="barchart">
-          ${top.length ? top.map((x) => `<div class="bar">
+          ${top.map((x) => `<div class="bar">
             <span class="bar__label" title="${esc(x.label)}">${esc(x.label)}</span>
             <span class="bar__track"><span class="bar__fill" style="width:${Math.max(3, (x.value / max) * 100).toFixed(1)}%"></span></span>
             <span class="bar__val">${esc(fmt(x.value))}</span>
-          </div>`).join('') : '<p class="hint">Нет положительных значений для графика.</p>'}
+          </div>`).join('')}
         </div>
       </div>
       <div class="chartcard">
-        <div class="chartcard__head">
-          <h3>Распределение · ${esc(labelOf(t.c[idx]))}</h3>
-          <span>доли</span>
-        </div>
+        <div class="chartcard__head"><h3>Распределение · ${esc(labelOf(t.c[idx]))}</h3><span>доли</span></div>
         <div class="donut">
-          <svg viewBox="0 0 140 140" width="140" height="140" aria-hidden="true">
+          <svg viewBox="0 0 140 140" aria-hidden="true">
             <circle r="${donutR}" cx="70" cy="70" fill="none" stroke="var(--line)" stroke-width="17" opacity=".35"/>
             ${segs}
           </svg>
@@ -711,74 +955,134 @@
     if (!sel) return;
     sel.onchange = () => {
       S.table.metric = Number(sel.value);
-      const t = S.idx.byId.get(S.table.forId);
+      const t = tableById(S.table.forId);
       const nums = t.c.map((c, i) => ({ c, i })).filter(({ c }) => c[2] === 'n');
       $('#chartsBlock').innerHTML = chartsHTML(t, nums);
       bindCharts();
     };
   }
 
-  /* ---------------- страны ---------------- */
+  /* ---------------- КАТАЛОГ ТАБЛИЦ ---------------- */
+  function renderCatalog() {
+    const C = S.cat;
+    const all = S.data.tables;
+    const q = C.q.toLowerCase().trim();
+    const games = C.game === 'all' ? GAME_IDS : [C.game];
+    const seasons = C.season === 'all' ? S.data.seasons : [Number(C.season)];
+    const secs = [...new Set(all.map((t) => t.sec))].sort((a, b) => a.localeCompare(b, 'ru'));
+
+    let list = all.filter((t) => games.includes(t.g) && seasons.includes(Number(t.s)));
+    if (C.sec !== 'all') list = list.filter((t) => t.sec === C.sec);
+    if (!C.empty) list = list.filter((t) => t.r.length);
+    if (q) list = list.filter((t) => (t.n + ' ' + t.sec + ' ' + GAME_NAME[t.g]).toLowerCase().includes(q));
+    list = list.sort((a, b) => a.g.localeCompare(b.g) || a.s - b.s || a.sec.localeCompare(b.sec, 'ru') || a.n.localeCompare(b.n, 'ru'));
+
+    app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Все таблицы' }])}
+      <div class="pagehead">
+        <div>
+          <h1>Каталог таблиц</h1>
+          <div class="pagehead__sub">Единый список всех ${all.length} таблиц проекта: фильтруйте по игре, сезону и разделу.</div>
+        </div>
+      </div>
+
+      <div class="filters">
+        <div class="chips">
+          <button class="chip ${C.game === 'all' ? 'is-active' : ''}" data-cg="all">Все игры</button>
+          ${GAME_IDS.map((g) => `<button class="chip ${C.game === g ? 'is-active' : ''}" data-cg="${g}">${GAME_NAME[g]}</button>`).join('')}
+        </div>
+        <div class="chips">
+          <button class="chip ${C.season === 'all' ? 'is-active' : ''}" data-cs="all">Все сезоны</button>
+          ${S.data.seasons.map((s) => `<button class="chip ${String(C.season) === String(s) ? 'is-active' : ''}" data-cs="${s}">${s}</button>`).join('')}
+        </div>
+        <select id="catSec" class="btn" style="max-width:230px">
+          <option value="all">Все разделы</option>
+          ${secs.map((s) => `<option value="${esc(s)}" ${C.sec === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+        </select>
+        <label class="searchfield" style="flex:1 1 200px">${icon('search')}
+          <input id="catQ" type="search" placeholder="Название таблицы…" value="${esc(C.q)}"></label>
+        <button class="btn ${C.empty ? 'is-on' : ''}" id="catEmpty" type="button">${icon(C.empty ? 'check' : 'minus')} Пустые</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h2>${icon('table')} Найдено: ${list.length}</h2>
+          <span class="hint">${list.reduce((a, t) => a + t.r.length, 0).toLocaleString('ru-RU')} строк</span></div>
+        ${list.length ? `<div class="tablewrap"><table class="data">
+          <thead><tr><th>Таблица</th><th>Раздел</th><th>Игра</th><th class="num">Сезон</th><th class="num">Строк</th><th class="num">Обновлено</th></tr></thead>
+          <tbody>${list.slice(0, 400).map((t) => `<tr>
+            <td><a href="${urlTable(t.i)}" style="color:var(--accent)">${esc(t.n)}</a></td>
+            <td class="dim">${esc(t.sec)}</td>
+            <td class="dim">${GAME_NAME[t.g]}</td>
+            <td class="num">${t.s}</td>
+            <td class="num">${t.r.length || '—'}</td>
+            <td class="num dim">${esc(t.u || '')}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>` : `<div class="empty">Ничего не найдено — измените фильтры.</div>`}
+        ${list.length > 400 ? `<div class="tablefoot"><span>Показано 400 из ${list.length} — уточните фильтр</span></div>` : ''}
+      </div>
+    `;
+
+    $$('[data-cg]').forEach((b) => b.addEventListener('click', () => { C.game = b.dataset.cg; renderCatalog(); }));
+    $$('[data-cs]').forEach((b) => b.addEventListener('click', () => { C.season = b.dataset.cs === 'all' ? 'all' : Number(b.dataset.cs); renderCatalog(); }));
+    $('#catSec').onchange = (e) => { C.sec = e.target.value; renderCatalog(); };
+    $('#catEmpty').onclick = () => { C.empty = !C.empty; renderCatalog(); };
+    const cq = $('#catQ');
+    let tid;
+    cq.oninput = (e) => {
+      clearTimeout(tid);
+      const v = e.target.value;
+      tid = setTimeout(() => { C.q = v; renderCatalog(); const i = $('#catQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 220);
+    };
+  }
+
+  /* ---------------- СТРАНЫ ---------------- */
   function renderCountries() {
     const d = S.data;
     const cs = d.countries || [];
     const maxPts = Math.max(1, ...cs.map((c) => c.totalPoints || 0));
-    const seasonList = d.seasons;
-    const cur = S.season === 'all' ? String(d.currentSeason) : String(S.season);
+    const cur = String(S.countriesSeason || d.currentSeason);
     const quotas = (d.analytics.quotas[cur] || {}).quotas || [];
     const qual = (d.analytics.qualified[cur] || {}).applied || [];
     const champ = (d.analytics.championshipResults[cur] || {}).championships || [];
 
     app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Страны' }])}
       <div class="pagehead">
         <div>
           <h1>Страны и чемпионаты</h1>
-          <div class="pagehead__meta">
-            <span class="tag tag--accent">${cs.length} ${plural(cs.length, 'страна', 'страны', 'стран')}</span>
-            <span class="tag">таблица за всю историю</span>
-          </div>
+          <div class="pagehead__sub">Историческая таблица стран Суперлиги, квоты и итоги национальных чемпионатов.</div>
+          <div class="pagehead__meta"><span class="tag tag--accent">${cs.length} ${plural(cs.length, 'страна', 'страны', 'стран')}</span><span class="tag">за всю историю</span></div>
         </div>
       </div>
 
       <div class="panel">
         <div class="panel__head"><h2>${icon('flag')} Таблица стран — за всю историю</h2></div>
-        <div class="tablewrap">
-          <table class="data">
-            <thead><tr>
-              <th class="idx">#</th><th>Страна</th><th>Чемпионат</th>
-              <th class="num">Участий</th><th class="num">Команд</th><th class="num">Очки СЛ</th>
-              <th class="num">Бонусы</th><th class="num">Всего очков</th><th>Доля</th>
-              <th>Лучшая стадия</th><th>Лучшая команда</th><th class="num">Лучший сезон</th>
-            </tr></thead>
-            <tbody>
-              ${cs.map((c, i) => `<tr>
-                <td class="idx"><span class="rank-badge ${i < 3 ? 'rank-badge--' + (i + 1) : ''}">${i + 1}</span></td>
-                <td><strong>${esc(c.flag || '')} ${esc(c.countryName)}</strong></td>
-                <td class="muted">${esc(c.leagueName || '—')}</td>
-                <td class="num">${fmt(c.totalParticipants)}</td>
-                <td class="num">${fmt(c.uniqueTeams)}</td>
-                <td class="num">${fmt(c.standingsPoints)}</td>
-                <td class="num">${fmt(c.stageBonus)}</td>
-                <td class="num"><strong>${fmt(c.totalPoints)}</strong></td>
-                <td style="min-width:120px"><span class="bar__track" style="display:block;height:8px;border-radius:4px;background:var(--panel3)">
-                  <span class="bar__fill" style="display:block;height:100%;width:${((c.totalPoints || 0) / maxPts * 100).toFixed(1)}%"></span></span></td>
-                <td><span class="badge badge--champ">${esc(c.bestStageLabel || '—')}</span></td>
-                <td>${esc(c.bestTeam || '—')}</td>
-                <td class="num">${fmt(c.bestSeason)}</td>
-              </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
+        <div class="tablewrap"><table class="data">
+          <thead><tr><th class="idx">#</th><th>Страна</th><th>Чемпионат</th><th class="num">Участий</th><th class="num">Команд</th>
+            <th class="num">Очки СЛ</th><th class="num">Бонусы</th><th class="num">Всего</th><th>Доля</th><th>Лучшая стадия</th><th>Лучшая команда</th><th class="num">Сезон</th></tr></thead>
+          <tbody>${cs.map((c, i) => `<tr>
+            <td class="idx"><span class="rank-badge ${i < 3 ? 'rank-badge--' + (i + 1) : ''}">${i + 1}</span></td>
+            <td><strong>${esc(c.flag || '')} ${esc(c.countryName)}</strong></td>
+            <td class="dim">${esc(c.leagueName || '—')}</td>
+            <td class="num">${fmt(c.totalParticipants)}</td>
+            <td class="num">${fmt(c.uniqueTeams)}</td>
+            <td class="num">${fmt(c.standingsPoints)}</td>
+            <td class="num">${fmt(c.stageBonus)}</td>
+            <td class="num"><strong>${fmt(c.totalPoints)}</strong></td>
+            <td style="min-width:110px"><span class="bar__track" style="display:block;height:8px"><span class="bar__fill" style="display:block;width:${((c.totalPoints || 0) / maxPts * 100).toFixed(1)}%"></span></span></td>
+            <td><span class="badge badge--champ">${esc(c.bestStageLabel || '—')}</span></td>
+            <td>${esc(c.bestTeam || '—')}</td>
+            <td class="num">${fmt(c.bestSeason)}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>
       </div>
 
-      <div class="toolbar" style="margin-top:16px">
-        <span class="hint" style="margin-right:6px">Сезон:</span>
-        <div class="chips">
-          ${seasonList.map((s) => `<button class="chip ${String(s) === cur ? 'is-active' : ''}" data-cs="${s}">${s}</button>`).join('')}
-        </div>
+      <div class="filters" style="margin-top:16px">
+        <span class="hint">Сезон:</span>
+        <div class="chips">${d.seasons.map((s) => `<button class="chip ${String(s) === cur ? 'is-active' : ''}" data-cs="${s}">${s}</button>`).join('')}</div>
       </div>
 
-      <div class="charts" style="grid-template-columns:1fr 1fr">
+      <div class="grid grid--2">
         <div class="chartcard">
           <div class="chartcard__head"><h3>Квоты стран · сезон ${cur}</h3><span>участники</span></div>
           <div class="barchart">
@@ -792,7 +1096,7 @@
         </div>
         <div class="chartcard">
           <div class="chartcard__head"><h3>Заявленные команды · сезон ${cur}</h3><span>${qual.reduce((a, q) => a + (q.teamsApplied || 0), 0)} команд</span></div>
-          <div style="max-height:330px;overflow:auto;display:flex;flex-direction:column;gap:9px">
+          <div style="max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:9px">
             ${qual.map((q) => `<div>
               <div style="font-size:12.5px;font-weight:600;margin-bottom:3px">${esc(q.countryName)} <span class="muted">· ${q.teamsApplied}</span></div>
               <div class="chips">${(q.teams || []).map((tm) => `<span class="tag">${esc(tm)}</span>`).join('')}</div>
@@ -803,80 +1107,57 @@
 
       ${champ.length ? `<div class="panel" style="margin-top:16px">
         <div class="panel__head"><h2>${icon('trophy')} Итоги чемпионатов · сезон ${cur}</h2></div>
-        <div class="tablewrap">
-          <table class="data">
-            <thead><tr><th>Страна</th><th>Чемпионат</th><th class="num">Уровень</th><th>Топ-3</th></tr></thead>
-            <tbody>${champ.map((c) => `<tr>
-              <td><strong>${esc(c.countryName)}</strong></td>
-              <td class="muted">${esc(c.leagueName)}</td>
-              <td class="num">${c.tier}</td>
-              <td>${(c.topTeams || []).map((tm) => `<span class="tag" style="margin-right:5px">${tm.position}. ${esc(tm.team)} · ${tm.points} очк.</span>`).join('')}</td>
-            </tr>`).join('')}</tbody>
-          </table>
-        </div>
+        <div class="tablewrap"><table class="data">
+          <thead><tr><th>Страна</th><th>Чемпионат</th><th class="num">Уровень</th><th>Топ-3</th></tr></thead>
+          <tbody>${champ.map((c) => `<tr>
+            <td><strong>${esc(c.countryName)}</strong></td>
+            <td class="dim">${esc(c.leagueName)}</td>
+            <td class="num">${c.tier}</td>
+            <td>${(c.topTeams || []).map((tm) => `<span class="tag" style="margin-right:5px">${tm.position}. ${esc(tm.team)} · ${tm.points}</span>`).join('')}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>
       </div>` : ''}
     `;
 
-    app.querySelectorAll('[data-cs]').forEach((b) => b.addEventListener('click', () => {
-      S.season = Number(b.dataset.cs);
-      renderCountries();
-    }));
+    $$('[data-cs]').forEach((b) => b.addEventListener('click', () => { S.countriesSeason = Number(b.dataset.cs); renderCountries(); }));
   }
 
-  /* ---------------- игроки ---------------- */
-  function renderPlayers(query) {
-    const d = S.data;
-    const q = (query || '').toLowerCase().trim();
-    const all = S.idx.players.filter((p) => p.game === S.game);
-    let list = all;
-    if (q) list = all.filter((p) => p.name.toLowerCase().includes(q) || (p.team || '').toLowerCase().includes(q));
-
+  /* ---------------- ИГРОКИ ---------------- */
+  function renderPlayers() {
     const val = (p, keys, mode = 'max') => {
-      for (const k of keys) {
-        const v = p.num[k];
-        if (v && v.n) return mode === 'sum' ? v.sum : v.max;
-      }
+      for (const k of keys) { const v = p.num[k]; if (v && v.n) return mode === 'sum' ? v.sum : v.max; }
       return null;
     };
+    const score = (p) => (val(p, ['ovr']) || 0) * 2 + (val(p, ['goals']) || 0) * 3 + (val(p, ['assists']) || 0) * 2 +
+      (val(p, ['ppg']) || 0) + (val(p, ['avgRating']) || 0) + (val(p, ['cleanSheets']) || 0) * 2;
+
+    const all = S.idx.players.filter((p) => p.game === S.players.game);
+    const q = S.players.q.toLowerCase().trim();
+    const list = (q ? all.filter((p) => p.name.toLowerCase().includes(q) || (p.team || '').toLowerCase().includes(q)) : all.slice())
+      .sort((a, b) => score(b) - score(a));
     const STAT_DEFS = [
       ['ovr', 'OVR'], ['ppg', 'О/И'], ['goals', 'Голы'], ['assists', 'Пасы'], ['cleanSheets', 'Сухари'],
       ['avgRating', 'Оценка'], ['rpg', 'П/И'], ['apg', 'Пер/И'], ['bestRating', 'Лучший матч'],
       ['points', 'Очки'], ['matches', 'Матчи'], ['age', 'Возр.'],
     ];
-
-    const keyStats = (p) => {
-      const out = [];
-      for (const [k, label] of STAT_DEFS) {
-        const v = p.num[k];
-        if (v && v.n && v.max !== -Infinity) out.push([label, fmt(v.max)]);
-      }
-      return out.slice(0, 8);
-    };
-
-    list = list.sort((a, b) => {
-      const score = (p) => (val(p, ['ovr']) || 0) * 2 + (val(p, ['goals']) || 0) * 3 +
-        (val(p, ['assists']) || 0) * 2 + (val(p, ['ppg']) || 0) + (val(p, ['avgRating']) || 0) + (val(p, ['cleanSheets']) || 0) * 2;
-      return score(b) - score(a);
-    });
+    const keyStats = (p) => STAT_DEFS.filter(([k]) => p.num[k] && p.num[k].n).map(([k, l]) => [l, fmt(p.num[k].max)]).slice(0, 8);
 
     app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Игроки' }])}
       <div class="pagehead">
         <div>
           <h1>Игроки</h1>
-          <div class="pagehead__meta">
-            <span class="tag tag--accent">${all.length} ${plural(all.length, 'игрок', 'игрока', 'игроков')}</span>
-            <span class="tag">${GAME_NAME[S.game]}</span>
-            <span class="tag">сводка по всем таблицам</span>
-          </div>
+          <div class="pagehead__sub">Сводка по всем таблицам: команда, сезон, показатели и ссылки на записи.</div>
+          <div class="pagehead__meta"><span class="tag tag--accent">${all.length} ${plural(all.length, 'игрок', 'игрока', 'игроков')}</span><span class="tag">${GAME_NAME[S.players.game]}</span></div>
         </div>
       </div>
-      <div class="toolbar">
-        <div class="chips">${GAME_IDS.map((g) => `<button class="chip ${S.game === g ? 'is-active' : ''}" data-pg="${g}">${GAME_NAME[g]}</button>`).join('')}</div>
-        <label class="searchfield" style="flex:1 1 240px">
-          ${icon('search')}
-          <input id="pSearch" type="search" placeholder="Имя игрока или команда…" value="${esc(query || '')}">
-        </label>
+
+      <div class="filters">
+        <div class="chips">${GAME_IDS.map((g) => `<button class="chip ${S.players.game === g ? 'is-active' : ''}" data-pg="${g}">${GAME_NAME[g]}</button>`).join('')}</div>
+        <label class="searchfield" style="flex:1 1 240px">${icon('search')}
+          <input id="pSearch" type="search" placeholder="Имя игрока или команда…" value="${esc(S.players.q)}"></label>
       </div>
+
       ${list.length ? `<div class="playerlist">
         ${list.slice(0, 240).map((p) => `<details class="playercard">
           <summary style="cursor:pointer;list-style:none">
@@ -884,126 +1165,43 @@
               <span class="avatar">${esc(initials(p.name))}</span>
               <span style="min-width:0;flex:1">
                 <span class="playercard__name" style="display:block">${esc(p.name)}</span>
-                <span class="playercard__team">${esc(p.team || '—')} · сезон ${[...p.seasons].sort().join(', ') || '—'}</span>
+                <span class="playercard__team">${esc(p.team || '—')} · ${[...p.seasons].sort().join(', ')}</span>
               </span>
               <span style="flex:0 0 auto;text-align:right">
-                ${keyStats(p).slice(0, 2).map(([k, v]) => `<span style="display:block;font:600 12px var(--mono);color:var(--text-dim)">${esc(v)} <span class="muted" style="font-weight:400">${k.toLowerCase()}</span></span>`).join('')}
+                ${keyStats(p).slice(0, 2).map(([k, v]) => `<span style="display:block;font:600 12px var(--mono);color:var(--text-dim)">${esc(v)} <span class="muted" style="font-weight:400">${esc(k)}</span></span>`).join('')}
               </span>
             </div>
           </summary>
-          <div style="margin-top:10px">
-            ${keyStats(p).map(([k, v]) => `<div class="kv"><span>${k}</span><span>${esc(v)}</span></div>`).join('') || '<p class="hint">Нет числовых показателей.</p>'}
-            ${p.num.pos ? '' : ''}
+          <div style="margin-top:9px">
+            ${keyStats(p).map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('') || '<p class="hint">Нет числовых показателей.</p>'}
           </div>
-          <div style="margin-top:10px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Записи в таблицах</div>
+          <div style="margin-top:10px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700">Записи в таблицах</div>
           <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
             ${p.entries.slice(0, 8).map((e) => {
               const nums = e.table.c.map((c, i) => ({ c, i })).filter(({ c, i }) => c[2] === 'n' && isNum(e.row[i]) && e.row[i] !== 0).slice(0, 3);
-              return `<a href="#/t/${e.table.i}?q=${encodeURIComponent(p.name)}" style="display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--text-dim);padding:6px 9px;border:1px solid var(--line);border-radius:8px">
+              return `<a href="${urlTable(e.table.i)}?q=${encodeURIComponent(p.name)}" style="display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--text-dim);padding:6px 9px;border:1px solid var(--line);border-radius:8px">
                 <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.table.n)}</span>
                 <span class="muted" style="flex:0 0 auto;font-family:var(--mono);font-size:11.5px">${nums.map(({ c, i }) => esc(fmt(e.row[i])) + ' ' + esc(labelOf(c).toLowerCase())).join(' · ')}</span>
               </a>`;
             }).join('')}
-            ${p.entries.length > 8 ? `<span class="hint">и ещё ${p.entries.length - 8} ${plural(p.entries.length - 8, 'запись', 'записи', 'записей')}</span>` : ''}
+            ${p.entries.length > 8 ? `<span class="hint">и ещё ${p.entries.length - 8}</span>` : ''}
           </div>
         </details>`).join('')}
-      </div>` : `<div class="panel"><div class="empty">Игроки не найдены. Попробуйте другой запрос или игру.</div></div>`}
+      </div>` : `<div class="card"><div class="empty"><strong>Игроки не найдены</strong><span class="hint">Попробуйте другую игру или запрос.</span></div></div>`}
       <p class="hint" style="margin-top:14px">Показано ${Math.min(list.length, 240)} из ${list.length}. Сводка собирается из таблиц бомбардиров, ассистентов, вратарей, ростеров и наград.</p>
     `;
 
-    app.querySelectorAll('[data-pg]').forEach((b) => b.addEventListener('click', () => { S.game = b.dataset.pg; renderPlayers(query); }));
+    $$('[data-pg]').forEach((b) => b.addEventListener('click', () => { S.players.game = b.dataset.pg; renderPlayers(); }));
     const ps = $('#pSearch');
     let tid;
     ps.oninput = (e) => {
       clearTimeout(tid);
       const v = e.target.value;
-      tid = setTimeout(() => {
-        renderPlayers(v);
-        const inp = $('#pSearch');
-        inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
-      }, 200);
+      tid = setTimeout(() => { S.players.q = v; renderPlayers(); const i = $('#pSearch'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 200);
     };
   }
 
-  const initials = (name) => name.split(/\s+/).slice(0, 2).map((w) => (w[0] || '').toUpperCase()).join('');
-
-  /* ---------------- аналитика ---------------- */
-  function renderAnalytics() {
-    const d = S.data;
-    const a = d.analytics;
-    const sKey = S.season === 'all' ? String(d.currentSeason) : String(S.season);
-    const fcLike = S.game === 'fc27';
-    const records = fcLike ? (a.records[sKey] || {}).records || [] : [];
-    const gk = fcLike ? (a.goalkeepers[sKey] || {}).goalkeepers || [] : [];
-    const pred = (a.predictions[S.game + '_' + sKey] || {}).predictions || [];
-    const sos = (a.sos[S.game + '_' + sKey] || {}).teams || [];
-    const timeline = (a.timeline[S.game + '_' + sKey] || {}).events || [];
-    const trends = (a.trends[S.game] || {}).seasons || [];
-    const transKey = sKey === '2028' ? '2027_2028' : '2026_2027';
-    const trans = (a.transitions[transKey] || {}).movements || [];
-
-    app.innerHTML = `
-      <div class="pagehead">
-        <div>
-          <h1>Аналитика</h1>
-          <div class="pagehead__meta">
-            <span class="tag tag--accent">${GAME_NAME[S.game]}</span>
-            <span class="tag">сезон ${sKey}</span>
-            <span class="tag">рекорды · прогнозы · хронология · переходы</span>
-          </div>
-        </div>
-      </div>
-      <div class="toolbar">
-        <div class="chips">${GAME_IDS.map((g) => `<button class="chip ${S.game === g ? 'is-active' : ''}" data-ag="${g}">${GAME_NAME[g]}</button>`).join('')}</div>
-        <div class="chips">${d.seasons.map((s) => `<button class="chip ${String(s) === sKey ? 'is-active' : ''}" data-as="${s}">${s}</button>`).join('')}</div>
-      </div>
-
-      ${records.length ? `<div class="panel" style="margin-bottom:16px">
-        <div class="panel__head"><h2>${icon('trophy')} Рекорды сезона ${sKey}</h2></div>
-        <div class="panel__body"><div class="cards-grid">
-          ${records.map((r) => `<div class="minicard">
-            <div class="minicard__top"><span class="badge badge--champ">${esc(r.title)}</span></div>
-            <div class="minicard__val">${esc(r.value)}</div>
-            <div class="minicard__sub">${esc(r.subtitle || '')}</div>
-          </div>`).join('')}
-        </div></div></div>` : ''}
-
-      ${gk.length ? autoTable('Рейтинг вратарей · сезон ' + sKey, gk,
-        ['player', 'team', 'cleanSheets', 'matches', 'cleanSheetPct', 'score']) : ''}
-
-      ${pred.length ? autoTable('Прогноз чемпионов · сезон ' + sKey, pred.slice(0, 24),
-        ['team', 'country', 'wins', 'losses', 'winPct', 'pointsFor', 'totalPoints', 'powerIndex', 'championshipProbability']) : ''}
-
-      ${sos.length ? autoTable('Сила календаря (SOS) · сезон ' + sKey, sos.slice(0, 24),
-        ['team', 'group', 'position', 'points', 'wins', 'losses', 'winPct', 'avgOppPoints', 'sos']) : ''}
-
-      ${trends.length ? autoTable('Исторические тренды · ' + GAME_NAME[S.game], trends,
-        ['season', 'totalTeams', 'totalGoals', 'totalWins', 'totalDraws', 'totalLosses', 'avgGoalsPerTeam']) : ''}
-
-      ${trans.length ? autoTable('Переходы между сезонами ' + transKey.replace('_', ' → '), trans.slice(0, 40),
-        ['team', 'lastSeasonStatus', 'currentStatus', 'note']) : ''}
-
-      ${timeline.length ? `<div class="panel" style="margin-top:16px">
-        <div class="panel__head"><h2>${icon('clock')} Хронология сезона ${sKey} · ${GAME_NAME[S.game]}</h2>
-          <span class="hint">${timeline.length} ${plural(timeline.length, 'событие', 'события', 'событий')}</span></div>
-        <div class="panel__body"><div class="timeline">
-          ${timeline.slice(0, 60).map((e) => `<div class="tl">
-            <div class="tl__date">${esc(e.date || '')}</div>
-            <div><div class="tl__title">${esc(e.icon || '')} ${esc(e.title || '')}</div>
-              <div class="tl__desc">${esc(e.description || '')}</div></div>
-          </div>`).join('')}
-        </div></div>
-      </div>` : ''}
-
-      ${!records.length && !gk.length && !pred.length && !sos.length && !timeline.length && !trans.length
-        ? `<div class="panel"><div class="empty">За сезон ${sKey} по игре ${GAME_NAME[S.game]} аналитических выгрузок нет.<br>
-           Попробуйте другой сезон или игру — таблицы с данными доступны в разделе «Обзор».</div></div>` : ''}
-    `;
-
-    app.querySelectorAll('[data-ag]').forEach((b) => b.addEventListener('click', () => { S.game = b.dataset.ag; renderAnalytics(); }));
-    app.querySelectorAll('[data-as]').forEach((b) => b.addEventListener('click', () => { S.season = Number(b.dataset.as); renderAnalytics(); }));
-  }
-
+  /* ---------------- АНАЛИТИКА ---------------- */
   const FIELD_LABELS = {
     team: 'Команда', country: 'Страна', group: 'Группа', position: 'Место', role: 'Роль',
     points: 'Очки', totalPoints: 'Всего очков', groupPoints: 'Очки группы', stageBonus: 'Бонусы',
@@ -1011,12 +1209,10 @@
     goalsFor: 'Забито', goalsAgainst: 'Пропущено', avgOppPoints: 'Соперники, ср. очки', sos: 'SOS',
     powerIndex: 'Power Index', championshipProbability: 'Шанс, %', diff: 'Разница',
     player: 'Игрок', coach: 'Тренер', cleanSheets: 'Сухари', matches: 'Матчи', games: 'Игры',
-    cleanSheetPct: '% сухих', score: 'Скор', season: 'Сезон', totalTeams: 'Команд', totalGoals: 'Голов',
+    cleanSheetPct: '% сухих матчей', score: 'Скор', season: 'Сезон', totalTeams: 'Команд', totalGoals: 'Голов',
     totalWins: 'Побед', totalDraws: 'Ничьих', totalLosses: 'Поражений', avgGoalsPerTeam: 'Голов/команда',
     lastSeasonStatus: 'Было', currentStatus: 'Стало', note: 'Примечание', date: 'Дата',
     teamGoalsAgainst: 'Пропущено (команда)', goalsAgainstPerGame: 'Пропущено/игра',
-    cleanSheetPct: '% сухих матчей', minute: 'Минута', type: 'Тип', icon: 'Иконка',
-    description: 'Описание', title: 'Событие', value2: 'Значение 2',
   };
 
   function autoTable(title, rows, preferred, opts = {}) {
@@ -1027,13 +1223,11 @@
       keys.add(k);
     }
     let cols = preferred.filter((k) => keys.has(k));
-    // добавляем только «понятные» колонки, служебные ключи не показываем
     for (const k of keys) {
       if (cols.includes(k) || !FIELD_LABELS[k]) continue;
       if (cols.length < (opts.max || 9)) cols.push(k);
     }
     if (!cols.length) cols = [...keys].slice(0, 6);
-    const pct = (v) => (typeof v === 'number' && v > 0 && v <= 1 ? (v * 100).toFixed(1) : v);
     return `<div class="panel" style="margin-bottom:16px">
       <div class="panel__head"><h2>${esc(title)}</h2><span class="hint">${rows.length} ${plural(rows.length, 'строка', 'строки', 'строк')}</span></div>
       <div class="tablewrap"><table class="data">
@@ -1050,89 +1244,121 @@
     </div>`;
   }
 
-  function simpleTable(title, cols, rows) {
-    return `<div class="panel" style="margin-bottom:16px">
-      <div class="panel__head"><h2>${esc(title)}</h2><span class="hint">${rows.length} ${plural(rows.length, 'строка', 'строки', 'строк')}</span></div>
-      <div class="tablewrap"><table class="data">
-        <thead><tr>${cols.map((c) => `<th class="${c[2] === 'num' ? 'num' : ''}">${c[0]}</th>`).join('')}</tr></thead>
-        <tbody>${rows.map((r, i) => `<tr>${cols.map((c) => {
-          const v = typeof c[1] === 'function' ? c[1](r, i) : r[c[1]];
-          return `<td class="${c[2] === 'num' ? 'num' : ''} ${v === undefined || v === null ? 'dim' : ''}">${v === undefined || v === null ? '—' : esc(typeof v === 'number' ? fmt(v) : v)}</td>`;
-        }).join('')}</tr>`).join('')}</tbody>
-      </table></div>
-    </div>`;
-  }
+  function renderAnalytics() {
+    const d = S.data, a = d.analytics, sKey = String(S.season), fcLike = S.game === 'fc27';
+    const records = fcLike ? (a.records[sKey] || {}).records || [] : [];
+    const gk = fcLike ? (a.goalkeepers[sKey] || {}).goalkeepers || [] : [];
+    const pred = (a.predictions[S.game + '_' + sKey] || {}).predictions || [];
+    const sos = (a.sos[S.game + '_' + sKey] || {}).teams || [];
+    const timeline = (a.timeline[S.game + '_' + sKey] || {}).events || [];
+    const trends = (a.trends[S.game] || {}).seasons || [];
+    const transKey = sKey === '2028' ? '2027_2028' : '2026_2027';
+    const trans = (a.transitions[transKey] || {}).movements || [];
 
-  /* ---------------- данные ---------------- */
-  function renderData() {
-    const d = S.data;
-    const secCount = S.data.stats.sections;
     app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[S.game], href: urlHome() }, { label: 'Аналитика' }])}
       <div class="pagehead">
         <div>
-          <h1>Открытые данные</h1>
+          <h1>Аналитика</h1>
+          <div class="pagehead__sub">Рекорды, прогнозы, сила календаря, переходы и хронология. Игра и сезон берутся из панели слева.</div>
           <div class="pagehead__meta">
-            <span class="tag tag--accent">снимок от ${d.meta.generated}</span>
-            <span class="tag">источник: ${esc(d.meta.source)}</span>
-            <span class="tag">без регистрации и ключей</span>
+            <span class="tag tag--accent">${GAME_NAME[S.game]}</span>
+            <span class="tag">сезон ${sKey}</span>
+            <a class="tag" href="${urlHome()}">сменить сезон</a>
           </div>
         </div>
       </div>
 
-      <div class="stats">
+      ${records.length ? `<div class="panel" style="margin-bottom:16px">
+        <div class="panel__head"><h2>${icon('trophy')} Рекорды сезона ${sKey}</h2></div>
+        <div class="panel__body"><div class="cards-grid">
+          ${records.map((r) => `<div class="minicard">
+            <div class="minicard__top"><span class="badge badge--champ">${esc(r.title)}</span></div>
+            <div class="minicard__val">${esc(r.value)}</div>
+            <div class="minicard__sub">${esc(r.subtitle || '')}</div>
+          </div>`).join('')}
+        </div></div></div>` : ''}
+
+      ${autoTable('Рейтинг вратарей · сезон ' + sKey, gk, ['player', 'team', 'cleanSheets', 'matches', 'cleanSheetPct', 'score'])}
+      ${autoTable('Прогноз чемпионов · сезон ' + sKey, pred.slice(0, 24), ['team', 'country', 'wins', 'losses', 'winPct', 'pointsFor', 'totalPoints', 'powerIndex', 'championshipProbability'])}
+      ${autoTable('Сила календаря (SOS) · сезон ' + sKey, sos.slice(0, 24), ['team', 'group', 'position', 'points', 'wins', 'losses', 'winPct', 'avgOppPoints', 'sos'])}
+      ${autoTable('Исторические тренды · ' + GAME_NAME[S.game], trends, ['season', 'totalTeams', 'totalGoals', 'totalWins', 'totalDraws', 'totalLosses', 'avgGoalsPerTeam'])}
+      ${autoTable('Переходы между сезонами ' + transKey.replace('_', ' → '), trans.slice(0, 40), ['team', 'lastSeasonStatus', 'currentStatus', 'note'])}
+
+      ${timeline.length ? `<div class="panel">
+        <div class="panel__head"><h2>${icon('clock')} Хронология сезона ${sKey} · ${GAME_NAME[S.game]}</h2>
+          <span class="hint">${timeline.length} ${plural(timeline.length, 'событие', 'события', 'событий')}</span></div>
+        <div class="panel__body"><div class="timeline">
+          ${timeline.slice(0, 60).map((e) => `<div class="tl">
+            <div class="tl__date">${esc(e.date || '')}</div>
+            <div><div class="tl__title">${esc(e.icon || '')} ${esc(e.title || '')}</div>
+              <div class="tl__desc">${esc(e.description || '')}</div></div>
+          </div>`).join('')}
+        </div></div>
+      </div>` : ''}
+
+      ${!records.length && !gk.length && !pred.length && !sos.length && !timeline.length && !trans.length
+        ? `<div class="card"><div class="empty"><strong>Для ${GAME_NAME[S.game]} · сезон ${sKey} аналитических выгрузок нет</strong>
+           <span class="hint">Выберите другой сезон слева — например, 2027.</span></div></div>` : ''}
+    `;
+  }
+
+  /* ---------------- ДАННЫЕ ---------------- */
+  function renderData() {
+    const d = S.data;
+    app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Открытые данные' }])}
+      <div class="pagehead">
+        <div>
+          <h1>Открытые данные</h1>
+          <div class="pagehead__sub">Всё, что есть на сайте — доступно файлом. Без регистрации, ключей и ограничений.</div>
+          <div class="pagehead__meta">
+            <span class="tag tag--accent">снимок от ${d.meta.generated}</span>
+            <span class="tag">источник: ${esc(d.meta.source)}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid--4" style="margin-bottom:16px">
         ${statCard('layers', 'Таблиц', d.stats.tables, `${d.stats.filled} с данными`)}
         ${statCard('db', 'Строк', d.stats.rows.toLocaleString('ru-RU'), 'все значения')}
-        ${statCard('chart', 'Разделов', secCount, 'по трём играм')}
+        ${statCard('chart', 'Разделов', d.stats.sections, 'по трём играм')}
         ${statCard('calendar', 'Сезонов', d.seasons.length, d.seasons.join(' · '))}
       </div>
 
       <div class="panel">
         <div class="panel__head"><h2>${icon('download')} Скачать</h2></div>
-        <div class="panel__body">
-          <div class="dl-grid">
-            <div class="dl">
-              <h3>Полный JSON</h3>
-              <p>Все ${d.stats.tables} таблиц со всеми строками, страны, рекорды, прогнозы и хронология в одном файле (~1 МБ).</p>
-              <a class="btn btn--primary" id="dlData" href="data/data.json" download="sportstat27-data.json">${icon('download')} data.json</a>
-            </div>
-            <div class="dl">
-              <h3>CSV текущей таблицы</h3>
-              <p>Откройте любую таблицу и нажмите «Скачать CSV» — выгрузка совместима с Excel и Google Sheets.</p>
-              <a class="btn" href="#/g/fc27">${icon('table')} Выбрать таблицу</a>
-            </div>
-            <div class="dl">
-              <h3>CSV всех таблиц</h3>
-              <p>Единый файл: игра, сезон, раздел, таблица и значения по колонкам (по одной строке на запись).</p>
-              <button class="btn" id="allCsv">${icon('download')} Собрать CSV</button>
-            </div>
-            <div class="dl">
-              <h3>Исходный API</h3>
-              <p>Живой источник данных проекта — публичные эндпоинты <code>/api/tables</code>, <code>/api/countries-table</code>, <code>/api/seasons</code>.</p>
-              <a class="btn" href="${esc(d.meta.source)}/api/tables" target="_blank" rel="noopener">${icon('link')} Открыть API</a>
-            </div>
-          </div>
-        </div>
+        <div class="panel__body"><div class="dl-grid">
+          <div class="dl"><h3>Полный JSON</h3>
+            <p>Все ${d.stats.tables} таблиц со строками, страны, рекорды, прогнозы и хронология (~1 МБ).</p>
+            <a class="btn btn--primary" id="dlData" href="data/data.json" download="sportstat27-data.json">${icon('download')} data.json</a></div>
+          <div class="dl"><h3>CSV таблицы</h3>
+            <p>Откройте любую таблицу и нажмите «CSV» — выгрузка совместима с Excel и Google Sheets.</p>
+            <a class="btn" href="#/tables">${icon('table')} Выбрать таблицу</a></div>
+          <div class="dl"><h3>CSV всех таблиц</h3>
+            <p>Один файл: игра, сезон, раздел, таблица, колонка и значение.</p>
+            <button class="btn" id="allCsv">${icon('download')} Собрать CSV</button></div>
+          <div class="dl"><h3>Исходный API</h3>
+            <p>Живой источник — публичные эндпоинты <code>/api/tables</code>, <code>/api/countries-table</code>.</p>
+            <a class="btn" href="${esc(d.meta.source)}/api/tables" target="_blank" rel="noopener">${icon('link')} Открыть API</a></div>
+        </div></div>
       </div>
 
       <div class="panel">
         <div class="panel__head"><h2>${icon('db')} Что внутри</h2></div>
-        <div class="tablewrap">
-          <table class="data">
-            <thead><tr><th>Игра</th><th class="num">Таблиц</th><th class="num">Строк</th><th class="num">С данными</th><th>Разделы</th></tr></thead>
-            <tbody>
-              ${d.games.map((g) => {
-                const gi = S.idx.byGame[g.id];
-                return `<tr>
-                  <td><strong>${GAME_NAME[g.id]}</strong></td>
-                  <td class="num">${gi.tables.length}</td>
-                  <td class="num">${gi.rows.toLocaleString('ru-RU')}</td>
-                  <td class="num">${gi.tables.filter((t) => t.r.length).length}</td>
-                  <td style="white-space:normal">${gi.sectionList.map((s) => esc(s.name)).join(' · ')}</td>
-                </tr>`;
-              }).join('')}
-            </tbody>
-          </table>
-        </div>
+        <div class="tablewrap"><table class="data">
+          <thead><tr><th>Игра</th><th class="num">Таблиц</th><th class="num">Строк</th><th class="num">С данными</th><th>Разделы</th></tr></thead>
+          <tbody>${GAME_IDS.map((g) => {
+            const G = S.idx.byGame[g];
+            return `<tr>
+              <td><strong>${GAME_NAME[g]}</strong></td>
+              <td class="num">${G.tables.length}</td>
+              <td class="num">${G.rows.toLocaleString('ru-RU')}</td>
+              <td class="num">${G.tables.filter((t) => t.r.length).length}</td>
+              <td style="white-space:normal" class="dim">${[...new Set(G.tables.map((t) => t.sec))].join(' · ')}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>
       </div>
 
       <div class="panel">
@@ -1141,73 +1367,42 @@
           <div class="codebox">{
   "meta":   { "generated": "${d.meta.generated}", "source": "${d.meta.source}" },
   "seasons": ${JSON.stringify(d.seasons)},
-  "games":   [ { "id": "fc27", "name": "EA FC 27", "tables": 174, "rows": 11649 } ],
   "tables":  [ {
-     "i": "идентификатор", "g": "fc27", "s": 2026, "ty": "standings",
+     "i": "id", "g": "fc27", "s": 2026, "ty": "standings",
      "sec": "Группы", "n": "Группа A",
      "c": [ ["team","Команда","t"], ["wins","В","n"] ],
      "r": [ ["🔴 Liverpool", 4] ]
   } ],
   "countries": [ … ], "analytics": { "records": {…}, "predictions": {…} }
 }</div>
-          <p class="hint" style="margin-top:10px">Лицензия: ${esc(d.meta.license)}. Указывайте источник «СпортСтат 27» при публикации.</p>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel__head"><h2>${icon('layers')} Каталог всех таблиц</h2></div>
-        <div class="panel__body">
-          <div class="acc">
-            ${GAME_IDS.map((g) => `<div class="acc__item">
-              <button class="acc__btn" type="button" data-cat="${g}">
-                <span class="acc__icon">${icon('table')}</span>
-                <span class="acc__title">${GAME_NAME[g]}</span>
-                <span class="acc__count">${S.idx.byGame[g].tables.length}</span>
-                <span class="acc__chev">${icon('chev')}</span>
-              </button>
-              <div class="acc__body" hidden>
-                ${S.idx.byGame[g].sectionList.map((s) => `<div>
-                  <div class="hint" style="margin-bottom:6px">${esc(s.name)} · ${s.tables.length}</div>
-                  <div class="tablegrid">${s.tables.map((t) => tableChip(t, true)).join('')}</div>
-                </div>`).join('')}
-              </div>
-            </div>`).join('')}
-          </div>
+          <p class="hint" style="margin-top:10px">${esc(d.meta.license)}</p>
         </div>
       </div>
     `;
 
-    app.querySelectorAll('[data-cat]').forEach((b) => b.addEventListener('click', () => {
-      const item = b.closest('.acc__item');
-      const body = item.querySelector('.acc__body');
-      body.hidden = !body.hidden;
-      item.classList.toggle('is-open', !body.hidden);
-    }));
-
     const dlData = $('#dlData');
     if (dlData && window.__SPORTSTAT_DATA__) {
-      // автономная сборка: данные встроены, отдаём их из памяти
-      dlData.onclick = (e) => {
-        e.preventDefault();
-        downloadFile('sportstat27-data.json', JSON.stringify(S.data), 'application/json;charset=utf-8');
-      };
+      dlData.onclick = (e) => { e.preventDefault(); downloadFile('sportstat27-data.json', JSON.stringify(S.data), 'application/json;charset=utf-8'); };
     }
-
     const allCsv = $('#allCsv');
     if (allCsv) allCsv.onclick = () => {
       const lines = ['game;season;section;table;column;value'];
-      for (const t of d.tables) {
-        for (const row of t.r) {
-          t.c.forEach((c, i) => {
-            const v = row[i];
-            if (v === null || v === undefined || v === '') return;
-            lines.push([GAME_NAME[t.g], t.s, t.sec, t.n, labelOf(c), String(v)].map(csvCell).join(';'));
-          });
-        }
+      for (const t of S.data.tables) {
+        for (const row of t.r) t.c.forEach((c, i) => {
+          const v = row[i];
+          if (v === null || v === undefined || v === '') return;
+          lines.push([GAME_NAME[t.g], t.s, t.sec, t.n, labelOf(c), String(v)].map(csvCell).join(';'));
+        });
       }
       downloadFile('sportstat27-all-tables.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
     };
   }
+
+  const statCard = (ic, label, value, sub) => `<div class="stat">
+      <div class="stat__label">${icon(ic)} ${label}</div>
+      <div class="stat__value">${value}</div>
+      <div class="stat__sub">${sub}</div>
+    </div>`;
 
   /* ---------------- поиск ---------------- */
   const modal = $('#searchModal');
@@ -1220,15 +1415,16 @@
     doSearch(preset || '');
     setTimeout(() => searchInput.focus(), 30);
   }
-  function closeSearch() { modal.hidden = true; }
+  const closeSearch = () => { modal.hidden = true; };
 
   function doSearch(q) {
     const query = q.trim().toLowerCase();
     if (query.length < 2) {
-      searchResults.innerHTML = `<div class="empty" style="padding:26px">Введите минимум 2 символа — поиск идёт по названиям таблиц и по всем строкам данных.</div>`;
+      searchResults.innerHTML = `<div class="empty" style="padding:24px">Введите минимум 2 символа — поиск идёт по таблицам, разделам и всем строкам данных.</div>`;
       return;
     }
     const tables = S.data.tables.filter((t) => (t.n + ' ' + t.sec).toLowerCase().includes(query)).slice(0, 8);
+    const secs = [...new Set(S.data.tables.filter((t) => t.sec.toLowerCase().includes(query)).map((t) => t.g + '|' + t.s + '|' + t.sec))].slice(0, 6);
     const rows = [];
     outer:
     for (const t of S.data.tables) {
@@ -1239,33 +1435,32 @@
           const v = row[i];
           if (v !== null && v !== undefined && String(v).toLowerCase().includes(query)) { hit = i; break; }
         }
-        if (hit >= 0) {
-          rows.push({ t, row, hit });
-          if (rows.length >= 40) break outer;
-        }
+        if (hit >= 0) { rows.push({ t, row, hit }); if (rows.length >= 40) break outer; }
       }
     }
-
     const mark = (s) => esc(String(s)).replace(new RegExp('(' + query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<span class="sres__mark">$1</span>');
 
     searchResults.innerHTML = `
+      ${secs.length ? `<div class="sresgroup">Разделы</div>${secs.map((k) => {
+        const [g, s, sec] = k.split('|');
+        return `<a class="sres" href="#/g/${g}/${s}/${encodeURIComponent(sec)}" data-close-res>
+          <span class="sres__ic">${icon('layers')}</span>
+          <span class="sres__body"><span class="sres__title">${mark(sec)}</span>
+          <span class="sres__sub">${GAME_NAME[g]} · сезон ${s}</span></span></a>`;
+      }).join('')}` : ''}
       ${tables.length ? `<div class="sresgroup">Таблицы</div>${tables.map((t) => `
-        <a class="sres" href="#/t/${t.i}" data-close-res>
+        <a class="sres" href="${urlTable(t.i)}" data-close-res>
           <span class="sres__ic">${icon('table')}</span>
-          <span class="sres__body">
-            <span class="sres__title">${mark(t.n)}</span>
-            <span class="sres__sub">${GAME_NAME[t.g]} · ${t.s} · ${esc(t.sec)} · ${t.r.length} строк</span>
-          </span>
+          <span class="sres__body"><span class="sres__title">${mark(t.n)}</span>
+          <span class="sres__sub">${GAME_NAME[t.g]} · ${t.s} · ${esc(t.sec)} · ${t.r.length} строк</span></span>
         </a>`).join('')}` : ''}
       ${rows.length ? `<div class="sresgroup">Строки данных (${rows.length}${rows.length >= 40 ? '+' : ''})</div>${rows.map(({ t, row, hit }) => `
-        <a class="sres" href="#/t/${t.i}?q=${encodeURIComponent(String(row[hit]))}" data-close-res>
+        <a class="sres" href="${urlTable(t.i)}?q=${encodeURIComponent(String(row[hit]))}" data-close-res>
           <span class="sres__ic">${icon('search')}</span>
-          <span class="sres__body">
-            <span class="sres__title">${mark(row[hit])}</span>
-            <span class="sres__sub">${esc(t.n)} · ${GAME_NAME[t.g]} ${t.s} · ${row.slice(0, 4).filter((v) => v !== null && v !== '').map((v) => esc(String(v))).join(' · ')}</span>
-          </span>
+          <span class="sres__body"><span class="sres__title">${mark(row[hit])}</span>
+          <span class="sres__sub">${esc(t.n)} · ${GAME_NAME[t.g]} ${t.s} · ${row.slice(0, 4).filter((v) => v !== null && v !== '').map((v) => esc(String(v))).join(' · ')}</span></span>
         </a>`).join('')}` : ''}
-      ${!tables.length && !rows.length ? `<div class="empty">Ничего не найдено по запросу «${esc(q)}».</div>` : ''}
+      ${!tables.length && !rows.length && !secs.length ? `<div class="empty">Ничего не найдено по запросу «${esc(q)}».</div>` : ''}
     `;
     searchResults.querySelectorAll('[data-close-res]').forEach((a) => a.addEventListener('click', () => closeSearch()));
   }
@@ -1280,25 +1475,36 @@
   searchInput.addEventListener('input', (e) => {
     clearTimeout(stId);
     const v = e.target.value;
-    stId = setTimeout(() => doSearch(v), 160);
+    stId = setTimeout(() => doSearch(v), 150);
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === '/' && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); openSearch(); }
+    if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); openSearch(); }
     if (e.key === 'Escape' && !modal.hidden) closeSearch();
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
   });
 
-  /* ---------------- тема / меню ---------------- */
+  /* ---------------- тема / меню / наверх ---------------- */
   try {
     const stored = localStorage.getItem('sportstat-theme');
     if (stored) document.documentElement.dataset.theme = stored;
-  } catch (e) { /* приватный режим / sandbox */ }
+  } catch (e) { /* sandbox / приватный режим */ }
+
   $('#themeToggle').addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem('sportstat-theme', next); } catch (e) { /* ignore */ }
   });
-  $('#burger').addEventListener('click', () => $('#mainnav').classList.toggle('is-open'));
+
+  const openDrawer = (open) => {
+    document.body.classList.toggle('drawer-open', open);
+    $('#scrim').hidden = !open;
+  };
+  $('#burger').addEventListener('click', () => openDrawer(!document.body.classList.contains('drawer-open')));
+  $('#scrim').addEventListener('click', () => openDrawer(false));
+
+  const toTop = $('#toTop');
+  window.addEventListener('scroll', () => { toTop.hidden = window.scrollY < 600; }, { passive: true });
+  toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
   document.addEventListener('click', (e) => {
     const menu = $('#colsMenu');

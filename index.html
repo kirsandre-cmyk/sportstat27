@@ -18,6 +18,10 @@
 <body>
 <header class="topbar">
   <div class="topbar__inner">
+    <button class="iconbtn burger" id="burger" type="button" aria-label="Разделы и фильтры">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+
     <a class="brand" href="#/">
       <span class="brand__logo">СС</span>
       <span class="brand__text">
@@ -27,7 +31,8 @@
     </a>
 
     <nav class="mainnav" id="mainnav">
-      <a href="#/" data-nav="overview">Обзор</a>
+      <a href="#/" data-nav="home">Главная</a>
+      <a href="#/tables" data-nav="tables">Все таблицы</a>
       <a href="#/countries" data-nav="countries">Страны</a>
       <a href="#/players" data-nav="players">Игроки</a>
       <a href="#/analytics" data-nav="analytics">Аналитика</a>
@@ -37,26 +42,29 @@
     <div class="topbar__side">
       <button class="searchbtn" id="searchOpen" type="button" aria-label="Поиск по всем данным">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <span>Поиск по данным</span>
+        <span>Поиск</span>
         <kbd>/</kbd>
       </button>
-      <div class="badge-count" id="topCount" title="Всего таблиц в открытом доступе">780 таблиц</div>
+      <a class="iconbtn" href="#/data" title="Открытые данные" aria-label="Открытые данные">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></svg>
+      </a>
       <button class="iconbtn" id="themeToggle" type="button" aria-label="Переключить тему">
         <svg viewBox="0 0 24 24" aria-hidden="true" class="i-sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
-      </button>
-      <button class="iconbtn burger" id="burger" type="button" aria-label="Меню">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
     </div>
   </div>
 </header>
 
-<main id="app" class="app">
-  <div class="loading">
-    <div class="loading__spinner"></div>
-    <p>Загрузка статистики…</p>
-  </div>
-</main>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Игра, сезон и разделы"></aside>
+  <main id="app" class="app">
+    <div class="loading">
+      <div class="loading__spinner"></div>
+      <p>Загрузка статистики…</p>
+    </div>
+  </main>
+  <div class="scrim" id="scrim" hidden></div>
+</div>
 
 <footer class="footer">
   <div class="footer__inner">
@@ -65,12 +73,16 @@
   </div>
 </footer>
 
+<button class="totop" id="toTop" type="button" aria-label="Наверх" hidden>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+</button>
+
 <div class="searchmodal" id="searchModal" hidden>
   <div class="searchmodal__backdrop" data-close></div>
   <div class="searchmodal__panel" role="dialog" aria-label="Поиск по данным">
     <div class="searchmodal__head">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="searchInput" type="text" placeholder="Команда, игрок, турнир, таблица…" autocomplete="off">
+      <input id="searchInput" type="text" placeholder="Команда, игрок, таблица, раздел…" autocomplete="off">
       <button class="iconbtn" data-close type="button" aria-label="Закрыть">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
