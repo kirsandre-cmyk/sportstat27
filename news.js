@@ -136,6 +136,7 @@
     const iLoc = col('location'), iGoals = col('goals'), iStats = col('stats');
     const iRep = col('report'), iAgg = col('aggregate'), iPen = col('penalties'), iStage = col('stage');
     const iMvp = Math.max(col('mvp'), col('bestPlayer'));
+    const iBest = col('best');
     const iSeason = col('season');
 
     return t.r.map((r, i) => {
@@ -159,6 +160,7 @@
         stage: iStage >= 0 ? String(r[iStage] ?? '') : '',
         season: iSeason >= 0 ? r[iSeason] : t.s,
         mvp: iMvp >= 0 ? String(r[iMvp] ?? '') : '',
+        best: iBest >= 0 ? String(r[iBest] ?? '') : '',
         lead: paras[0] || '', blocks,
       }, t, i);
     }).filter((a) => a.title);
@@ -295,7 +297,8 @@
       .map((b, i) => ({ text: b.text, id: 'h' + (i + 1) }));
     return `<article class="article">
       <header class="art__head">
-        <div class="art__kicker">${esc([a.kind === 'match' ? a.stage : 'Лонгрид', a.location].filter(Boolean).join(' · '))}</div>
+        <div class="art__kicker">${esc([a.kind === 'match' ? a.stage : 'Лонгрид', a.location].filter(Boolean).join(' · '))}
+          ${a.best ? `<a class="art__best" href="#/g/${a.game}/${a.season}/${encodeURIComponent('Лучшие матчи')}">${esc(a.best)}</a>` : ''}</div>
         <h1 class="art__title">${esc(a.title)}</h1>
         <div class="art__meta">
           <span>${esc(a.date || 'сезон ' + a.season)}</span>

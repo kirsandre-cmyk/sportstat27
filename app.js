@@ -601,6 +601,7 @@
     const next = idx >= 0 && idx < secs.length - 1 ? secs[idx + 1] : null;
 
     if (window.SSNews && window.SSNews.NEWS_SEC.test(sec || '')) return renderNewsSection(section ? section.tables[0] : null);
+    if (/^Лучшие матчи/.test(sec || '')) return renderBestSection(section ? section.tables[0] : null);
 
     if (!section) {
       app.innerHTML = `${crumbs([...baseCrumbs(), { label: sec || 'Раздел' }])}
@@ -705,6 +706,72 @@
         </div>
       </div>
       <div class="newsfeed">${window.SSNews.listHTML(arts.slice().reverse())}</div>
+    `;
+  }
+
+  const bestKey = (home, away, score, season) => [home, away, score, season].map((x) => String(x || '').trim()).join('|');
+
+  function articleIndex(game) {
+    const map = new Map();
+    for (const s of S.data.seasons) {
+      for (const nt of newsTables(game, s)) {
+        for (const a of window.SSNews.articlesOf(nt)) {
+          if (a.home || a.away) map.set(bestKey(a.home, a.away, a.score, a.season), a);
+          map.set(bestKey(a.home, a.away, a.score, ''), a);
+        }
+      }
+    }
+    return map;
+  }
+
+  function renderBestSection(t) {
+    if (!t) t = tablesIn(S.game, S.season, 'Лучшие матчи')[0];
+    if (!t || !t.r.length) {
+      app.innerHTML = `${crumbs([...baseCrumbs(), { label: 'Лучшие матчи' }])}
+        <div class="card"><div class="empty"><strong>Лучших матчей за сезон ${S.season} пока нет</strong>
+          <a class="btn" href="${urlHome()}">← К сезону</a></div></div>`;
+      return;
+    }
+    const col = (k) => t.c.findIndex((c) => c[0] === k);
+    const iStage = col('stage'), iHome = col('homeTeam'), iScore = col('score'), iAway = col('awayTeam'), iNote = col('note'), iSeason = col('season');
+    const idxMap = articleIndex(t.g);
+    const rows = t.r.map((r, i) => {
+      const home = iHome >= 0 ? r[iHome] : '', away = iAway >= 0 ? r[iAway] : '', score = iScore >= 0 ? r[iScore] : '';
+      const season = iSeason >= 0 ? r[iSeason] : t.s;
+      const art = idxMap.get(bestKey(home, away, score, season)) || idxMap.get(bestKey(home, away, score, ''));
+      return { row: r, i, stage: iStage >= 0 ? r[iStage] : '', home, away, score, season, note: iNote >= 0 ? r[iNote] : '', art };
+    }).reverse(); // свежие матчи — сверху
+    rows.forEach((x, k) => { x.num = k + 1; });
+
+    app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[t.g], href: urlHome(t.g, t.s) },
+        { label: 'Сезон ' + t.s, href: urlHome(t.g, t.s) }, { label: t.sec }])}
+      <div class="pagehead">
+        <div>
+          <h1>${esc(t.sec)}</h1>
+          <div class="pagehead__sub">Матчи, которые стоит пересмотреть: камбэки, развязки на последних минутах, крупные счёта. У каждого — отчёт с голами и цифрами.</div>
+          <div class="pagehead__meta">
+            <span class="tag tag--accent">${GAME_NAME[t.g]}</span>
+            <span class="tag">сезон ${t.s}</span>
+            <span class="tag">${rows.length} ${plural(rows.length, 'матч', 'матча', 'матчей')}</span>
+            <a class="tag" href="${urlTable(t.i)}?raw=1">исходная таблица</a>
+          </div>
+        </div>
+      </div>
+      <div class="bestlist">
+        ${rows.map((x) => {
+          const href = x.art ? x.art.url : urlTable(t.i) + '?q=' + encodeURIComponent(String(x.home || ''));
+          return `<a class="bestitem" href="${href}">
+            ${x.art ? `<span class="bestitem__media"><img src="${x.art.cover.src}" alt="" loading="lazy"><span class="bestitem__num">${x.num}</span></span>` : `<span class="bestitem__media bestitem__media--empty"><span class="bestitem__num">${x.num}</span></span>`}
+            <span class="bestitem__body">
+              <span class="bestitem__stage">${esc(x.stage || '')}${x.season ? ' · сезон ' + esc(x.season) : ''}</span>
+              <span class="bestitem__teams">${esc(x.home)} <b>${esc(x.score)}</b> ${esc(x.away)}</span>
+              <span class="bestitem__note">${esc(x.note)}</span>
+              <span class="bestitem__go">${x.art ? 'Читать отчёт →' : 'Открыть таблицу →'}</span>
+            </span>
+          </a>`;
+        }).join('')}
+      </div>
     `;
   }
 
