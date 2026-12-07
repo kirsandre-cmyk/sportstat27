@@ -754,3 +754,15 @@ table.data tfoot td{background:var(--panel2);border-top:1px solid var(--line);fo
 }
 a.art__best{text-decoration:none}
 a.art__best:hover{background:rgba(245,196,81,.24)}
+
+/* подсветка событий в тексте */
+/* «маркер»: подсветка без лишних отступов, чтобы не ломать пунктуацию */
+.mk{
+  font-weight:650;padding:0;border-radius:1px;
+  background-image:linear-gradient(180deg,transparent 60%,var(--mk,transparent) 60%);
+}
+.mk--red{--mk:rgba(248,113,113,.5);color:#fca5a5}
+.mk--yellow{--mk:rgba(250,204,21,.45);color:#fde68a}
+.mk--accent{--mk:rgba(34,211,238,.4);color:var(--accent)}
+[data-theme="light"] .mk--red{color:#b91c1c}
+[data-theme="light"] .mk--yellow{color:#a16207}

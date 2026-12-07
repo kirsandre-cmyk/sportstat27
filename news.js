@@ -28,6 +28,12 @@
     nhl27: [{ src: 'assets/news/hero-football-stadium.jpg', caption: 'Арена перед матчем' }],
   };
 
+  // подсветка карточек и ключевых пометок в тексте
+  const highlight = (text) => esc(text)
+    .replace(/(прямую\s+)?красн(ая|ую|ой)\s+карточк(а|у|и)/gi, (m) => `<span class="mk mk--red">${m}</span>`)
+    .replace(/жёлт(ая|ую|ой)\s+карточк(а|у|и)|желт(ая|ую|ой)\s+карточк(а|у|и)/gi, (m) => `<span class="mk mk--yellow">${m}</span>`)
+    .replace(/(вдесятером|вдевятером|в меньшинстве)/gi, (m) => `<span class="mk mk--accent">${m}</span>`);
+
   const hashOf = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h; };
   const initials = (name) => String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => (w[0] || '').toUpperCase()).join('');
   const crest = (name, cls = '') => `<span class="crest ${cls}" style="--ch:${hashOf(name) % 360}">${esc(initials(name))}</span>`;
@@ -227,7 +233,7 @@
         ${side(g.home, 'goals--home')}
         ${side(g.away, 'goals--away')}
       </div>
-      ${g.notes.length ? `<ul class="goals__notes">${g.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+      ${g.notes.length ? `<ul class="goals__notes">${g.notes.map((n) => `<li>${highlight(n)}</li>`).join('')}</ul>` : ''}
     </div>`;
   }
 
@@ -257,12 +263,12 @@
       if (b.type === 'h2') return `<h2 class="art__h2" id="h${++n}">${esc(b.text)}</h2>`;
       if (b.type === 'h3') return `<h3 class="art__h3" id="h${++n}">${esc(b.text)}</h3>`;
       if (b.type === 'quote') return `<blockquote class="art__quote">${esc(b.text)}</blockquote>`;
-      if (b.type === 'ul') return `<ul class="art__list">${b.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+      if (b.type === 'ul') return `<ul class="art__list">${b.items.map((x) => `<li>${highlight(x)}</li>`).join('')}</ul>`;
       if (b.type === 'goals') return goalsBlock(b.goals);
       if (b.type === 'stats') return statsBlock(b.rows);
       if (b.type === 'note') return `<div class="art__note"><span>${esc(b.label)}</span>${esc(b.text)}</div>`;
       if (b.type === 'date') return '';
-      return `<p class="art__p ${b.big ? 'art__p--lead' : ''}">${esc(b.text)}</p>`;
+      return `<p class="art__p ${b.big ? 'art__p--lead' : ''}">${highlight(b.text)}</p>`;
     }).join('');
   }
 
