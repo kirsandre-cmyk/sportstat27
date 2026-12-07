@@ -1,0 +1,337 @@
+/* =========================================================
+   Новости «СпортСтат 27» — журнальная вёрстка статей
+   Разбирает таблицы новостей на статьи: матчевые отчёты (лига FC)
+   и лонгриды (блоки «Заголовок / Лид / Подзаголовок / Текст / Цитата»).
+   Подключается к app.js через window.SSNews.
+   ========================================================= */
+(() => {
+  'use strict';
+
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+  const fmt = (v) => (isNum(v) ? v.toLocaleString('ru-RU', { maximumFractionDigits: 2 }) : String(v ?? ''));
+
+  const NEWS_SEC = /^(Новости|Новости \(все сезоны\)|NBA — Новости|NBA — Новости \(все сезоны\))$/i;
+  const isNewsTable = (t) => !!t && NEWS_SEC.test(t.sec);
+
+  const COVERS = {
+    fc27: [
+      { src: 'assets/news/hero-football-stadium.jpg', caption: 'Стадион перед матчем: свет прожекторов и полные трибуны' },
+      { src: 'assets/news/hero-football-tunnel.jpg', caption: 'Выход из подтрибунного коридора на поле' },
+      { src: 'assets/news/hero-football-action.jpg', caption: 'Единоборство в штрафной: борьба за мяч на мокром газоне' },
+      { src: 'assets/news/hero-football-fans.jpg', caption: 'Трибуны: файеры, шарфы и холодный свет ночного матча' },
+    ],
+    nba2k27: [
+      { src: 'assets/news/hero-basketball-arena.jpg', caption: 'Арена до начала игры: паркет под лучами прожекторов' },
+      { src: 'assets/news/hero-basketball-dunk.jpg', caption: 'Смена владения: выход на кольцо в контрастном свете' },
+    ],
+    nhl27: [{ src: 'assets/news/hero-football-stadium.jpg', caption: 'Арена перед матчем' }],
+  };
+
+  const hashOf = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h; };
+  const initials = (name) => String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => (w[0] || '').toUpperCase()).join('');
+  const crest = (name, cls = '') => `<span class="crest ${cls}" style="--ch:${hashOf(name) % 360}">${esc(initials(name))}</span>`;
+
+  const cover = (game, seed, rotate = 0) => {
+    const list = COVERS[game] || COVERS.fc27;
+    return list[(hashOf(seed) + rotate) % list.length];
+  };
+
+  /* ---------- разбор строки отчёта о матче ---------- */
+  function splitTopLevel(text, sep) {
+    const out = [];
+    let depth = 0, cur = '';
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '(' || ch === '[') depth++;
+      if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
+      if (depth === 0 && text.startsWith(sep, i)) { out.push(cur); cur = ''; i += sep.length - 1; continue; }
+      cur += ch;
+    }
+    out.push(cur);
+    return out.map((s) => s.trim()).filter(Boolean);
+  }
+
+  function parseGoals(raw) {
+    const lines = String(raw || '').split('\n').map((l) => l.trim()).filter(Boolean);
+    if (!lines.length) return null;
+    const [home, away] = splitTopLevel(lines[0], ' — ');
+    const split = (x) => (x ? splitTopLevel(x, ', ') : []);
+    return { home: split(home), away: split(away), notes: lines.slice(1) };
+  }
+
+  const num = (v) => {
+    const m = String(v).replace(',', '.').match(/-?\d+(\.\d+)?/);
+    return m ? parseFloat(m[0]) : null;
+  };
+
+  function parseStats(raw) {
+    const lines = String(raw || '').split('\n').map((l) => l.trim()).filter(Boolean);
+    return lines.map((line) => {
+      const m = line.match(/^([^:]+):\s*(.+)$/);
+      if (!m) return { label: '', text: line };
+      const parts = splitTopLevel(m[2], ' — ');
+      if (parts.length === 2) {
+        const a = num(parts[0]), b = num(parts[1]);
+        return { label: m[1].trim(), home: parts[0], away: parts[1], ha: a, hb: b };
+      }
+      return { label: m[1].trim(), text: m[2].trim() };
+    });
+  }
+
+  /* ---------- разбор текста в блоки ---------- */
+  function proseBlocks(text) {
+    const out = [];
+    const lines = String(text || '').split('\n').map((l) => l.trim()).filter(Boolean);
+    let bullets = [];
+    const flush = () => { if (bullets.length) { out.push({ type: 'ul', items: bullets }); bullets = []; } };
+    for (const line of lines) {
+      const bullet = line.match(/^[•·▪\-–]\s*(.+)$/);
+      if (bullet) { bullets.push(bullet[1]); continue; }
+      flush();
+      if (/^[^.!?]{3,80}:$/.test(line) && !/[.!?]$/.test(line)) out.push({ type: 'h3', text: line });
+      else if (/^[«"„].{20,}[»"“]$/.test(line)) out.push({ type: 'quote', text: line });
+      else out.push({ type: 'p', text: line });
+    }
+    flush();
+    return out;
+  }
+
+  /* ---------- статьи из таблицы ---------- */
+  function articlesOf(t) {
+    if (!t || !t.r.length) return [];
+    const col = (k) => t.c.findIndex((c) => c[0] === k);
+    const iHead = col('headline'), iBlock = col('block'), iContent = col('content');
+
+    // 1) лонгрид из блоков: строки «Дата / Заголовок / Лид / Подзаголовок / Текст / Цитата»
+    if (iBlock >= 0 && iContent >= 0) {
+      const groups = [];
+      let cur = null;
+      for (const r of t.r) {
+        const block = String(r[iBlock] || '').trim();
+        const content = String(r[iContent] ?? '').trim();
+        if (!content) continue;
+        if (/^заголовок$/i.test(block)) {
+          if (cur && cur.blocks.length) groups.push(cur);
+          cur = { title: content, lead: '', date: (cur && cur.date) || '', blocks: [], raw: r };
+          continue;
+        }
+        if (!cur) cur = { title: '', lead: '', date: '', blocks: [], raw: r };
+        if (/^дата$/i.test(block)) { cur.date = content; }
+        else if (/^лид$/i.test(block)) { cur.lead = content; }
+        else if (/^подзаголовок$/i.test(block)) cur.blocks.push({ type: 'h2', text: content });
+        else if (/^цитата$/i.test(block)) cur.blocks.push({ type: 'quote', text: content });
+        else cur.blocks.push(...proseBlocks(content));
+      }
+      if (cur && cur.blocks.length) groups.push(cur);
+      return groups.map((g, i) => finalize({
+        kind: 'story', row: g.raw, rowIndex: i, table: t,
+        title: g.title || g.lead.slice(0, 90), lead: g.lead, date: g.date, blocks: g.blocks,
+      }, t, i));
+    }
+
+    // 2) матчевые отчёты: по статье на строку
+    if (iHead < 0) return [];
+    const iHome = col('homeTeam'), iAway = col('awayTeam'), iScore = col('score');
+    const iLoc = col('location'), iGoals = col('goals'), iStats = col('stats');
+    const iRep = col('report'), iAgg = col('aggregate'), iPen = col('penalties'), iStage = col('stage');
+    const iSeason = col('season');
+
+    return t.r.map((r, i) => {
+      const home = iHome >= 0 ? r[iHome] : '', away = iAway >= 0 ? r[iAway] : '';
+      const rep = String(iRep >= 0 ? r[iRep] ?? '' : '');
+      const paras = rep.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+      const blocks = [];
+      if (paras.length) blocks.push(...proseBlocks(paras[0]).map((b) => (b.type === 'p' ? { ...b, big: true } : b)));
+      blocks.push({ type: 'goals', goals: parseGoals(iGoals >= 0 ? r[iGoals] : '') });
+      const stats = parseStats(iStats >= 0 ? r[iStats] : '');
+      if (stats.length) blocks.push({ type: 'stats', rows: stats });
+      for (const p of paras.slice(1)) blocks.push(...proseBlocks(p));
+      if (iAgg >= 0 && r[iAgg]) blocks.push({ type: 'note', label: 'Общий счёт', text: String(r[iAgg]) });
+      if (iPen >= 0 && r[iPen]) blocks.push({ type: 'note', label: 'Пенальти', text: String(r[iPen]) });
+
+      return finalize({
+        kind: 'match', row: r, rowIndex: i, table: t,
+        title: String(r[iHead] ?? ''), home: home || '', away: away || '',
+        score: iScore >= 0 ? String(r[iScore] ?? '') : '',
+        location: iLoc >= 0 ? String(r[iLoc] ?? '') : '',
+        stage: iStage >= 0 ? String(r[iStage] ?? '') : '',
+        season: iSeason >= 0 ? r[iSeason] : t.s,
+        lead: paras[0] || '', blocks,
+      }, t, i);
+    }).filter((a) => a.title);
+  }
+
+  function finalize(a, t, i) {
+    const cv = cover(t.g, (a.title || '') + '|' + (a.home || '') + (a.away || ''), i);
+    a.cover = cv;
+    a.game = t.g;
+    a.season = a.season || t.s;
+    a.id = t.i + '-' + i;
+    a.url = '#/news/' + encodeURIComponent(t.i) + '/' + i;
+    const words = [a.lead, ...a.blocks.map((b) => b.text || (b.items || []).join(' '))].join(' ').split(/\s+/).filter(Boolean).length;
+    a.minutes = Math.max(2, Math.round(words / 170));
+    a.excerpt = String(a.lead || firstText(a.blocks) || '').replace(/\s+/g, ' ').slice(0, 210);
+    return a;
+  }
+
+  const firstText = (blocks) => {
+    for (const b of blocks || []) {
+      if (b.type === 'p' || b.type === 'quote') return b.text;
+      if (b.type === 'goals' && b.goals) return [b.goals.home.join(', '), b.goals.away.join(', ')].filter(Boolean).join(' — ');
+      if (b.type === 'note') return b.text;
+    }
+    return '';
+  };
+
+  /* ---------- HTML ---------- */
+  function scoreline(a) {
+    if (!a.home && !a.away) return '';
+    return `<div class="scoreline">
+      <div class="scoreline__team">${crest(a.home)}<span>${esc(a.home)}</span></div>
+      <div class="scoreline__score">
+        <span class="scoreline__num">${esc(a.score || '')}</span>
+        ${a.location ? `<span class="scoreline__loc">${esc(a.location)}</span>` : ''}
+      </div>
+      <div class="scoreline__team scoreline__team--right"><span>${esc(a.away)}</span>${crest(a.away)}</div>
+    </div>`;
+  }
+
+  function goalsBlock(g) {
+    if (!g || (!g.home.length && !g.away.length)) return '';
+    const side = (arr, cls) => (arr.length
+      ? `<ul class="goals ${cls}">${arr.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
+      : '<p class="goals goals--none">—</p>');
+    return `<div class="artblock artblock--goals">
+      <div class="artblock__title">Голы</div>
+      <div class="goals-grid">
+        ${side(g.home, 'goals--home')}
+        ${side(g.away, 'goals--away')}
+      </div>
+      ${g.notes.length ? `<ul class="goals__notes">${g.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+    </div>`;
+  }
+
+  function statsBlock(rows) {
+    const body = rows.map((r) => {
+      if (r.text) return `<div class="cmp cmp--single"><span class="cmp__label">${esc(r.label)}</span><span class="cmp__single">${esc(r.text)}</span></div>`;
+      const total = (r.ha || 0) + (r.hb || 0);
+      const hp = total ? Math.round(((r.ha || 0) / total) * 100) : 50;
+      return `<div class="cmp">
+        <div class="cmp__top">
+          <span class="cmp__val cmp__val--home">${esc(r.home)}</span>
+          <span class="cmp__label">${esc(r.label)}</span>
+          <span class="cmp__val cmp__val--away">${esc(r.away)}</span>
+        </div>
+        <div class="cmp__bar"><span class="cmp__fill cmp__fill--home" style="width:${hp}%"></span><span class="cmp__fill cmp__fill--away" style="width:${100 - hp}%"></span></div>
+      </div>`;
+    }).join('');
+    return `<div class="artblock artblock--stats">
+      <div class="artblock__title">Матч в цифрах</div>
+      <div class="cmp-list">${body}</div>
+    </div>`;
+  }
+
+  function blocksHTML(a) {
+    let n = 0;
+    return (a.blocks || []).map((b) => {
+      if (b.type === 'h2') return `<h2 class="art__h2" id="h${++n}">${esc(b.text)}</h2>`;
+      if (b.type === 'h3') return `<h3 class="art__h3" id="h${++n}">${esc(b.text)}</h3>`;
+      if (b.type === 'quote') return `<blockquote class="art__quote">${esc(b.text)}</blockquote>`;
+      if (b.type === 'ul') return `<ul class="art__list">${b.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+      if (b.type === 'goals') return goalsBlock(b.goals);
+      if (b.type === 'stats') return statsBlock(b.rows);
+      if (b.type === 'note') return `<div class="art__note"><span>${esc(b.label)}</span>${esc(b.text)}</div>`;
+      if (b.type === 'date') return '';
+      return `<p class="art__p ${b.big ? 'art__p--lead' : ''}">${esc(b.text)}</p>`;
+    }).join('');
+  }
+
+  /* ---------- список материалов ---------- */
+  function cardHTML(a, opts = {}) {
+    return `<a class="newscard ${opts.featured ? 'newscard--featured' : ''}" href="${a.url}">
+      <span class="newscard__media">
+        <img src="${a.cover.src}" alt="${esc(a.cover.caption)}" loading="lazy">
+        ${a.kind === 'match' && a.score ? `<span class="newscard__score">${esc(a.home)} <b>${esc(a.score)}</b> ${esc(a.away)}</span>` : ''}
+      </span>
+      <span class="newscard__body">
+        <span class="newscard__kicker">${esc([a.stage, a.date, a.location].filter(Boolean).join(' · ') || (a.game === 'nba2k27' ? 'NBA' : 'Лига'))}</span>
+        <span class="newscard__title">${esc(a.title)}</span>
+        <span class="newscard__excerpt">${esc(a.excerpt)}${a.excerpt.length >= 200 ? '…' : ''}</span>
+        <span class="newscard__meta">${a.minutes} мин чтения · сезон ${esc(a.season)} <span class="newscard__go">Читать →</span></span>
+      </span>
+    </a>`;
+  }
+
+  function listHTML(articles, opts = {}) {
+    if (!articles.length) return '';
+    const [first, ...rest] = articles;
+    return `${cardHTML(first, { featured: true })}
+      ${rest.length ? `<div class="newsgrid">${rest.map((a) => cardHTML(a)).join('')}</div>` : ''}
+      ${opts.note ? `<p class="hint" style="margin-top:14px">${opts.note}</p>` : ''}`;
+  }
+
+  /* ---------- страница статьи ---------- */
+  function articleHTML(a, ctx) {
+    const others = (ctx.siblings || []).filter((x) => x.id !== a.id).slice(0, 3);
+    const headings = (a.blocks || []).filter((b) => b.type === 'h2' || b.type === 'h3')
+      .map((b, i) => ({ text: b.text, id: 'h' + (i + 1) }));
+    return `<article class="article">
+      <header class="art__head">
+        <div class="art__kicker">${esc([a.kind === 'match' ? a.stage : 'Лонгрид', a.location].filter(Boolean).join(' · '))}</div>
+        <h1 class="art__title">${esc(a.title)}</h1>
+        <div class="art__meta">
+          <span>${esc(a.date || 'сезон ' + a.season)}</span>
+          <span>·</span><span>${a.minutes} мин чтения</span>
+          <span>·</span><span>${esc(ctx.gameName)}</span>
+          <button class="btn btn--mini" type="button" id="artShare" style="margin-left:auto">Скопировать ссылку</button>
+        </div>
+      </header>
+
+      ${scoreline(a)}
+
+      <figure class="art__figure">
+        <img src="${a.cover.src}" alt="${esc(a.cover.caption)}">
+        <figcaption>${esc(a.cover.caption)}</figcaption>
+      </figure>
+
+      <div class="art__layout">
+        <div class="art__body">
+          ${a.lead ? `<p class="art__lead">${esc(a.lead)}</p>` : ''}
+          ${blocksHTML({ blocks: (a.blocks || []).filter((b) => !(b.type === 'p' && b.big)) })}
+          <div class="art__end">
+            <a class="btn" href="${ctx.listUrl}">${ctx.listLabel}</a>
+            <a class="btn btn--primary" href="${ctx.next ? ctx.next.url : ctx.listUrl}">${ctx.next ? 'Следующий материал →' : 'К списку материалов'}</a>
+          </div>
+        </div>
+
+        <aside class="art__side">
+          ${headings.length >= 2 ? `<div class="sidecard">
+            <div class="sidecard__title">В материале</div>
+            <div class="sidecard__toc">
+              ${headings.map((h) => `<button type="button" class="toclink" data-toc="${h.id}">${esc(h.text)}</button>`).join('')}
+            </div>
+          </div>` : ''}
+          ${a.kind === 'match' && (a.home || a.away) ? `<div class="sidecard">
+            <div class="sidecard__title">Матч</div>
+            <div class="sidecard__match">
+              ${crest(a.home)}<div><b>${esc(a.home)}</b><span class="muted"> — </span><b>${esc(a.away)}</b>
+              <div class="muted" style="font-size:12px">${esc(a.stage || '')}${a.location ? ' · ' + esc(a.location) : ''}</div></div>
+            </div>
+            <a class="sidecard__link" href="${ctx.tableUrl}">Открыть таблицу новостей →</a>
+          </div>` : ''}
+          ${others.length ? `<div class="sidecard">
+            <div class="sidecard__title">Ещё материалы</div>
+            ${others.map((o) => `<a class="sidemini" href="${o.url}">
+              <img src="${o.cover.src}" alt="" loading="lazy">
+              <span><span class="sidemini__t">${esc(o.title.slice(0, 80))}</span>
+              <span class="sidemini__m">${o.minutes} мин · сезон ${esc(o.season)}</span></span>
+            </a>`).join('')}
+          </div>` : ''}
+        </aside>
+      </div>
+    </article>`;
+  }
+
+  window.SSNews = { isNewsTable, NEWS_SEC, articlesOf, listHTML, articleHTML, cardHTML, crest, scoreline };
+})();

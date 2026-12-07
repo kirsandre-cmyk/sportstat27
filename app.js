@@ -218,6 +218,7 @@
 
   /* ---------------- роутер ---------------- */
   function route() {
+    if (location.hash && !location.hash.startsWith('#/')) return; // якорь внутри статьи — не трогаем страницу
     const raw = location.hash.replace(/^#\/?/, '');
     const [path, qs] = raw.split('?');
     const p = new URLSearchParams(qs || '');
@@ -231,6 +232,12 @@
       if (parts[3]) { view = 'section'; S.sec = parts[3]; } else { view = 'home'; S.sec = null; }
     } else if (parts[0] === 't' && parts[1]) {
       view = 'table'; S.tableId = parts[1];
+      const t = tableById(parts[1]);
+      if (t) { S.game = t.g; S.season = t.s; S.sec = t.sec; }
+    } else if (parts[0] === 'news' && parts[1]) {
+      view = 'article';
+      S.tableId = parts[1];
+      S.articleIdx = Number(parts[2] || 0);
       const t = tableById(parts[1]);
       if (t) { S.game = t.g; S.season = t.s; S.sec = t.sec; }
     } else if (parts[0] === 'tables') {
@@ -257,13 +264,15 @@
 
     if (view === 'home') renderHome();
     else if (view === 'section') renderSection();
-    else if (view === 'table') renderTable(parts[1], p.get('q') || '');
+    else if (view === 'table') renderTable(parts[1], p.get('q') || '', p.get('raw') === '1');
+    else if (view === 'article') renderArticle(parts[1], Number(parts[2] || 0));
     else if (view === 'tables') renderCatalog();
     else if (view === 'countries') renderCountries();
     else if (view === 'players') renderPlayers();
     else if (view === 'analytics') renderAnalytics();
     else if (view === 'data') renderData();
 
+    document.title = 'СпортСтат 27 — открытая статистика EA FC 27 · NHL 27 · NBA 2K27';
     document.body.classList.remove('drawer-open');
     $('#scrim').hidden = true;
     window.scrollTo(0, 0);
@@ -275,7 +284,7 @@
   const urlTable = (id) => `#/t/${id}`;
 
   function markNav() {
-    const map = { home: ['home'], tables: ['tables'], countries: ['countries'], players: ['players'], analytics: ['analytics'], data: ['data'], section: ['home'], table: ['home'] };
+    const map = { home: ['home'], tables: ['tables'], countries: ['countries'], players: ['players'], analytics: ['analytics'], data: ['data'], section: ['home'], table: ['home'], article: [] };
     const active = map[S.view] || [];
     $$('#mainnav a').forEach((a) => a.classList.toggle('is-active', active.includes(a.dataset.nav)));
   }
@@ -381,7 +390,7 @@
     for (const c of topCards(g, s)) cards.push(c);
     if (g === 'nba2k27') for (const c of standingsCards(g, s)) cards.push(c);
 
-    const news = newsItems(g, s);
+    const arts = articlesFor(g, s).slice(0, 3);
     const recent = recentTables(g, s, 6);
 
     app.innerHTML = `
@@ -423,28 +432,25 @@
         </div>
       </div>` : ''}
 
-      <div class="grid grid--2">
-        ${recent.length ? `<div class="card">
-          <div class="card__head"><span class="card__ic">${icon('clock')}</span><h2>Свежие обновления</h2></div>
-          <div class="updates">
-            ${recent.map((t) => `<a class="upd" href="${urlTable(t.i)}">
-              <span style="min-width:0"><span class="upd__name" style="display:block">${esc(t.n)}</span>
-              <span class="upd__sec">${esc(t.sec)}</span></span>
-              <span class="upd__date">${esc(t.u || '')}</span>
-            </a>`).join('')}
-          </div>
-        </div>` : ''}
-        ${news.length ? `<div class="card">
-          <div class="card__head"><span class="card__ic">${icon('news')}</span><h2>Новости сезона</h2>
-            ${news.table ? `<a class="card__more" href="${urlTable(news.table.i)}">все →</a>` : ''}</div>
-          <div class="updates">
-            ${news.items.map((n) => `<a class="upd" href="${urlTable(news.table.i)}" style="align-items:flex-start">
-              <span style="min-width:0"><span class="upd__name" style="white-space:normal;font-weight:600">${esc(n.title)}</span>
-              <span class="upd__sec">${esc(n.sub)}</span></span>
-            </a>`).join('')}
-          </div>
-        </div>` : ''}
-      </div>
+      ${arts.length ? `<div class="card" style="margin-bottom:18px">
+        <div class="card__head"><span class="card__ic">${icon('news')}</span><h2>Новости сезона ${s}</h2>
+          <a class="card__more" href="${urlSection(arts[0].table.sec, g, s)}">все материалы →</a></div>
+        <div class="card__body"><div class="newsgrid newsgrid--3">
+          ${arts.map((a) => window.SSNews.cardHTML(a)).join('')}
+        </div></div>
+      </div>` : ''}
+
+      ${recent.length ? `<div class="card">
+        <div class="card__head"><span class="card__ic">${icon('clock')}</span><h2>Свежие обновления</h2>
+          <a class="card__more" href="#/tables">каталог →</a></div>
+        <div class="updates">
+          ${recent.map((t) => `<a class="upd" href="${urlTable(t.i)}">
+            <span style="min-width:0"><span class="upd__name" style="display:block">${esc(t.n)}</span>
+            <span class="upd__sec">${esc(t.sec)}</span></span>
+            <span class="upd__date">${esc(t.u || '')}</span>
+          </a>`).join('')}
+        </div>
+      </div>` : ''}
     `;
   }
 
@@ -577,23 +583,6 @@
     });
   }
 
-  function newsItems(g, s) {
-    const cand = [...tablesIn(g, s, 'Новости'), ...tablesIn(g, s, 'NBA — Новости')].filter((t) => t.r.length);
-    if (!cand.length) return { items: [] };
-    const t = cand[0];
-    const iHead = t.c.findIndex((c) => ['headline', 'title', 'name'].includes(c[0]));
-    const iStage = t.c.findIndex((c) => ['stage', 'date', 'season'].includes(c[0]));
-    const iScore = t.c.findIndex((c) => c[0] === 'score');
-    if (iHead < 0) return { items: [] };
-    return {
-      table: t,
-      items: t.r.slice(0, 3).map((r) => ({
-        title: String(r[iHead] || '').slice(0, 110),
-        sub: [iStage >= 0 ? r[iStage] : '', iScore >= 0 ? r[iScore] : ''].filter(Boolean).join(' · '),
-      })),
-    };
-  }
-
   function recentTables(g, s, limit) {
     return tablesIn(g, s).filter((t) => t.r.length)
       .sort((a, b) => String(b.u || '').localeCompare(String(a.u || '')))
@@ -610,6 +599,8 @@
     const idx = secs.findIndex((x) => x.name === sec);
     const prev = idx > 0 ? secs[idx - 1] : null;
     const next = idx >= 0 && idx < secs.length - 1 ? secs[idx + 1] : null;
+
+    if (window.SSNews && window.SSNews.NEWS_SEC.test(sec || '')) return renderNewsSection(section ? section.tables[0] : null);
 
     if (!section) {
       app.innerHTML = `${crumbs([...baseCrumbs(), { label: sec || 'Раздел' }])}
@@ -670,9 +661,93 @@
     </div>`;
   }
 
+  /* ---------------- НОВОСТИ ---------------- */
+  function newsTables(g = S.game, s = S.season) {
+    return [
+      ...tablesIn(g, s, 'Новости'),
+      ...tablesIn(g, s, 'NBA — Новости'),
+      ...tablesIn(g, s, 'Новости (все сезоны)'),
+      ...tablesIn(g, s, 'NBA — Новости (все сезоны)'),
+    ].filter((t) => t.r.length);
+  }
+
+  function articlesFor(g = S.game, s = S.season) {
+    if (!window.SSNews) return [];
+    return newsTables(g, s).flatMap((t) => window.SSNews.articlesOf(t));
+  }
+
+  function renderNewsSection(t) {
+    if (!t) t = newsTables()[0];
+    if (!t) {
+      app.innerHTML = `${crumbs([...baseCrumbs(), { label: 'Новости' }])}
+        <div class="card"><div class="empty"><strong>За сезон ${S.season} новостей нет</strong>
+          <span class="hint">Выберите другой сезон в панели слева.</span>
+          <a class="btn" href="${urlHome()}">← К сезону</a></div></div>`;
+      return;
+    }
+    const arts = window.SSNews.articlesOf(t);
+    const secName = t.sec;
+    app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[t.g], href: urlHome(t.g, t.s) },
+        { label: 'Сезон ' + t.s, href: urlHome(t.g, t.s) }, { label: secName }])}
+      <div class="pagehead">
+        <div>
+          <h1>${esc(secName)}</h1>
+          <div class="pagehead__sub">${t.g === 'nba2k27'
+            ? 'Разборы трансферов, сделок и сезонных сюжетов — в формате журнальных статей.'
+            : 'Матчевые отчёты сезона: счёт, голы, статистика и разбор игры.'}</div>
+          <div class="pagehead__meta">
+            <span class="tag tag--accent">${GAME_NAME[t.g]}</span>
+            <span class="tag">сезон ${t.s}</span>
+            <span class="tag">${arts.length} ${plural(arts.length, 'материал', 'материала', 'материалов')}</span>
+            <a class="tag" href="${urlTable(t.i)}?raw=1">исходная таблица</a>
+          </div>
+        </div>
+      </div>
+      <div class="newsfeed">${window.SSNews.listHTML(arts)}</div>
+    `;
+  }
+
+  function renderArticle(tableId, idx) {
+    const t = tableById(tableId);
+    const arts = t ? window.SSNews.articlesOf(t) : [];
+    const a = arts[idx] || arts[0];
+    if (!a) {
+      app.innerHTML = `${crumbs([{ label: 'Главная', href: '#/' }])}
+        <div class="card"><div class="empty"><strong>Материал не найден</strong>
+          <a class="btn" href="#/tables">Каталог таблиц</a></div></div>`;
+      return;
+    }
+    S.game = t.g; S.season = t.s; S.sec = t.sec;
+    const listUrl = urlSection(t.sec, t.g, t.s);
+    app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[t.g], href: urlHome(t.g, t.s) },
+        { label: 'Сезон ' + t.s, href: urlHome(t.g, t.s) }, { label: t.sec, href: listUrl },
+        { label: a.title.length > 52 ? a.title.slice(0, 52) + '…' : a.title }])}
+      ${window.SSNews.articleHTML(a, {
+        gameName: GAME_NAME[t.g],
+        listUrl,
+        listLabel: 'Все материалы',
+        tableUrl: urlTable(t.i) + '?raw=1',
+        siblings: arts,
+        next: arts[idx + 1] || null,
+      })}
+    `;
+    const share = $('#artShare');
+    if (share) share.onclick = () => { copyText(location.href); share.textContent = 'Ссылка скопирована ✓'; };
+    $$('.sidecard__toc [data-toc]').forEach((btn) => {
+      btn.onclick = () => {
+        const el = document.getElementById(btn.dataset.toc);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+    });
+    document.title = a.title.slice(0, 70) + ' — СпортСтат 27';
+  }
+
   /* ---------------- ТАБЛИЦА ---------------- */
-  function renderTable(id, q) {
+  function renderTable(id, q, raw) {
     const t = tableById(id);
+    if (t && !raw && window.SSNews && window.SSNews.isNewsTable(t)) return renderNewsSection(t);
     if (!t) {
       app.innerHTML = `${crumbs([{ label: 'Главная', href: '#/' }])}
         <div class="card"><div class="empty"><strong>Таблица не найдена</strong>
@@ -1429,13 +1504,14 @@
     outer:
     for (const t of S.data.tables) {
       if (!t.r.length) continue;
-      for (const row of t.r) {
+      for (let ri = 0; ri < t.r.length; ri++) {
+        const row = t.r[ri];
         let hit = -1;
         for (let i = 0; i < row.length; i++) {
           const v = row[i];
           if (v !== null && v !== undefined && String(v).toLowerCase().includes(query)) { hit = i; break; }
         }
-        if (hit >= 0) { rows.push({ t, row, hit }); if (rows.length >= 40) break outer; }
+        if (hit >= 0) { rows.push({ t, row, hit, ri }); if (rows.length >= 40) break outer; }
       }
     }
     const mark = (s) => esc(String(s)).replace(new RegExp('(' + query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<span class="sres__mark">$1</span>');
@@ -1454,8 +1530,8 @@
           <span class="sres__body"><span class="sres__title">${mark(t.n)}</span>
           <span class="sres__sub">${GAME_NAME[t.g]} · ${t.s} · ${esc(t.sec)} · ${t.r.length} строк</span></span>
         </a>`).join('')}` : ''}
-      ${rows.length ? `<div class="sresgroup">Строки данных (${rows.length}${rows.length >= 40 ? '+' : ''})</div>${rows.map(({ t, row, hit }) => `
-        <a class="sres" href="${urlTable(t.i)}?q=${encodeURIComponent(String(row[hit]))}" data-close-res>
+      ${rows.length ? `<div class="sresgroup">Строки данных (${rows.length}${rows.length >= 40 ? '+' : ''})</div>${rows.map(({ t, row, hit, ri }) => `
+        <a class="sres" href="${window.SSNews && window.SSNews.isNewsTable(t) ? '#/news/' + encodeURIComponent(t.i) + '/' + ri : urlTable(t.i) + '?q=' + encodeURIComponent(String(row[hit]))}" data-close-res>
           <span class="sres__ic">${icon('search')}</span>
           <span class="sres__body"><span class="sres__title">${mark(row[hit])}</span>
           <span class="sres__sub">${esc(t.n)} · ${GAME_NAME[t.g]} ${t.s} · ${row.slice(0, 4).filter((v) => v !== null && v !== '').map((v) => esc(String(v))).join(' · ')}</span></span>
