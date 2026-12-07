@@ -390,7 +390,7 @@
     for (const c of topCards(g, s)) cards.push(c);
     if (g === 'nba2k27') for (const c of standingsCards(g, s)) cards.push(c);
 
-    const arts = articlesFor(g, s).slice(0, 3);
+    const arts = articlesFor(g, s).reverse().slice(0, 3); // свежие материалы — первыми
     const recent = recentTables(g, s, 6);
 
     app.innerHTML = `
@@ -685,7 +685,7 @@
           <a class="btn" href="${urlHome()}">← К сезону</a></div></div>`;
       return;
     }
-    const arts = window.SSNews.articlesOf(t);
+    const arts = window.SSNews.articlesOf(t); // в ленте — свежие сверху
     const secName = t.sec;
     app.innerHTML = `
       ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[t.g], href: urlHome(t.g, t.s) },
@@ -704,7 +704,7 @@
           </div>
         </div>
       </div>
-      <div class="newsfeed">${window.SSNews.listHTML(arts)}</div>
+      <div class="newsfeed">${window.SSNews.listHTML(arts.slice().reverse())}</div>
     `;
   }
 

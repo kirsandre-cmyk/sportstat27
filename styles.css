@@ -711,3 +711,15 @@ table.data tfoot td{background:var(--panel2);border-top:1px solid var(--line);fo
 @media (min-width:1001px){
   .newsgrid{grid-template-columns:repeat(auto-fill,minmax(292px,1fr))}
 }
+
+/* лучший игрок матча */
+.art__mvp{
+  display:flex;align-items:center;gap:14px;margin:-6px 0 22px;padding:13px 18px;border-radius:14px;
+  border:1px solid rgba(245,196,81,.32);background:linear-gradient(100deg,rgba(245,196,81,.1),rgba(245,196,81,.02) 55%,transparent);
+}
+.art__mvp-ic{font-size:19px;color:var(--gold);line-height:1}
+.art__mvp-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+.art__mvp-label{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.art__mvp-name{font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+.art__mvp-val{margin-left:auto;font:700 13px var(--mono);color:var(--gold);white-space:nowrap}
+@media (max-width:640px){.art__mvp{margin-top:0}.art__mvp-val{margin-left:0}}

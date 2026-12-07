@@ -135,6 +135,7 @@
     const iHome = col('homeTeam'), iAway = col('awayTeam'), iScore = col('score');
     const iLoc = col('location'), iGoals = col('goals'), iStats = col('stats');
     const iRep = col('report'), iAgg = col('aggregate'), iPen = col('penalties'), iStage = col('stage');
+    const iMvp = Math.max(col('mvp'), col('bestPlayer'));
     const iSeason = col('season');
 
     return t.r.map((r, i) => {
@@ -157,6 +158,7 @@
         location: iLoc >= 0 ? String(r[iLoc] ?? '') : '',
         stage: iStage >= 0 ? String(r[iStage] ?? '') : '',
         season: iSeason >= 0 ? r[iSeason] : t.s,
+        mvp: iMvp >= 0 ? String(r[iMvp] ?? '') : '',
         lead: paras[0] || '', blocks,
       }, t, i);
     }).filter((a) => a.title);
@@ -194,6 +196,21 @@
         ${a.location ? `<span class="scoreline__loc">${esc(a.location)}</span>` : ''}
       </div>
       <div class="scoreline__team scoreline__team--right"><span>${esc(a.away)}</span>${crest(a.away)}</div>
+    </div>`;
+  }
+
+  function mvpHTML(a) {
+    if (!a.mvp) return '';
+    const parts = splitTopLevel(a.mvp, ' — ');
+    const name = parts[0] || a.mvp;
+    const extra = parts.slice(1).join(' — ');
+    return `<div class="art__mvp">
+      <span class="art__mvp-ic" aria-hidden="true">★</span>
+      <span class="art__mvp-body">
+        <span class="art__mvp-label">Лучший игрок матча</span>
+        <span class="art__mvp-name">${esc(name)}</span>
+      </span>
+      ${extra ? `<span class="art__mvp-val">${esc(extra)}</span>` : ''}
     </div>`;
   }
 
@@ -289,6 +306,7 @@
       </header>
 
       ${scoreline(a)}
+      ${mvpHTML(a)}
 
       <figure class="art__figure">
         <img src="${a.cover.src}" alt="${esc(a.cover.caption)}">
