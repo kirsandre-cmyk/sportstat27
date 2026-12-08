@@ -299,6 +299,7 @@
   const ratingClass = (v) => {
     const n = parseFloat(String(v).replace(',', '.'));
     if (!isFinite(n)) return '';
+    if (n >= 9.5) return 'rating--perfect';
     if (n >= 8) return 'rating--top';
     if (n >= 7) return 'rating--good';
     return 'rating--ok';

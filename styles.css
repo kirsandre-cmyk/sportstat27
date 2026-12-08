@@ -809,3 +809,4 @@ a.art__best:hover{background:rgba(245,196,81,.24)}
   .tl-line::before{left:32px}
   .tle{grid-template-columns:38px 16px minmax(0,1fr)}
 }
+.rating--perfect{background:linear-gradient(120deg,rgba(245,196,81,.3),rgba(245,196,81,.14));border-color:rgba(245,196,81,.55);color:var(--gold)}
