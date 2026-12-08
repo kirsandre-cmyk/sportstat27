@@ -85,6 +85,35 @@
     });
   }
 
+  /* ---------- хронология и оценки игроков ---------- */
+  const TL_TYPES = [
+    [/гол.*гост/i, 'goal-away'], [/гол.*хозя|^гол!?$|^гол$/i, 'goal-home'], [/гол/i, 'goal-home'],
+    [/жёлт|желт/i, 'yellow'], [/красн/i, 'red'], [/замен/i, 'sub'], [/перерыв/i, 'break'],
+  ];
+  const tlType = (t) => { for (const [re, cls] of TL_TYPES) if (re.test(t)) return cls; return 'other'; };
+
+  function parseTimeline(raw) {
+    return String(raw || '').split('\n').map((l) => l.trim()).filter(Boolean).map((line) => {
+      const p = line.split('|').map((x) => x.trim());
+      if (p.length < 2) return { minute: '', type: 'other', text: line, score: '' };
+      return { minute: p[0], type: tlType(p[1]), typeLabel: p[1], text: p[2] || '', score: p[3] || '' };
+    });
+  }
+
+  function parseRatings(raw) {
+    const rows = String(raw || '').split('\n').map((l) => l.trim()).filter(Boolean).map((line) => {
+      const p = line.split('|').map((x) => x.trim());
+      return { team: p[0] || '', name: p[1] || '', rating: p[2] || '', note: p[3] || '' };
+    });
+    const teams = [];
+    for (const r of rows) {
+      let t = teams.find((x) => x.team === r.team);
+      if (!t) { t = { team: r.team, players: [] }; teams.push(t); }
+      t.players.push(r);
+    }
+    return teams;
+  }
+
   /* ---------- разбор текста в блоки ---------- */
   function proseBlocks(text) {
     const out = [];
@@ -142,6 +171,7 @@
     const iLoc = col('location'), iGoals = col('goals'), iStats = col('stats');
     const iRep = col('report'), iAgg = col('aggregate'), iPen = col('penalties'), iStage = col('stage');
     const iMvp = Math.max(col('mvp'), col('bestPlayer'));
+    const iTimeline = col('timeline'), iRatings = col('ratings');
     const iBest = col('best');
     const iSeason = col('season');
 
@@ -154,9 +184,13 @@
       blocks.push({ type: 'goals', goals: parseGoals(iGoals >= 0 ? r[iGoals] : '') });
       const stats = parseStats(iStats >= 0 ? r[iStats] : '');
       if (stats.length) blocks.push({ type: 'stats', rows: stats });
+      const timeline = iTimeline >= 0 ? parseTimeline(r[iTimeline]) : [];
+      if (timeline.length) blocks.push({ type: 'timeline', events: timeline });
       for (const p of paras.slice(1)) blocks.push(...proseBlocks(p));
       if (iAgg >= 0 && r[iAgg]) blocks.push({ type: 'note', label: 'Общий счёт', text: String(r[iAgg]) });
       if (iPen >= 0 && r[iPen]) blocks.push({ type: 'note', label: 'Пенальти', text: String(r[iPen]) });
+      const ratings = iRatings >= 0 ? parseRatings(r[iRatings]) : [];
+      if (ratings.length) blocks.push({ type: 'ratings', teams: ratings });
 
       return finalize({
         kind: 'match', row: r, rowIndex: i, table: t,
@@ -179,7 +213,16 @@
     a.season = a.season || t.s;
     a.id = t.i + '-' + i;
     a.url = '#/news/' + encodeURIComponent(t.i) + '/' + i;
-    const words = [a.lead, ...a.blocks.map((b) => b.text || (b.items || []).join(' '))].join(' ').split(/\s+/).filter(Boolean).length;
+    const textOf = (b) => {
+      if (b.text) return b.text;
+      if (b.items) return b.items.join(' ');
+      if (b.type === 'goals' && b.goals) return [...b.goals.home, ...b.goals.away, ...b.goals.notes].join(' ');
+      if (b.type === 'timeline') return b.events.map((e) => e.text).join(' ');
+      if (b.type === 'ratings') return b.teams.flatMap((t) => t.players.map((p) => p.note)).join(' ');
+      if (b.type === 'stats') return b.rows.map((r) => r.label).join(' ');
+      return '';
+    };
+    const words = [a.lead, ...a.blocks.map(textOf)].join(' ').split(/\s+/).filter(Boolean).length;
     a.minutes = Math.max(2, Math.round(words / 170));
     a.excerpt = String(a.lead || firstText(a.blocks) || '').replace(/\s+/g, ' ').slice(0, 210);
     return a;
@@ -237,6 +280,46 @@
     </div>`;
   }
 
+  function timelineBlock(events) {
+    return `<div class="artblock artblock--timeline">
+      <div class="artblock__title">Хронология матча</div>
+      <div class="tl-line">
+        ${events.map((e) => `<div class="tle tle--${e.type}">
+          <span class="tle__min">${esc(e.minute)}</span>
+          <span class="tle__dot" aria-hidden="true"></span>
+          <span class="tle__body">
+            <span class="tle__text">${highlight(e.text)}</span>
+            ${e.score ? `<span class="tle__score">${esc(e.score)}</span>` : ''}
+          </span>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  const ratingClass = (v) => {
+    const n = parseFloat(String(v).replace(',', '.'));
+    if (!isFinite(n)) return '';
+    if (n >= 8) return 'rating--top';
+    if (n >= 7) return 'rating--good';
+    return 'rating--ok';
+  };
+
+  function ratingsBlock(teams) {
+    return `<div class="artblock artblock--ratings">
+      <div class="artblock__title">Лучшие игроки встречи</div>
+      <div class="rating-grid">
+        ${teams.map((t) => `<div class="rating-team">
+          <div class="rating-team__name">${esc(t.team)}</div>
+          ${t.players.map((p) => `<div class="rating-row">
+            <span class="rating-row__name">${esc(p.name)}</span>
+            <span class="rating-row__note">${esc(p.note)}</span>
+            <span class="rating ${ratingClass(p.rating)}">${esc(p.rating)}</span>
+          </div>`).join('')}
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }
+
   function statsBlock(rows) {
     const body = rows.map((r) => {
       if (r.text) return `<div class="cmp cmp--single"><span class="cmp__label">${esc(r.label)}</span><span class="cmp__single">${esc(r.text)}</span></div>`;
@@ -265,6 +348,8 @@
       if (b.type === 'quote') return `<blockquote class="art__quote">${esc(b.text)}</blockquote>`;
       if (b.type === 'ul') return `<ul class="art__list">${b.items.map((x) => `<li>${highlight(x)}</li>`).join('')}</ul>`;
       if (b.type === 'goals') return goalsBlock(b.goals);
+      if (b.type === 'timeline') return timelineBlock(b.events);
+      if (b.type === 'ratings') return ratingsBlock(b.teams);
       if (b.type === 'stats') return statsBlock(b.rows);
       if (b.type === 'note') return `<div class="art__note"><span>${esc(b.label)}</span>${esc(b.text)}</div>`;
       if (b.type === 'date') return '';

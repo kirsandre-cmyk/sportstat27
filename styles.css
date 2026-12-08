@@ -766,3 +766,46 @@ a.art__best:hover{background:rgba(245,196,81,.24)}
 .mk--accent{--mk:rgba(34,211,238,.4);color:var(--accent)}
 [data-theme="light"] .mk--red{color:#b91c1c}
 [data-theme="light"] .mk--yellow{color:#a16207}
+
+/* хронология матча */
+.tl-line{position:relative;padding:14px 16px 14px 18px}
+.tl-line::before{content:"";position:absolute;left:38px;top:18px;bottom:18px;width:2px;background:linear-gradient(180deg,var(--line),transparent)}
+.tle{position:relative;display:grid;grid-template-columns:44px 18px minmax(0,1fr);gap:8px;align-items:start;padding:7px 0}
+.tle__min{font:700 11.5px var(--mono);color:var(--muted);text-align:right;padding-top:1px}
+.tle__dot{position:relative;width:9px;height:9px;border-radius:50%;margin:6px auto 0;background:var(--line);border:2px solid var(--panel);z-index:1}
+.tle__body{display:flex;align-items:baseline;gap:9px;min-width:0}
+.tle__text{font-size:13.5px;line-height:1.5;color:var(--text-dim)}
+.tle__score{
+  margin-left:auto;flex:0 0 auto;
+  font:700 11px var(--mono);padding:1px 6px;border-radius:6px;white-space:nowrap;
+  background:var(--panel2);border:1px solid var(--line-soft);color:var(--text);
+}
+.tle--goal .tle__dot{background:var(--accent);box-shadow:0 0 0 4px rgba(34,211,238,.16)}
+.tle--goal .tle__text{color:var(--text);font-weight:600}
+.tle--goal-away .tle__dot{background:var(--accent2);box-shadow:0 0 0 4px rgba(52,211,153,.16)}
+.tle--goal-away .tle__text{color:var(--text);font-weight:600}
+.tle--yellow .tle__dot{background:#facc15}
+.tle--red .tle__dot{background:#f87171;box-shadow:0 0 0 4px rgba(248,113,113,.18)}
+.tle--sub .tle__dot{background:#60a5fa}
+.tle--sub .tle__text{color:var(--muted)}
+
+/* оценки игроков */
+.rating-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.rating-team{padding:14px 16px}
+.rating-team + .rating-team{border-left:1px solid var(--line-soft)}
+.rating-team__name{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--accent);margin-bottom:9px}
+.rating-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:7px 0;border-top:1px solid var(--line-soft)}
+.rating-row:first-of-type{border-top:0}
+.rating-row__name{font-size:13.5px;font-weight:600}
+.rating-row__note{grid-column:1;font-size:12px;line-height:1.45;color:var(--muted)}
+.rating{grid-column:2;grid-row:1 / span 2;align-self:center;font:700 13px var(--mono);padding:3px 8px;border-radius:8px;border:1px solid var(--line)}
+.rating--top{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.4);color:#6ee7b7}
+.rating--good{background:rgba(34,211,238,.12);border-color:rgba(34,211,238,.35);color:#67e8f9}
+.rating--ok{color:var(--text-dim)}
+@media (max-width:640px){
+  .rating-grid{grid-template-columns:1fr}
+  .rating-team + .rating-team{border-left:0;border-top:1px solid var(--line-soft)}
+  .tl-line{padding-left:12px}
+  .tl-line::before{left:32px}
+  .tle{grid-template-columns:38px 16px minmax(0,1fr)}
+}
