@@ -36,7 +36,19 @@
 
   const hashOf = (s) => { let h = 0; for (const ch of String(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h; };
   const initials = (name) => String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => (w[0] || '').toUpperCase()).join('');
-  const crest = (name, cls = '') => `<span class="crest ${cls}" style="--ch:${hashOf(name) % 360}">${esc(initials(name))}</span>`;
+  // реальная клубная эмблема (если загружена), иначе — монограмма в цвете клуба
+  function logoSrc(name) {
+    const logos = window.SS_LOGOS || {};
+    const raw = String(name || '');
+    const plain = raw.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF}\uFE0F\u200D\u20E3]/gu, '')
+      .replace(/[«»"']/g, '').replace(/\s+/g, ' ').trim();
+    return logos[raw] || logos[plain] || '';
+  }
+  const crest = (name, cls = '') => {
+    const src = logoSrc(name);
+    if (src) return `<span class="crest crest--img ${cls}"><img src="${src}" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>`;
+    return `<span class="crest ${cls}" style="--ch:${hashOf(name) % 360}">${esc(initials(name))}</span>`;
+  };
 
   const cover = (game, seed, rotate = 0) => {
     const list = COVERS[game] || COVERS.fc27;
@@ -310,7 +322,7 @@
       <div class="artblock__title">Лучшие игроки встречи</div>
       <div class="rating-grid">
         ${teams.map((t) => `<div class="rating-team">
-          <div class="rating-team__name">${esc(t.team)}</div>
+          <div class="rating-team__name">${crest(t.team, 'crest--sm')}<span>${esc(t.team)}</span></div>
           ${t.players.map((p) => `<div class="rating-row">
             <span class="rating-row__name">${esc(p.name)}</span>
             <span class="rating-row__note">${esc(p.note)}</span>

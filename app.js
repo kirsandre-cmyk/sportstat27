@@ -111,6 +111,7 @@
   /* ---------------- загрузка ---------------- */
   function boot(d) {
     S.data = d;
+    window.SS_LOGOS = d.logos || {};
     buildIndex();
     if (!S.season) S.season = defaultSeason(S.game);
     window.addEventListener('hashchange', route);
@@ -828,7 +829,7 @@
             ${x.art ? `<span class="bestitem__media"><img src="${x.art.cover.src}" alt="" loading="lazy"><span class="bestitem__num">${x.num}</span></span>` : `<span class="bestitem__media bestitem__media--empty"><span class="bestitem__num">${x.num}</span></span>`}
             <span class="bestitem__body">
               <span class="bestitem__stage">${esc(x.stage || '')}${x.season ? ' · сезон ' + esc(x.season) : ''}</span>
-              <span class="bestitem__teams">${esc(x.home)} <b>${esc(x.score)}</b> ${esc(x.away)}</span>
+              <span class="bestitem__teams">${teamCell(x.home)} <b>${esc(x.score)}</b> ${teamCell(x.away)}</span>
               <span class="bestitem__note">${esc(x.note)}</span>
               <span class="bestitem__go">${x.art ? 'Читать отчёт →' : 'Открыть таблицу →'}</span>
             </span>
@@ -1073,6 +1074,28 @@
     </div>` : ''}`;
   }
 
+  /* ---------------- клубные эмблемы ---------------- */
+  const COLOR_EMOJI = /[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF}\uFE0F\u200D\u20E3]/gu;
+  const stripColor = (s) => String(s).replace(COLOR_EMOJI, '').replace(/\s+/g, ' ').trim();
+  const TEAM_COL_RE = /team|club|opponent|хозя|гости|команда|победител|против/i;
+
+  function logoFor(name) {
+    const logos = window.SS_LOGOS || {};
+    const raw = String(name || '');
+    const plain = stripColor(raw).replace(/[«»"']/g, '').trim();
+    return logos[raw] || logos[stripColor(raw)] || logos[plain] || '';
+  }
+
+  // «эмблема + название»; если эмблемы нет — исходная строка как есть
+  function teamCell(v) {
+    const raw = String(v);
+    const name = stripColor(raw).replace(/^[«»"']+|[«»"']+$/g, '').trim();
+    const src = logoFor(raw);
+    if (!src) return esc(raw);
+    return `<span class="team"><img class="team__logo" src="${src}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="team__name">${esc(name)}</span></span>`;
+  }
+  const isTeamCol = (c) => c && c[2] !== 'n' && TEAM_COL_RE.test((c[0] || '') + ' ' + (c[1] || ''));
+
   function cellHTML(c, v) {
     if (v === null || v === undefined || v === '') return '—';
     if (c[2] === 'n') return esc(fmt(v));
@@ -1082,6 +1105,7 @@
     if (/^(🏆|\+)$/.test(s)) return `<span class="badge badge--champ">${esc(s)}</span>`;
     if (/^(Прошёл|Прошла|Прошли|Выход)/i.test(s)) return `<span class="badge badge--go">${esc(s)}</span>`;
     if (/^(Вылет|Выбыл|Выбыла|❌)/i.test(s)) return `<span class="badge badge--out">${esc(s)}</span>`;
+    if (isTeamCol(c)) return teamCell(s);
     return esc(s);
   }
 
