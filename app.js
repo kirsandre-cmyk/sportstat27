@@ -692,8 +692,49 @@
     return newsTables(g, s).flatMap((t) => window.SSNews.articlesOf(t));
   }
 
+  // Самый свежий сезон того же раздела — для фолбэка, когда в текущем сезоне материалов нет
+  function newestSectionTable(g, match) {
+    const seasons = (S.data.seasons || []).slice().sort((a, b) => b - a);
+    for (const s of seasons) {
+      const t = (seasonData(g, s)?.tables || []).filter(match).filter((x) => x.r.length)[0];
+      if (t) return t;
+    }
+    return null;
+  }
+  const isNewsSec = (t) => !!window.SSNews && window.SSNews.NEWS_SEC.test(t.sec || '');
+  const isBestSec = (t) => /^Лучшие матчи/.test(t.sec || '');
+
+  function noticeHTML(text, sec, g, s) {
+    return `<div class="notice"><span class="notice__text">${text}</span>
+      <a class="btn btn--sm" href="#/g/${g}/${s}/${encodeURIComponent(sec)}">Открыть сезон ${s} →</a></div>`;
+  }
+
   function renderNewsSection(t) {
     if (!t) t = newsTables()[0];
+    // в этом сезоне материалов нет (или таблица без разбираемых статей) — берём свежие из другого сезона
+    if (!t || !window.SSNews.articlesOf(t).length) {
+      const alt = newestSectionTable(S.game, isNewsSec);
+      if (alt) {
+        const arts = window.SSNews.articlesOf(alt);
+        app.innerHTML = `
+          ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[alt.g], href: urlHome(alt.g, alt.s) },
+            { label: 'Сезон ' + S.season, href: urlHome(alt.g, S.season) }, { label: alt.sec }])}
+          <div class="pagehead">
+            <div>
+              <h1>${esc(alt.sec)}</h1>
+              <div class="pagehead__sub">Матчевые отчёты: счёт, голы, статистика и разбор игры.</div>
+              <div class="pagehead__meta">
+                <span class="tag tag--accent">${GAME_NAME[alt.g]}</span>
+                <span class="tag">сезон ${alt.s}</span>
+                <span class="tag">${arts.length} ${plural(arts.length, 'материал', 'материала', 'материалов')}</span>
+              </div>
+            </div>
+          </div>
+          ${noticeHTML(`В сезоне ${S.season} материалов пока нет — ниже свежие отчёты сезона ${alt.s}.`, alt.sec, alt.g, alt.s)}
+          <div class="newsfeed">${window.SSNews.listHTML(arts.slice().reverse())}</div>`;
+        return;
+      }
+    }
     if (!t) {
       app.innerHTML = `${crumbs([...baseCrumbs(), { label: 'Новости' }])}
         <div class="card"><div class="empty"><strong>За сезон ${S.season} новостей нет</strong>
@@ -741,6 +782,12 @@
 
   function renderBestSection(t) {
     if (!t) t = tablesIn(S.game, S.season, 'Лучшие матчи')[0];
+    let foreign = null;
+    if (!t || !t.r.length) {
+      // в этом сезоне лучших матчей нет — берём ближайший сезон, где они есть
+      const alt = newestSectionTable(S.game, isBestSec);
+      if (alt && alt.s !== S.season) { t = alt; foreign = alt.s; }
+    }
     if (!t || !t.r.length) {
       app.innerHTML = `${crumbs([...baseCrumbs(), { label: 'Лучшие матчи' }])}
         <div class="card"><div class="empty"><strong>Лучших матчей за сезон ${S.season} пока нет</strong>
@@ -773,6 +820,7 @@
           </div>
         </div>
       </div>
+      ${foreign ? noticeHTML(`В сезоне ${S.season} лучших матчей пока нет — показаны матчи сезона ${foreign}.`, t.sec, t.g, foreign) : ''}
       <div class="bestlist">
         ${rows.map((x) => {
           const href = x.art ? x.art.url : urlTable(t.i) + '?q=' + encodeURIComponent(String(x.home || ''));
