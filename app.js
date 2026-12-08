@@ -7,6 +7,8 @@
   'use strict';
 
   /* ---------------- утилиты ---------------- */
+  const PAGE_VERSION = (document.querySelector('meta[name="ss-version"]') || {}).content || '';
+
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const app = $('#app');
@@ -113,13 +115,26 @@
     if (!S.season) S.season = defaultSeason(S.game);
     window.addEventListener('hashchange', route);
     route();
+
+    // автоперезагрузка: вернуть прокрутку и сообщить об обновлении
+    try {
+      const y = sessionStorage.getItem('ss-scroll');
+      if (y !== null) {
+        sessionStorage.removeItem('ss-scroll');
+        requestAnimationFrame(() => window.scrollTo({ top: Number(y), behavior: 'instant' in window ? 'instant' : 'auto' }));
+      }
+      if (sessionStorage.getItem('ss-updated')) {
+        sessionStorage.removeItem('ss-updated');
+        toast('Сайт обновился — показаны свежие материалы');
+      }
+    } catch (e) { /* приватный режим */ }
     $('#footStats').textContent = `Данные: ${d.meta.source} · снимок от ${d.meta.generated} · ${d.stats.rows.toLocaleString('ru-RU')} строк`;
   }
 
   if (window.__SPORTSTAT_DATA__) {
     setTimeout(() => boot(window.__SPORTSTAT_DATA__), 0);
   } else {
-    fetch('data/data.json')
+    fetch('data/data.json?v=' + (PAGE_VERSION || Date.now()), { cache: 'no-store' })
       .then((r) => r.json())
       .then(boot)
       .catch((e) => {
@@ -1625,6 +1640,52 @@
     if (e.key === 'Escape' && !modal.hidden) closeSearch();
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
   });
+
+  /* ---------------- авто-обновление страницы ----------------
+     GitHub Pages отдаёт файлы с cache-control: max-age=600, поэтому браузер
+     может держать старую копию. Страница сама сверяет version.json (без кэша)
+     и, если вышла новая сборка, перезагружается — с сохранением прокрутки. */
+  function toast(text) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = text;
+    document.body.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('is-visible'));
+    setTimeout(() => { el.classList.remove('is-visible'); setTimeout(() => el.remove(), 400); }, 4200);
+  }
+
+  let reloading = false;
+  const tries = {
+    get: () => { try { return Number(sessionStorage.getItem('ss-update-tries') || 0); } catch (e) { return 0; } },
+    set: (n) => { try { sessionStorage.setItem('ss-update-tries', String(n)); } catch (e) { /* ignore */ } },
+  };
+
+  function checkVersion() {
+    if (reloading || !PAGE_VERSION || PAGE_VERSION.indexOf('__V__') >= 0) return;
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!j || !j.v) return;
+        if (j.v === PAGE_VERSION) { tries.set(0); return; }   // страница актуальна
+        if (tries.get() >= 3) {                               // браузер упорно отдаёт старое
+          toast('Браузер держит старую копию — нажмите Ctrl + Shift + R');
+          return;
+        }
+        reloading = true;
+        tries.set(tries.get() + 1);
+        try {
+          sessionStorage.setItem('ss-scroll', String(Math.round(window.scrollY)));
+          sessionStorage.setItem('ss-updated', '1');
+        } catch (e) { /* ignore */ }
+        location.reload();
+      })
+      .catch(() => {});
+  }
+  setInterval(checkVersion, 45000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+  window.addEventListener('focus', checkVersion);
+  window.addEventListener('online', checkVersion);
+  setTimeout(checkVersion, 3000);
 
   /* ---------------- тема / меню / наверх ---------------- */
   try {

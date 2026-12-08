@@ -810,3 +810,15 @@ a.art__best:hover{background:rgba(245,196,81,.24)}
   .tle{grid-template-columns:38px 16px minmax(0,1fr)}
 }
 .rating--perfect{background:linear-gradient(120deg,rgba(245,196,81,.3),rgba(245,196,81,.14));border-color:rgba(245,196,81,.55);color:var(--gold)}
+
+/* плашка «сайт обновился» */
+.toast{
+  position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);z-index:200;
+  padding:11px 16px;border-radius:12px;border:1px solid rgba(34,211,238,.45);
+  background:rgba(10,15,22,.96);color:var(--text);font-size:13px;font-weight:600;
+  box-shadow:0 16px 40px rgba(0,0,0,.45);opacity:0;transition:.28s ease;pointer-events:none;
+  display:flex;align-items:center;gap:8px;
+}
+.toast::before{content:"✓";color:var(--accent);font-weight:800}
+.toast.is-visible{opacity:1;transform:translate(-50%,0)}
+[data-theme="light"] .toast{background:#fff;border-color:rgba(8,145,178,.4)}
