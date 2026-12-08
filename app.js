@@ -359,6 +359,12 @@
       <div class="side__foot">
         <div class="side__label" style="padding:0 0 6px">Ещё · все игры</div>
         <a class="side__link" href="#/tables">${icon('table')} Каталог всех таблиц <span class="side__n">${S.data.stats.tables}</span></a>
+        ${['Исторические таблицы', 'NBA — Исторические таблицы'].map((name) => {
+          const s = seasonWithSection(name);
+          if (!s) return '';
+          const rows = (seasonData(S.game, s)?.sections.get(name)?.tables || []).filter((t) => t.r.length).length;
+          return `<a class="side__link" href="#/g/${S.game}/${s}/${encodeURIComponent(name)}">${icon('trophy')} ${esc(name.replace(' — ', ': '))} <span class="side__n">${rows}</span></a>`;
+        }).join('')}
         <a class="side__link" href="#/countries">${icon('flag')} Страны и чемпионаты</a>
         <a class="side__link" href="#/players">${icon('user')} Игроки</a>
         <a class="side__link" href="#/analytics">${icon('chart')} Аналитика</a>
@@ -608,8 +614,21 @@
   /* ---------------- РАЗДЕЛ ---------------- */
   function renderSection() {
     const sec = S.sec;
-    const se = seasonData();
-    const section = se ? se.sections.get(sec) : null;
+    let se = seasonData();
+    let section = se ? se.sections.get(sec) : null;
+    let secSeason = S.season;
+    let fallbackFrom = null;
+
+    // «Исторические таблицы» и подобные: если в выбранном сезоне пусто — показываем сезон, где данные есть
+    if (CROSS_SEASON_SEC.test(sec || '') && (!section || !section.tables.some((t) => t.r.length))) {
+      const altS = seasonWithSection(sec);
+      if (altS && Number(altS) !== Number(S.season)) {
+        se = seasonData(S.game, altS);
+        section = se ? se.sections.get(sec) : null;
+        secSeason = altS;
+        fallbackFrom = S.season;
+      }
+    }
     const list = section ? section.tables : [];
     const secs = sectionsIn().filter((x) => x.rows > 0);
     const idx = secs.findIndex((x) => x.name === sec);
@@ -634,7 +653,7 @@
           <h1>${esc(sec)}</h1>
           <div class="pagehead__meta">
             <span class="tag tag--accent">${GAME_NAME[S.game]}</span>
-            <span class="tag">сезон ${S.season}</span>
+            <span class="tag">сезон ${secSeason}</span>
             <span class="tag">${list.length} ${plural(list.length, 'таблица', 'таблицы', 'таблиц')}</span>
             <span class="tag">${section.rows.toLocaleString('ru-RU')} ${plural(section.rows, 'строка', 'строки', 'строк')}</span>
           </div>
@@ -644,6 +663,7 @@
         </div>
       </div>
 
+      ${fallbackFrom ? noticeHTML(`Исторические таблицы не привязаны к сезону. В сезоне ${fallbackFrom} строк нет — показаны данные сезона ${secSeason}.`, sec, S.game, secSeason) : ''}
       ${list.length ? `<div class="tablecards">
         ${list.map((t) => tcard(t)).join('')}
       </div>` : `<div class="card"><div class="empty"><strong>В этом разделе пока нет данных</strong>
@@ -704,6 +724,18 @@
   }
   const isNewsSec = (t) => !!window.SSNews && window.SSNews.NEWS_SEC.test(t.sec || '');
   const isBestSec = (t) => /^Лучшие матчи/.test(t.sec || '');
+
+  // Разделы, которые по смыслу не привязаны к одному сезону («за всю историю»)
+  const CROSS_SEASON_SEC = /Историч|История|Зал славы|Рекорд|все сезоны/i;
+
+  function seasonWithSection(name, g = S.game) {
+    const seasons = (S.data.seasons || []).slice().sort((a, b) => b - a);
+    for (const s of seasons) {
+      const sec = seasonData(g, s)?.sections.get(name);
+      if (sec && sec.rows > 0) return s;
+    }
+    return null;
+  }
 
   function noticeHTML(text, sec, g, s) {
     return `<div class="notice"><span class="notice__text">${text}</span>
