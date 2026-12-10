@@ -104,6 +104,14 @@
   ];
   const tlType = (t) => { for (const [re, cls] of TL_TYPES) if (re.test(t)) return cls; return 'other'; };
 
+  // клипы голов, относящиеся к этому матчу
+  function clipsFor(home, away, score) {
+    const all = window.SS_GOALS || [];
+    const norm = (x) => String(x || '').trim().toLowerCase();
+    return all.filter((c) => norm(c.homeTeam) === norm(home) && norm(c.awayTeam) === norm(away)
+      && (!c.score || norm(c.score) === norm(score)));
+  }
+
   function parseTimeline(raw) {
     return String(raw || '').split('\n').map((l) => l.trim()).filter(Boolean).map((line) => {
       const p = line.split('|').map((x) => x.trim());
@@ -187,7 +195,7 @@
     const iBest = col('best');
     const iSeason = col('season');
 
-    return t.r.map((r, i) => {
+    const built = t.r.map((r, i) => {
       const home = iHome >= 0 ? r[iHome] : '', away = iAway >= 0 ? r[iAway] : '';
       const rep = String(iRep >= 0 ? r[iRep] ?? '' : '');
       const paras = rep.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
@@ -198,6 +206,8 @@
       if (stats.length) blocks.push({ type: 'stats', rows: stats });
       const timeline = iTimeline >= 0 ? parseTimeline(r[iTimeline]) : [];
       if (timeline.length) blocks.push({ type: 'timeline', events: timeline });
+      const clips = clipsFor(home, away, iScore >= 0 ? String(r[iScore] ?? '') : '');
+      if (clips.length) blocks.push({ type: 'videos', clips });
       for (const p of paras.slice(1)) blocks.push(...proseBlocks(p));
       if (iAgg >= 0 && r[iAgg]) blocks.push({ type: 'note', label: 'Общий счёт', text: String(r[iAgg]) });
       if (iPen >= 0 && r[iPen]) blocks.push({ type: 'note', label: 'Пенальти', text: String(r[iPen]) });
@@ -216,6 +226,9 @@
         lead: paras[0] || '', blocks,
       }, t, i);
     }).filter((a) => a.title);
+    // ссылка = позиция в массиве, который затем рендерится (иначе пустые заголовки сдвигают индексы)
+    built.forEach((a, i) => { a.url = '#/news/' + encodeURIComponent(t.i) + '/' + i; });
+    return built;
   }
 
   function finalize(a, t, i) {
@@ -333,6 +346,24 @@
     </div>`;
   }
 
+  function videosBlock(clips) {
+    return `<div class="artblock artblock--videos">
+      <div class="artblock__title">Видео голов <span class="artblock__count">${clips.length}</span></div>
+      <div class="videos">
+        ${clips.map((c) => `<figure class="videocard">
+          <video class="videocard__video" controls preload="none" playsinline poster="${c.poster}">
+            <source src="${c.video}" type="video/mp4">
+          </video>
+          <figcaption class="videocard__cap">
+            ${c.minute ? `<span class="videocard__min">${esc(c.minute)}</span>` : ''}
+            <span class="videocard__txt">${esc(c.caption || (c.author ? c.author + ' забивает' : 'Гол'))}</span>
+            ${c.author ? `<span class="videocard__author">${esc(c.author)}</span>` : ''}
+          </figcaption>
+        </figure>`).join('')}
+      </div>
+    </div>`;
+  }
+
   function statsBlock(rows) {
     const body = rows.map((r) => {
       if (r.text) return `<div class="cmp cmp--single"><span class="cmp__label">${esc(r.label)}</span><span class="cmp__single">${esc(r.text)}</span></div>`;
@@ -363,6 +394,7 @@
       if (b.type === 'goals') return goalsBlock(b.goals);
       if (b.type === 'timeline') return timelineBlock(b.events);
       if (b.type === 'ratings') return ratingsBlock(b.teams);
+      if (b.type === 'videos') return videosBlock(b.clips);
       if (b.type === 'stats') return statsBlock(b.rows);
       if (b.type === 'note') return `<div class="art__note"><span>${esc(b.label)}</span>${esc(b.text)}</div>`;
       if (b.type === 'date') return '';
@@ -458,5 +490,5 @@
     </article>`;
   }
 
-  window.SSNews = { isNewsTable, NEWS_SEC, articlesOf, listHTML, articleHTML, cardHTML, crest, scoreline };
+  window.SSNews = { isNewsTable, NEWS_SEC, articlesOf, listHTML, articleHTML, cardHTML, crest, scoreline, videosBlock, clipsFor };
 })();

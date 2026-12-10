@@ -64,6 +64,7 @@
 
   const ICONS = {
     home: '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/>',
+    play: '<circle cx="12" cy="12" r="8.5"/><path d="m10 8.5 5.5 3.5L10 15.5z"/>',
     table: '<path d="M4 5h16v14H4zM4 10h16M10 10v9"/>',
     layers: '<path d="M12 3l8 4.5-8 4.5-8-4.5z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5L12 21l8-4.5"/>',
     chev: '<path d="m6 9 6 6 6-6"/>',
@@ -112,6 +113,7 @@
   function boot(d) {
     S.data = d;
     window.SS_LOGOS = d.logos || {};
+    window.SS_GOALS = d.goals || [];
     buildIndex();
     if (!S.season) S.season = defaultSeason(S.game);
     window.addEventListener('hashchange', route);
@@ -267,6 +269,8 @@
       if (p.get('q') !== null) S.players.q = p.get('q') || '';
     } else if (parts[0] === 'analytics') {
       view = 'analytics';
+    } else if (parts[0] === 'goals') {
+      view = 'goals';
     } else if (parts[0] === 'data') {
       view = 'data';
     }
@@ -286,6 +290,7 @@
     else if (view === 'countries') renderCountries();
     else if (view === 'players') renderPlayers();
     else if (view === 'analytics') renderAnalytics();
+    else if (view === 'goals') renderGoals();
     else if (view === 'data') renderData();
 
     document.title = 'СпортСтат 27 — открытая статистика EA FC 27 · NHL 27 · NBA 2K27';
@@ -300,7 +305,7 @@
   const urlTable = (id) => `#/t/${id}`;
 
   function markNav() {
-    const map = { home: ['home'], tables: ['tables'], countries: ['countries'], players: ['players'], analytics: ['analytics'], data: ['data'], section: ['home'], table: ['home'], article: [] };
+    const map = { home: ['home'], tables: ['tables'], countries: ['countries'], players: ['players'], analytics: ['analytics'], data: ['data'], goals: ['goals'], section: ['home'], table: ['home'], article: [] };
     const active = map[S.view] || [];
     $$('#mainnav a').forEach((a) => a.classList.toggle('is-active', active.includes(a.dataset.nav)));
   }
@@ -358,6 +363,7 @@
 
       <div class="side__foot">
         <div class="side__label" style="padding:0 0 6px">Ещё · все игры</div>
+        <a class="side__link" href="#/goals">${icon('play')} Голы в видео <span class="side__n">${(S.data.goals || []).length}</span></a>
         <a class="side__link" href="#/tables">${icon('table')} Каталог всех таблиц <span class="side__n">${S.data.stats.tables}</span></a>
         ${['Исторические таблицы', 'NBA — Исторические таблицы'].map((name) => {
           const s = seasonWithSection(name);
@@ -1565,6 +1571,69 @@
   }
 
   /* ---------------- ДАННЫЕ ---------------- */
+  /* ---------------- ГОЛЫ В ВИДЕО ---------------- */
+  function renderGoals() {
+    const clips = (S.data.goals || []).slice();
+    // ищем отчёт именно в «Новостях» нужного сезона (а не в кросс-сезонной копии таблицы)
+    const matchUrl = (c) => {
+      if (!window.SSNews) return null;
+      const norm = (x) => String(x || '').trim().toLowerCase();
+      const seasons = [c.season, ...(S.data.seasons || []).filter((s) => Number(s) !== Number(c.season))];
+      for (const s of seasons) {
+        for (const t of tablesIn(c.game || S.game, s, 'Новости')) {
+          for (const a of window.SSNews.articlesOf(t)) {
+            if (norm(a.home) === norm(c.homeTeam) && norm(a.away) === norm(c.awayTeam)
+              && norm(a.score) === norm(c.score)) return a.url;
+          }
+        }
+      }
+      return null;
+    };
+    const total = clips.reduce((a, c) => a + (c.size || 0), 0);
+
+    app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Голы в видео' }])}
+      <div class="pagehead">
+        <div>
+          <h1>Голы в видео</h1>
+          <div class="pagehead__sub">Клипы прямо с консоли: голы из матчей «СпортСтата». Каждый ролик привязан к отчёту — минута, автор, счёт.</div>
+          <div class="pagehead__meta">
+            <span class="tag tag--accent">видео</span>
+            <span class="tag">${clips.length} ${plural(clips.length, 'клип', 'клипа', 'клипов')}</span>
+            ${total ? `<span class="tag">${total >= 1048576 ? (total / 1048576).toFixed(1) + ' МБ' : Math.round(total / 1024) + ' КБ'}</span>` : ''}
+            <a class="tag" href="#/g/${S.game}/${S.season}/${encodeURIComponent('Новости')}">отчёты о матчах</a>
+          </div>
+        </div>
+      </div>
+      ${clips.length ? `<div class="goals">${clips.slice().reverse().map((c) => {
+        const url = matchUrl(c);
+        return `<article class="goalcard">
+          <video class="goalcard__video" controls preload="none" playsinline poster="${c.poster}">
+            <source src="${c.video}" type="video/mp4">
+          </video>
+          <div class="goalcard__body">
+            <div class="goalcard__match">${c.homeTeam ? teamCell(c.homeTeam) : ''} <b>${esc(c.score || '')}</b> ${c.awayTeam ? teamCell(c.awayTeam) : ''}</div>
+            <div class="goalcard__line">
+              ${c.minute ? `<span class="goalcard__min">${esc(c.minute)}</span>` : ''}
+              ${c.author ? `<span>${esc(c.author)}</span>` : ''}
+              ${c.duration ? `<span class="goalcard__dur">${Math.round(c.duration)} c</span>` : ''}
+            </div>
+            ${c.caption ? `<p class="goalcard__caption">${esc(c.caption)}</p>` : ''}
+            <div class="goalcard__foot">
+              ${url ? `<a class="goalcard__link" href="${url}">Читать отчёт →</a>` : ''}
+              ${c.source ? `<span class="goalcard__src">${esc(c.source)}</span>` : ''}
+            </div>
+          </div>
+        </article>`;
+      }).join('')}</div>` : `<div class="card"><div class="empty">
+        <strong>Пока ни одного клипа</strong>
+        <span class="hint">Голы из игры на Xbox сохраняются в OneDrive. Импорт: <code>node tools/import_goals.js</code> —
+        клип пережимается в 720p, к нему делается кадр-превью, запись попадает сюда и в отчёт о матче.</span>
+        <a class="btn" href="#/">← На главную</a>
+      </div></div>`}
+    `;
+  }
+
   function renderData() {
     const d = S.data;
     app.innerHTML = `
