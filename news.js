@@ -25,7 +25,10 @@
       { src: 'assets/news/hero-basketball-arena.jpg', caption: 'Арена до начала игры: паркет под лучами прожекторов' },
       { src: 'assets/news/hero-basketball-dunk.jpg', caption: 'Смена владения: выход на кольцо в контрастном свете' },
     ],
-    nhl27: [{ src: 'assets/news/hero-football-stadium.jpg', caption: 'Арена перед матчем' }],
+    nhl27: [
+      { src: 'assets/news/hero-hockey-arena.jpg', caption: 'Арена до вбрасывания: свежий лёд под прожекторами' },
+      { src: 'assets/news/hero-hockey-arena.jpg', caption: 'Лёд и трибуны: холодный свет перед матчем' },
+    ],
   };
 
   // подсветка карточек и ключевых пометок в тексте
