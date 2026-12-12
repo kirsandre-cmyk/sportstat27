@@ -1573,8 +1573,7 @@
   /* ---------------- ДАННЫЕ ---------------- */
   /* ---------------- ГОЛЫ В ВИДЕО ---------------- */
   function renderGoals() {
-    const clips = (S.data.goals || []).slice();
-    // ищем отчёт именно в «Новостях» нужного сезона (а не в кросс-сезонной копии таблицы)
+    const clips = (S.data.goals || []).slice().reverse();   // свежие сверху
     const matchUrl = (c) => {
       if (!window.SSNews) return null;
       const norm = (x) => String(x || '').trim().toLowerCase();
@@ -1589,49 +1588,110 @@
       }
       return null;
     };
-    const total = clips.reduce((a, c) => a + (c.size || 0), 0);
+    const secs = clips.reduce((a, c) => a + (c.duration || 0), 0);
+    const mb = clips.reduce((a, c) => a + (c.size || 0), 0) / 1048576;
+    const plural = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11 ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? b : c));
+
+    const playBadge = `<div class="gmedia__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></div>`;
+
+    const media = (c) => `<div class="gmedia" data-src="${c.video}">
+        <video class="gmedia__video" preload="none" playsinline poster="${c.poster}" muted>
+          <source src="${c.video}" type="video/mp4">
+        </video>
+        ${playBadge}
+        ${c.duration ? `<span class="gmedia__dur">${Math.round(c.duration)} c</span>` : ''}
+      </div>`;
+
+    const hero = clips[0];
+    const heroUrl = hero ? matchUrl(hero) : null;
+    const rest = clips.slice(1);
 
     app.innerHTML = `
-      ${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Голы в видео' }])}
-      <div class="pagehead">
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Голы' }])}
+      <div class="pagehead pagehead--goals">
         <div>
           <h1>Голы в видео</h1>
-          <div class="pagehead__sub">Клипы прямо с консоли: голы из матчей «СпортСтата». Каждый ролик привязан к отчёту — минута, автор, счёт.</div>
+          <div class="pagehead__sub">Клипы прямо с консоли. Каждый ролик привязан к отчёту — минута, автор, счёт.</div>
           <div class="pagehead__meta">
-            <span class="tag tag--accent">видео</span>
-            <span class="tag">${clips.length} ${plural(clips.length, 'клип', 'клипа', 'клипов')}</span>
-            ${total ? `<span class="tag">${total >= 1048576 ? (total / 1048576).toFixed(1) + ' МБ' : Math.round(total / 1024) + ' КБ'}</span>` : ''}
-            <a class="tag" href="#/g/${S.game}/${S.season}/${encodeURIComponent('Новости')}">отчёты о матчах</a>
+            <span class="chip chip--accent">${clips.length} ${plural(clips.length, 'клип', 'клипа', 'клипов')}</span>
+            ${secs ? `<span class="chip">${Math.round(secs)} ${plural(Math.round(secs), 'секунда', 'секунды', 'секунд')}</span>` : ''}
+            ${mb ? `<span class="chip">${mb.toFixed(1)} МБ</span>` : ''}
+            <a class="chip chip--link" href="#/g/${S.game}/${S.season}/${encodeURIComponent('Новости')}">отчёты о матчах →</a>
           </div>
         </div>
       </div>
-      ${clips.length ? `<div class="goals">${clips.slice().reverse().map((c) => {
+      ${clips.length ? `
+      <section class="ghero">
+        ${media(hero)}
+        <div class="ghero__side">
+          <div class="ghero__label">свежий гол</div>
+          <div class="ghero__teams">
+            ${hero.homeTeam ? `<div class="ghero__team-row">${teamCell(hero.homeTeam)}</div>` : ''}
+            ${hero.score ? `<div class="ghero__score">${esc(hero.score)}</div>` : ''}
+            ${hero.awayTeam ? `<div class="ghero__team-row">${teamCell(hero.awayTeam)}</div>` : ''}
+          </div>
+          <div class="ghero__row">
+            ${hero.minute ? `<span class="gmin">${esc(hero.minute)}</span>` : ''}
+            ${hero.author ? `<span class="ghero__author">${esc(hero.author)}</span>` : ''}
+            ${hero.team && hero.author ? `<span class="ghero__team">${esc(hero.team)}</span>` : ''}
+          </div>
+          ${hero.caption ? `<p class="ghero__cap">${esc(hero.caption)}</p>` : ''}
+          <div class="ghero__actions">
+            ${heroUrl ? `<a class="gbtn gbtn--primary" href="${heroUrl}">Читать отчёт о матче</a>` : ''}
+            <a class="gbtn" href="#/g/${S.game}/${S.season}/${encodeURIComponent('Новости')}">Все отчёты</a>
+          </div>
+          <div class="ghero__src">${esc(hero.source || 'OneDrive (Xbox)')} · ${hero.duration ? Math.round(hero.duration) + ' c · ' : ''}${((hero.size || 0) / 1048576).toFixed(1)} МБ</div>
+        </div>
+      </section>` : ''}
+      ${rest.length ? `<div class="gsection"><div class="gsection__title">Ещё голы <span class="gsection__n">${rest.length}</span></div>` : ''}
+      ${rest.length ? `<div class="ggrid">${rest.map((c) => {
         const url = matchUrl(c);
-        return `<article class="goalcard">
-          <video class="goalcard__video" controls preload="none" playsinline poster="${c.poster}">
-            <source src="${c.video}" type="video/mp4">
-          </video>
-          <div class="goalcard__body">
-            <div class="goalcard__match">${c.homeTeam ? teamCell(c.homeTeam) : ''} <b>${esc(c.score || '')}</b> ${c.awayTeam ? teamCell(c.awayTeam) : ''}</div>
-            <div class="goalcard__line">
-              ${c.minute ? `<span class="goalcard__min">${esc(c.minute)}</span>` : ''}
-              ${c.author ? `<span>${esc(c.author)}</span>` : ''}
-              ${c.duration ? `<span class="goalcard__dur">${Math.round(c.duration)} c</span>` : ''}
+        return `<article class="gcard">
+          ${media(c)}
+          <div class="gcard__body">
+            <div class="gcard__match">
+              ${c.homeTeam ? teamCell(c.homeTeam) : ''}
+              ${c.score ? `<b>${esc(c.score)}</b>` : ''}
+              ${c.awayTeam ? teamCell(c.awayTeam) : ''}
             </div>
-            ${c.caption ? `<p class="goalcard__caption">${esc(c.caption)}</p>` : ''}
-            <div class="goalcard__foot">
-              ${url ? `<a class="goalcard__link" href="${url}">Читать отчёт →</a>` : ''}
-              ${c.source ? `<span class="goalcard__src">${esc(c.source)}</span>` : ''}
+            <div class="gcard__row">
+              ${c.minute ? `<span class="gmin gmin--sm">${esc(c.minute)}</span>` : ''}
+              ${c.author ? `<span class="gcard__author">${esc(c.author)}</span>` : ''}
+              ${url ? `<a class="gcard__link" href="${url}">отчёт →</a>` : ''}
             </div>
+            ${c.caption ? `<p class="gcard__cap">${esc(c.caption)}</p>` : ''}
           </div>
         </article>`;
-      }).join('')}</div>` : `<div class="card"><div class="empty">
-        <strong>Пока ни одного клипа</strong>
-        <span class="hint">Голы из игры на Xbox сохраняются в OneDrive. Импорт: <code>node tools/import_goals.js</code> —
-        клип пережимается в 720p, к нему делается кадр-превью, запись попадает сюда и в отчёт о матче.</span>
+      }).join('')}</div></div>` : ''}
+      ${clips.length ? '' : `<div class="card"><div class="empty">
+        <strong>пока ни одного клипа</strong>
+        <span class="hint">Клипы с консоли приходят в OneDrive, оттуда я забираю их по ссылке на папку.
+        Каждый ролик получает превью, минуту и автора и встаёт в отчёт о матче.</span>
         <a class="btn" href="#/">← На главную</a>
       </div></div>`}
     `;
+
+    // клик по превью — включаем плеер; наведение — тихий предпросмотр
+    app.querySelectorAll('.gmedia').forEach((box) => {
+      const v = box.querySelector('video');
+      const start = () => {
+        box.classList.add('is-playing');
+        v.controls = true;
+        v.muted = false;
+        v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+      };
+      box.addEventListener('click', (e) => { if (!box.classList.contains('is-playing')) { e.preventDefault(); start(); } });
+      box.addEventListener('mouseenter', () => {
+        if (box.classList.contains('is-playing')) return;
+        v.muted = true;
+        v.play().catch(() => {});
+      });
+      box.addEventListener('mouseleave', () => {
+        if (box.classList.contains('is-playing')) return;
+        v.pause();
+        try { v.currentTime = 0; } catch (e) { /* ignore */ }
+      });
+    });
   }
 
   function renderData() {
