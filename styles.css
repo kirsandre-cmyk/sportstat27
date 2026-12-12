@@ -982,3 +982,9 @@ a.art__best:hover{background:rgba(245,196,81,.24)}
   .ghero__side{padding:16px}
   .gmedia__play::before{width:62px;height:62px}
 }
+
+/* длинные подписи (MVP и т.п.) не должны вылезать за экран */
+.art__mvp-val{min-width:0;overflow-wrap:anywhere}
+@media(max-width:640px){
+  .art__mvp-val{white-space:normal;line-height:1.35}
+}
