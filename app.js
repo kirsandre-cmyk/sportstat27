@@ -76,6 +76,7 @@
     copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5H6a2 2 0 0 0-2 2v9"/>',
     columns: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16"/>',
     sort: '<path d="M8 7v10M5 14l3 3 3-3M16 17V7M13 10l3-3 3 3"/>',
+    crown: '<path d="M4 18h16l-1.5-9-4 3.5L12 6l-2.5 6.5-4-3.5z"/><path d="M5 21h14"/>',
     trophy: '<path d="M8 4h8v4a4 4 0 0 1-8 0z"/><path d="M8 5H5v2a3 3 0 0 0 3 3M16 5h3v2a3 3 0 0 1-3 3M10 16h4M12 12v4M9 20h6"/>',
     flag: '<path d="M5 21V4M5 5h11l-1.5 4L16 13H5"/>',
     chart: '<path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/>',
@@ -112,6 +113,7 @@
   /* ---------------- загрузка ---------------- */
   function boot(d) {
     S.data = d;
+    window.SS_DATA = d;
     window.SS_LOGOS = d.logos || {};
     window.SS_GOALS = d.goals || [];
     buildIndex();
@@ -271,6 +273,9 @@
       view = 'analytics';
     } else if (parts[0] === 'goals') {
       view = 'goals';
+    } else if (parts[0] === 'awards') {
+      view = 'awards';
+      if (parts[1]) S.awardsSeason = Number(parts[1]);
     } else if (parts[0] === 'data') {
       view = 'data';
     }
@@ -291,6 +296,7 @@
     else if (view === 'players') renderPlayers();
     else if (view === 'analytics') renderAnalytics();
     else if (view === 'goals') renderGoals();
+    else if (view === 'awards') renderAwards();
     else if (view === 'data') renderData();
 
     document.title = 'СпортСтат 27 — открытая статистика EA FC 27 · NHL 27 · NBA 2K27';
@@ -363,6 +369,7 @@
 
       <div class="side__foot">
         <div class="side__label" style="padding:0 0 6px">Ещё · все игры</div>
+        <a class="side__link" href="#/awards">${icon('crown')} Церемония наград</a>
         <a class="side__link" href="#/goals">${icon('play')} Голы в видео <span class="side__n">${(S.data.goals || []).length}</span></a>
         <a class="side__link" href="#/tables">${icon('table')} Каталог всех таблиц <span class="side__n">${S.data.stats.tables}</span></a>
         ${['Исторические таблицы', 'NBA — Исторические таблицы'].map((name) => {
@@ -431,6 +438,7 @@
           <a class="btn btn--primary" href="#/tables">${icon('table')} Все таблицы</a>
           <a class="btn" href="#/data">${icon('download')} Скачать данные</a>
           <a class="btn" href="#/analytics">${icon('chart')} Аналитика сезона</a>
+          <a class="btn" href="#/awards" style="border-color:rgba(245,196,81,.45);color:#f5c451">${icon('crown')} Церемония наград</a>
         </div>
         <div class="hero__stats">
           <div class="hero__stat"><b>${tables}</b><span>таблиц</span></div>
@@ -1692,6 +1700,21 @@
         try { v.currentTime = 0; } catch (e) { /* ignore */ }
       });
     });
+  }
+
+  /* ---------- церемония наград (ceremony.js) ---------- */
+  function renderAwards() {
+    // сезон с настоящими наградами: берём самый свежий, где есть таблица «Награды сезона»
+    const withAwards = S.data.tables
+      .filter((t) => t && t.g === 'fc27' && /^Награды сезона/.test(t.n || '') && (t.r || []).length)
+      .map((t) => Number(t.s));
+    const season = Number(S.awardsSeason) || (withAwards.length ? Math.max(...withAwards) : defaultSeason('fc27'));
+    if (Number(S.season) !== season) { S.season = season; renderSidebar(); }
+    const se = ['#/awards', '#/x'];
+    app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Церемония наград' }])}
+      ${window.SSCeremony ? window.SSCeremony.html({ season }) : '<p>Церемония недоступна.</p>'}`;
+    if (window.SSCeremony) window.SSCeremony.init(app);
   }
 
   function renderData() {
