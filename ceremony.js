@@ -29,6 +29,15 @@
     const logos = window.SS_LOGOS || {};
     return logos[name] || logos[plain(name)] || '';
   }
+  function faceSrc(name) {
+    const P = window.SS_PLAYERS || {};
+    return P[plain(name)] || P[name] || '';
+  }
+  function faceHTML(name, cls = 'cer-face', alt = '') {
+    const src = faceSrc(name);
+    if (!src) return '';
+    return `<img class="${cls}" src="${esc(src)}" alt="${esc(alt || plain(name))}" loading="lazy" decoding="async">`;
+  }
   function logoHTML(name, cls = '') {
     const src = logoSrc(name);
     if (src) return `<span class="crest crest--img ${cls}"><img src="${src}" alt="" loading="lazy" decoding="async" onerror="this.remove()"></span>`;
@@ -248,7 +257,7 @@
             <span class="cer-pill cer-pill--live"><i></i> в эфире</span>
           </div>
           <div class="cer-hero__row">
-            ${hasVideo ? `<button class="gbtn gbtn--primary cer-cta" id="cer-watch" type="button">▶ Смотреть церемонию · 3:06</button>` : ''}
+            ${hasVideo ? `<button class="gbtn gbtn--primary cer-cta" id="cer-watch" type="button">▶ Смотреть церемонию · 4:15</button>` : ''}
             <button class="gbtn" id="cer-start" type="button">${hasVideo ? 'Интерактивно: по наградам' : 'Начать церемонию'}</button>
             <a class="gbtn" href="#cer-results" id="cer-skip">Итоги сезона</a>
           </div>
@@ -263,13 +272,13 @@
       <section class="cer-block" id="cer-film">
         <div class="cer-block__head">
           <h2>Видеоверсия церемонии</h2>
-          <p>Голос ведущего и настоящие моменты матчей с консоли — 3 минуты.</p>
+          <p>Голос ведущего, реальные лица номинантов и повторы моментов с консоли — 4 минуты 15 секунд.</p>
         </div>
         <div class="cer-player" id="cer-player">
           <video class="cer-player__video" id="cer-video" poster="${VIDEO.poster}" preload="metadata" playsinline controls
                  src="${VIDEO.src}"></video>
           <button class="cer-player__play" id="cer-play" type="button" aria-label="Включить церемонию">
-            <span>▶</span><b>Смотреть церемонию</b><i>3:06 · реальные фрагменты матчей</i>
+            <span>▶</span><b>Смотреть церемонию</b><i>4:15 · реальные лица и повторы</i>
           </button>
         </div>
       </section>` : ''}
@@ -282,13 +291,14 @@
         <div class="cer-carpet" id="cer-carpet">
           ${stars.map((s) => `
             <article class="cer-star" title="${esc(s.note)}">
-              <div class="cer-star__ava" style="--ch:${hash(plain(s.name)) % 360}">${esc(initials(plain(s.name)))}</div>
+              <div class="cer-star__photo">${faceHTML(s.name, 'cer-star__img')}${faceSrc(s.name) ? '' : `<div class="cer-star__ava" style="--ch:${hash(plain(s.name)) % 360}">${esc(initials(plain(s.name)))}</div>`}</div>
               <div class="cer-star__crest">${logoHTML(s.teamRaw || s.team)}</div>
               <div class="cer-star__name">${esc(s.name)}</div>
               <div class="cer-star__team">${esc(s.team)}</div>
               <div class="cer-star__stat">${esc(s.stat)}</div>
             </article>`).join('')}
         </div>
+        <p class="cer-credit">Фото игроков — Wikimedia Commons (CC BY-SA). Цифры — из открытых данных сайта.</p>
       </section>
 
       <section class="cer-block">
@@ -301,7 +311,7 @@
             const n = c.nominees[0];
             return `<article class="cer-iv">
               <div class="cer-iv__head">
-                <div class="cer-iv__ava" style="--ch:${hash(plain(n.name)) % 360}">${esc(initials(plain(n.name)))}</div>
+                ${faceSrc(n.name) ? `<div class="cer-iv__photo">${faceHTML(n.name, 'cer-iv__img')}</div>` : `<div class="cer-iv__ava" style="--ch:${hash(plain(n.name)) % 360}">${esc(initials(plain(n.name)))}</div>`}
                 <div><div class="cer-iv__name">${esc(n.name)}</div><div class="cer-iv__club">${esc(n.team)}</div></div>
                 <span class="cer-iv__tag">${iconSVG(c.icon, 'cer-ic cer-ic--xs')}${esc(c.title)}</span>
               </div>
@@ -366,6 +376,7 @@
               </div>
             </article>`).join('')}
         </div>
+        <p class="cer-credit">Фото игроков — Wikimedia Commons (CC BY-SA). Цифры — из открытых данных сайта.</p>
       </section>` : ''}
 
       <section class="cer-block" id="cer-results">
@@ -561,7 +572,7 @@
         ${c.nominees.map((n, i) => `
           <li class="cer-nom ${voted === plain(n.name) ? 'is-picked' : ''}" data-name="${esc(plain(n.name))}" data-i="${i}">
             <span class="cer-nom__i">${i + 1}</span>
-            ${logoHTML(n.teamRaw || n.team, 'crest--sm')}
+            ${faceSrc(plain(n.name)) ? `<span class="cer-nom__ava">${faceHTML(n.name, 'cer-nom__img')}</span>` : logoHTML(n.teamRaw || n.team, 'crest--sm')}
             <span class="cer-nom__body">
               <span class="cer-nom__name">${esc(plain(n.name))}</span>
               <span class="cer-nom__meta">${esc(n.team)} · ${esc(n.note)}</span>
@@ -628,6 +639,7 @@
       w.hidden = false;
       w.innerHTML = `
         <div class="cer-winner__label">победитель</div>
+        ${faceSrc(plain(c.winner.name)) ? `<div class="cer-winner__photo">${faceHTML(c.winner.name, 'cer-winner__img')}</div>` : ''}
         ${logoHTML(c.winner.teamRaw || c.winner.team || c.winner.name, 'crest--big')}
         <div class="cer-winner__name">${esc(plain(c.winner.name))}</div>
         <div class="cer-winner__team">${esc(c.winner.team || '')}</div>

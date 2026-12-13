@@ -1222,3 +1222,21 @@ a.art__best:hover{background:rgba(245,196,81,.24)}
 }
 .cer-player__play{background:linear-gradient(180deg,rgba(4,7,11,.1) 30%,rgba(4,7,11,.82))}
 .cer-player__play b,.cer-player__play i{text-shadow:0 2px 10px rgba(0,0,0,.8)}
+
+/* ---- реальные фото игроков ---- */
+.cer-star{position:relative;overflow:hidden;padding-top:0}
+.cer-star__photo{position:relative;margin:-14px -15px 10px;height:150px;background:#0b1118;overflow:hidden}
+.cer-star__img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block;
+  filter:saturate(1.05) contrast(1.03)}
+.cer-star__photo .cer-star__ava{margin:0;width:100%;height:100%;border-radius:0}
+.cer-star__crest{position:absolute;top:118px;right:12px;width:30px;height:30px;padding:4px;border-radius:9px;
+  background:rgba(8,12,18,.85);border:1px solid rgba(255,255,255,.14);z-index:2}
+.cer-star__crest img{width:100%;height:100%;object-fit:contain}
+.cer-credit{margin:12px 0 0;font-size:11px;color:var(--muted)}
+.cer-iv__photo{width:38px;height:38px;border-radius:50%;overflow:hidden;flex:0 0 auto;border:1px solid rgba(255,255,255,.16)}
+.cer-iv__img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.cer-nom__ava{width:26px;height:26px;border-radius:50%;overflow:hidden;flex:0 0 auto;border:1px solid rgba(255,255,255,.18)}
+.cer-nom__img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.cer-winner__photo{width:112px;height:112px;margin:2px auto 8px;border-radius:16px;overflow:hidden;
+  border:1px solid rgba(245,196,81,.45);box-shadow:0 16px 34px -18px rgba(0,0,0,.8)}
+.cer-winner__img{width:100%;height:100%;object-fit:cover;object-position:50% 16%}
