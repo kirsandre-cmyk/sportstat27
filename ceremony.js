@@ -9,6 +9,19 @@
   'use strict';
 
   const VIDEO = { src: 'assets/video/ceremony-2027.mp4', poster: 'assets/video/ceremony-poster.jpg' };
+  // вопросы ведущего — те же, что звучат в видео
+  const CER_QUESTIONS = [
+    ['дорожка', 'Килиан Мбаппе', 'С кем из звёзд вы бы поменялись местами на один матч — и что важнее: гол или передача?'],
+    ['дорожка', 'Джуд Беллингем', 'Какой гол сезона вы хотели бы забить сами? И что вы берёте в самолёт, когда летите на выезд?'],
+    ['бутса', 'Ламин Ямаль', 'Если бы вам в детстве сказали, что вы получите «Золотую бутсу», что бы вы ответили?'],
+    ['плеймейкер', 'Рафинья', 'Восемь передач — это про зрение или про доверие к партнёрам? Кому из них вы обязаны больше всех?'],
+    ['перчатка', 'Жоан Гарсия', 'Вратари говорят, что скучный матч — это лучший матч. Вы согласны?'],
+    ['мяч', 'Ламин Ямаль', 'Чем бы вы занимались, если бы футбола в вашей жизни не было?'],
+    ['команда', 'Реал Мадрид', 'Девятнадцать очков в группе — в раздевалке это обсуждают вслух или так и должно быть?'],
+    ['чемпион', 'Барселона', 'Что было тяжелее: финал против «Реала» или длинный сезон до него?'],
+    ['тренер', 'Ханс-Дитер Флик', 'Шестой тур Суперлиги получился громким: вы успеваете смотреть отчёты соперников? Тренер — это про тактику или про людей?'],
+    ['матч сезона', 'Барселона', 'Финал 3:1 до сих пор обсуждают. Есть матч, который вы вспоминаете с досадой?'],
+  ];
   const INVITE = 'assets/video/invite-2027.png';
   const VOTE_NS = 'sportstat27-cer2027';
   const VOTE_API = 'https://abacus.jasoncameron.dev';
@@ -279,7 +292,7 @@
             <span class="cer-pill cer-pill--live"><i></i> в эфире</span>
           </div>
           <div class="cer-hero__row">
-            ${hasVideo ? `<button class="gbtn gbtn--primary cer-cta" id="cer-watch" type="button">▶ Смотреть церемонию · 5:38</button>` : ''}
+            ${hasVideo ? `<button class="gbtn gbtn--primary cer-cta" id="cer-watch" type="button">▶ Смотреть церемонию · 6:34</button>` : ''}
             <button class="gbtn" id="cer-start" type="button">${hasVideo ? 'Интерактивно: по наградам' : 'Начать церемонию'}</button>
             <a class="gbtn" href="#cer-results" id="cer-skip">Итоги сезона</a>
           </div>
@@ -294,13 +307,13 @@
       <section class="cer-block" id="cer-film">
         <div class="cer-block__head">
           <h2>Видеоверсия церемонии · сезон ${season}</h2>
-          <p>Звёзды идут по красной дорожке, номинанты без цифр, конверты, речь победителя и голоса зрителей — 5 минут 38 секунд.</p>
+          <p>Звёзды идут по красной дорожке с блиц-вопросами ведущего, номинанты без цифр, конверты, речь победителя, вопросы на сцене и голоса зрителей — 6 минут 34 секунды.</p>
         </div>
         <div class="cer-player" id="cer-player">
           <video class="cer-player__video" id="cer-video" poster="${VIDEO.poster}" preload="metadata" playsinline controls
                  src="${VIDEO.src}"></video>
           <button class="cer-player__play" id="cer-play" type="button" aria-label="Включить церемонию">
-            <span>▶</span><b>Смотреть церемонию</b><i>5:38 · дорожка, сцена, интервью</i>
+            <span>▶</span><b>Смотреть церемонию</b><i>6:34 · дорожка, блиц, сцена, интервью</i>
           </button>
         </div>
       </section>` : ''}
@@ -338,7 +351,22 @@
         </div>
       </section>` : ''}
 
-<section class="cer-block" id="cer-stage">
+<section class="cer-block" id="cer-questions">
+        <div class="cer-block__head">
+          <h2>Вопросы ведущего</h2>
+          <p>На дорожке — короткий блиц, на сцене — по одной теме и один неожиданный вопрос. Звучат в видео.</p>
+        </div>
+        <ul class="cer-questions">
+          ${CER_QUESTIONS.map(([where, who, q]) => `
+            <li class="cer-q">
+              <span class="cer-q__where">${esc(where)}</span>
+              <span class="cer-q__who">${esc(who)}</span>
+              <span class="cer-q__text">«${esc(q)}»</span>
+            </li>`).join('')}
+        </ul>
+      </section>
+
+      <section class="cer-block" id="cer-stage">
         <div class="cer-block__head">
           <h2>Сцена и голосование</h2>
           <p>Нажмите на номинанта — это ваш голос и прогноз. Голоса зрителей настоящие: их считает внешний счётчик.</p>

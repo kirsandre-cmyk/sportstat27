@@ -1233,6 +1233,12 @@ a.art__best:hover{background:rgba(245,196,81,.24)}
   background:rgba(8,12,18,.85);border:1px solid rgba(255,255,255,.14);z-index:2}
 .cer-star__crest img{width:100%;height:100%;object-fit:contain}
 .cer-credit{margin:12px 0 0;font-size:11px;color:var(--muted)}
+.cer-questions{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.cer-q{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.cer-q__where{align-self:start;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);padding-top:3px}
+.cer-q__who{font-size:13px;font-weight:700}
+.cer-q__text{grid-column:2;font-size:12.5px;line-height:1.45;color:var(--muted)}
+@media(max-width:760px){.cer-questions{grid-template-columns:1fr}}
 .cer-iv__photo{width:38px;height:38px;border-radius:50%;overflow:hidden;flex:0 0 auto;border:1px solid rgba(255,255,255,.16)}
 .cer-iv__img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
 .cer-nom__ava{width:26px;height:26px;border-radius:50%;overflow:hidden;flex:0 0 auto;border:1px solid rgba(255,255,255,.18)}
