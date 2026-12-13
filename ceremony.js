@@ -257,7 +257,7 @@
             <span class="cer-pill cer-pill--live"><i></i> в эфире</span>
           </div>
           <div class="cer-hero__row">
-            ${hasVideo ? `<button class="gbtn gbtn--primary cer-cta" id="cer-watch" type="button">▶ Смотреть церемонию · 4:15</button>` : ''}
+            ${hasVideo ? `<button class="gbtn gbtn--primary cer-cta" id="cer-watch" type="button">▶ Смотреть церемонию · 4:24</button>` : ''}
             <button class="gbtn" id="cer-start" type="button">${hasVideo ? 'Интерактивно: по наградам' : 'Начать церемонию'}</button>
             <a class="gbtn" href="#cer-results" id="cer-skip">Итоги сезона</a>
           </div>
@@ -271,14 +271,14 @@
       ${hasVideo ? `
       <section class="cer-block" id="cer-film">
         <div class="cer-block__head">
-          <h2>Видеоверсия церемонии</h2>
-          <p>Голос ведущего, реальные лица номинантов и повторы моментов с консоли — 4 минуты 15 секунд.</p>
+          <h2>Видеоверсия церемонии · сезон ${season}</h2>
+          <p>Красная дорожка со звёздами, реальные лица номинантов, сцена и конверты — 4 минуты 24 секунды.</p>
         </div>
         <div class="cer-player" id="cer-player">
           <video class="cer-player__video" id="cer-video" poster="${VIDEO.poster}" preload="metadata" playsinline controls
                  src="${VIDEO.src}"></video>
           <button class="cer-player__play" id="cer-play" type="button" aria-label="Включить церемонию">
-            <span>▶</span><b>Смотреть церемонию</b><i>4:15 · реальные лица и повторы</i>
+            <span>▶</span><b>Смотреть церемонию</b><i>4:24 · красная дорожка и сцена</i>
           </button>
         </div>
       </section>` : ''}
@@ -300,6 +300,21 @@
         </div>
         <p class="cer-credit">Фото игроков — Wikimedia Commons (CC BY-SA). Цифры — из открытых данных сайта.</p>
       </section>
+
+      ${(window.SS_GUESTS || []).length ? `<section class="cer-block" id="cer-guests">
+        <div class="cer-block__head">
+          <h2>Приглашённые звёзды</h2>
+          <p>Гости со всего мира — они тоже проходят по красной дорожке в видео церемонии.</p>
+        </div>
+        <div class="cer-guests">
+          ${window.SS_GUESTS.map((g) => `
+            <article class="cer-guest">
+              <div class="cer-guest__photo">${faceHTML(g, 'cer-guest__img')}</div>
+              <div class="cer-guest__name">${esc(g)}</div>
+              <div class="cer-guest__role">приглашённая звезда</div>
+            </article>`).join('')}
+        </div>
+      </section>` : ''}
 
       <section class="cer-block">
         <div class="cer-block__head">
@@ -377,7 +392,22 @@
             </article>`).join('')}
         </div>
         <p class="cer-credit">Фото игроков — Wikimedia Commons (CC BY-SA). Цифры — из открытых данных сайта.</p>
-      </section>` : ''}
+      </section>
+
+      ${(window.SS_GUESTS || []).length ? `<section class="cer-block" id="cer-guests">
+        <div class="cer-block__head">
+          <h2>Приглашённые звёзды</h2>
+          <p>Гости со всего мира — они тоже проходят по красной дорожке в видео церемонии.</p>
+        </div>
+        <div class="cer-guests">
+          ${window.SS_GUESTS.map((g) => `
+            <article class="cer-guest">
+              <div class="cer-guest__photo">${faceHTML(g, 'cer-guest__img')}</div>
+              <div class="cer-guest__name">${esc(g)}</div>
+              <div class="cer-guest__role">приглашённая звезда</div>
+            </article>`).join('')}
+        </div>
+      </section>` : ''}` : ''}
 
       <section class="cer-block" id="cer-results">
         <div class="cer-block__head">

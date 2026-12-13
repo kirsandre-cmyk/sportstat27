@@ -96,5 +96,85 @@
   "license": "",
   "author": "",
   "title": "Noah Atubolu"
+ },
+ "Лионель Месси": {
+  "file": "assets/players/lionel-messi.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Lionel_Messi",
+  "license": "",
+  "author": "",
+  "title": "Lionel Messi",
+  "guest": true
+ },
+ "Криштиану Роналду": {
+  "file": "assets/players/krishtianu-ronaldu.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo",
+  "license": "",
+  "author": "",
+  "title": "Cristiano Ronaldo",
+  "guest": true
+ },
+ "Килиан Мбаппе": {
+  "file": "assets/players/kilian-mbappe.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Kylian_Mbapp%C3%A9",
+  "license": "",
+  "author": "",
+  "title": "Kylian Mbappé",
+  "guest": true
+ },
+ "Джуд Беллингем": {
+  "file": "assets/players/dzhud-bellingem.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Jude_Bellingham",
+  "license": "",
+  "author": "",
+  "title": "Jude Bellingham",
+  "guest": true
+ },
+ "Винисиус Жуниор": {
+  "file": "assets/players/vinisius-zhunior.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Vin%C3%ADcius_J%C3%BAnior",
+  "license": "",
+  "author": "",
+  "title": "Vinícius Júnior",
+  "guest": true
+ },
+ "Мохамед Салах": {
+  "file": "assets/players/mohamed-salah.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Mohamed_Salah",
+  "license": "",
+  "author": "",
+  "title": "Mohamed Salah",
+  "guest": true
+ },
+ "Кевин де Брёйне": {
+  "file": "assets/players/kevin-de-breyne.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Kevin_De_Bruyne",
+  "license": "",
+  "author": "",
+  "title": "Kevin De Bruyne",
+  "guest": true
+ },
+ "Гарри Кейн": {
+  "file": "assets/players/garri-keyn.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Harry_Kane",
+  "license": "",
+  "author": "",
+  "title": "Harry Kane",
+  "guest": true
+ },
+ "Джамал Мусиала": {
+  "file": "assets/players/dzhamal-musiala.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Jamal_Musiala",
+  "license": "",
+  "author": "",
+  "title": "Jamal Musiala",
+  "guest": true
+ },
+ "Роберт Левандовский": {
+  "file": "assets/players/robert-levandovskiy.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Robert_Lewandowski",
+  "license": "",
+  "author": "",
+  "title": "Robert Lewandowski",
+  "guest": true
  }
 }
