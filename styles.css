@@ -1146,3 +1146,79 @@ a.art__best:hover{background:rgba(245,196,81,.24)}
 .cer-art-ic{width:118px;height:118px;fill:none;stroke:var(--cer-gold);stroke-width:1.1;filter:drop-shadow(0 14px 26px rgba(0,0,0,.6))}
 .cer-envelope.is-open{opacity:0;transform:translateY(-30px) scale(.8);pointer-events:none}
 .cer-podium{padding-top:14px}
+
+/* ---- видео церемонии ---- */
+.cer-player{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(245,196,81,.25);background:#05080c}
+.cer-player__video{display:block;width:100%;max-height:70vh;background:#000;aspect-ratio:16/9}
+.cer-player__play{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  border:0;cursor:pointer;color:#fff;background:linear-gradient(180deg,rgba(4,7,11,.25),rgba(4,7,11,.72))}
+.cer-player__play span{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:26px;color:#1a1206;
+  background:linear-gradient(140deg,#f5c451,#ffe6a0);box-shadow:0 18px 40px -18px rgba(245,196,81,.8);transition:transform .15s}
+.cer-player__play:hover span{transform:scale(1.06)}
+.cer-player__play b{font:800 18px var(--font);margin-top:8px}
+.cer-player__play i{font:500 12.5px var(--font);font-style:normal;color:#c8d5e3}
+.cer-player__play.is-hidden{display:none}
+
+/* ---- интервью ---- */
+.cer-ivs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.cer-iv{padding:14px 15px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.cer-iv__head{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.cer-iv__ava{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 12px var(--mono);color:#fff;
+  border:1px solid rgba(255,255,255,.18);background:conic-gradient(from 210deg,hsl(var(--ch) 58% 40%),hsl(calc(var(--ch) + 40) 66% 24%),hsl(var(--ch) 58% 40%))}
+.cer-iv__name{font:700 13.5px var(--font);color:var(--text)}
+.cer-iv__club{font-size:11.5px;color:var(--muted)}
+.cer-iv__tag{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font:600 10.5px var(--font);color:var(--gold);
+  border:1px solid rgba(245,196,81,.35);background:rgba(245,196,81,.1);border-radius:999px;padding:4px 9px}
+.cer-iv__q{margin:0 0 4px;font:600 12.5px var(--font);color:var(--text-dim)}
+.cer-iv__a{margin:0;font-size:12.5px;color:var(--text-dim);line-height:1.5}
+
+/* ---- голоса зрителей ---- */
+.cer-tally{margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
+.cer-tally__head{font:700 10.5px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+.cer-tally__rows{display:grid;gap:7px}
+.cer-tally__row{display:grid;grid-template-columns:minmax(0,1fr) 90px 70px;gap:9px;align-items:center;font-size:12px}
+.cer-tally__n{color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cer-tally__bar{height:7px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}
+.cer-tally__bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:6px}
+.cer-tally__row.is-win .cer-tally__bar i{background:linear-gradient(90deg,#f5c451,#ffe6a0)}
+.cer-tally__row.is-win .cer-tally__n{color:var(--text);font-weight:700}
+.cer-tally__v{font:700 11.5px var(--mono);color:var(--muted);text-align:right}
+.cer-tally__empty{font-size:12px;color:var(--muted)}
+.cer-tally__total{margin-top:6px;font-size:11px;color:var(--muted)}
+
+/* ---- гол сезона ---- */
+.cer-goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.cer-goal{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.cer-goal__media,.cer-goal__video{position:relative;display:block;width:100%;border:0;padding:0;background:#000;cursor:pointer;aspect-ratio:16/9}
+.cer-goal__video{cursor:default}
+.cer-goal__media img{width:100%;height:100%;object-fit:cover;display:block}
+.cer-goal__play{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;color:#fff;
+  background:linear-gradient(180deg,rgba(4,7,11,.15),rgba(4,7,11,.55))}
+.cer-goal__dur{position:absolute;right:8px;bottom:8px;font:600 10.5px var(--mono);color:#fff;background:rgba(0,0,0,.65);padding:2px 6px;border-radius:6px}
+.cer-goal__body{padding:10px 12px 12px}
+.cer-goal__match{font:700 12.5px var(--font);color:var(--text)}
+.cer-goal__cap{font-size:11.5px;color:var(--muted);margin:3px 0 8px;line-height:1.4}
+.cer-goal__vote{}
+.cer-goal__count{margin-top:7px;font-size:11.5px;color:var(--gold)}
+
+/* ---- билет и архив ---- */
+.cer-invite{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start;
+  padding:14px;border-radius:16px;border:1px solid rgba(245,196,81,.25);background:var(--panel)}
+.cer-invite img{width:100%;border-radius:12px;display:block;border:1px solid rgba(255,255,255,.08)}
+.cer-invite__side{display:flex;flex-direction:column;gap:10px;align-items:flex-start;justify-content:center;min-height:100%}
+.cer-invite__side p{margin:0;font-size:13.5px;color:var(--text-dim);line-height:1.55;max-width:52ch}
+.cer-history{display:flex;gap:10px;flex-wrap:wrap}
+.cer-hist{display:flex;flex-direction:column;gap:2px;padding:11px 16px;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel);text-decoration:none;min-width:150px}
+.cer-hist b{font:800 17px var(--mono);color:var(--text)}
+.cer-hist span{font-size:11.5px;color:var(--muted)}
+.cer-hist.is-active{border-color:rgba(245,196,81,.5);background:rgba(245,196,81,.09)}
+.cer-hist.is-active b{color:var(--gold)}
+.cer-hist.is-soon{opacity:.6;border-style:dashed}
+.cer-hist:not(.is-soon):not(.is-active):hover{border-color:var(--accent-line)}
+@media (max-width:760px){
+  .cer-invite{grid-template-columns:1fr}
+  .cer-tally__row{grid-template-columns:minmax(0,1fr) 60px 60px}
+}
+.cer-player__play{background:linear-gradient(180deg,rgba(4,7,11,.1) 30%,rgba(4,7,11,.82))}
+.cer-player__play b,.cer-player__play i{text-shadow:0 2px 10px rgba(0,0,0,.8)}
