@@ -230,7 +230,7 @@
     const DB = buildCategories(season);
     const totalNoms = new Set(DB.cats.flatMap((c) => c.nominees.map((n) => plain(n.name)))).size;
     const stars = starList(DB);
-    const hasVideo = season === 2027;
+    const hasVideo = season === 2027 && !window.__SS_STANDALONE__; // в один файл видео не встроить
     const clips = (window.SS_GOALS || []).filter((c) => c.video);
 
     return `
@@ -248,7 +248,7 @@
             <span class="cer-pill cer-pill--live"><i></i> в эфире</span>
           </div>
           <div class="cer-hero__row">
-            ${hasVideo ? `<button class="gbtn gbtn--primary cer-cta" id="cer-watch" type="button">▶ Смотреть церемонию · 2:40</button>` : ''}
+            ${hasVideo ? `<button class="gbtn gbtn--primary cer-cta" id="cer-watch" type="button">▶ Смотреть церемонию · 3:06</button>` : ''}
             <button class="gbtn" id="cer-start" type="button">${hasVideo ? 'Интерактивно: по наградам' : 'Начать церемонию'}</button>
             <a class="gbtn" href="#cer-results" id="cer-skip">Итоги сезона</a>
           </div>
@@ -263,13 +263,13 @@
       <section class="cer-block" id="cer-film">
         <div class="cer-block__head">
           <h2>Видеоверсия церемонии</h2>
-          <p>Голос ведущего, сцена, конверты и все победители — ${''}2 минуты 40 секунд.</p>
+          <p>Голос ведущего и настоящие моменты матчей с консоли — 3 минуты.</p>
         </div>
         <div class="cer-player" id="cer-player">
           <video class="cer-player__video" id="cer-video" poster="${VIDEO.poster}" preload="metadata" playsinline controls
                  src="${VIDEO.src}"></video>
           <button class="cer-player__play" id="cer-play" type="button" aria-label="Включить церемонию">
-            <span>▶</span><b>Смотреть церемонию</b><i>2:40 · с голосом ведущего</i>
+            <span>▶</span><b>Смотреть церемонию</b><i>3:06 · реальные фрагменты матчей</i>
           </button>
         </div>
       </section>` : ''}
@@ -347,10 +347,16 @@
         <div class="cer-goals">
           ${clips.map((c) => `
             <article class="cer-goal" data-id="${esc(c.id)}">
+              ${window.__SS_STANDALONE__ ? `
+              <div class="cer-goal__video">
+                <img src="${esc(c.poster || '')}" alt="">
+                <span class="cer-goal__dur">видео — на сайте</span>
+              </div>` : `
               <button class="cer-goal__media" type="button" data-video="${esc(c.video)}" aria-label="Смотреть гол">
                 <img src="${esc(c.poster || '')}" alt="${esc(c.caption || '')}" loading="lazy">
                 <span class="cer-goal__play">▶</span>
                 <span class="cer-goal__dur">${c.duration ? Math.round(c.duration) + ' с' : ''}</span>
+              </button>`}
               </button>
               <div class="cer-goal__body">
                 <div class="cer-goal__match">${esc(c.homeTeam || '')} ${esc(c.score || '')} ${esc(c.awayTeam || '')}</div>
