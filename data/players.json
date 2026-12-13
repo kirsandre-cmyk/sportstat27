@@ -176,5 +176,21 @@
   "author": "",
   "title": "Robert Lewandowski",
   "guest": true
+ },
+ "Ханс-Дитер Флик": {
+  "file": "assets/players/hans-diter-flik.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Hansi_Flick",
+  "license": "",
+  "author": "",
+  "title": "Hansi Flick",
+  "coach": true
+ },
+ "Хаби Алонсо": {
+  "file": "assets/players/habi-alonso.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Xabi_Alonso",
+  "license": "",
+  "author": "",
+  "title": "Xabi Alonso",
+  "coach": true
  }
 }

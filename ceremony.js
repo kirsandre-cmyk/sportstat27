@@ -66,7 +66,8 @@
     'Galatasaray': 'Галатасарай', 'Villarreal CF': 'Вильярреал', 'Arsenal': 'Арсенал',
     'Frankfurt': 'Франкфурт', 'AS Roma': 'Рома', 'Como 1907': 'Комо', 'Rayo Vallecano': 'Райо Вальекано',
   };
-  const ru = (t) => RU_TEAM[String(t || '').trim()] || String(t || '').trim();
+  const strip = (t) => String(t || '').replace(/^[^\p{L}\p{N}]+/u, '').trim();
+  const ru = (t) => RU_TEAM[strip(t)] || strip(t);
 
   /* ---------- данные ---------- */
   const tables = () => (window.SS_DATA && window.SS_DATA.tables) || [];
@@ -98,6 +99,21 @@
     };
   }
 
+  const COACHES = {
+    'FC Barcelona': 'Ханс-Дитер Флик', 'Real Madrid': 'Хаби Алонсо',
+    'Manchester City': 'Пеп Гвардиола', 'RB Leipzig': 'Оле Вернер',
+    'Juventus FC': 'Игор Тудор', 'FC Bayern München': 'Венсан Компани',
+  };
+
+  const coachOf = (t) => COACHES[strip(t)] || '';
+  const EN_OF_RU = Object.fromEntries(Object.entries(RU_TEAM).map(([en, r]) => [r, en]));
+  // эмблема ищется по английскому названию клуба — возвращаем его для любого вида названия
+  const rawOf = (n) => {
+    const t = strip(n);
+    if (RU_TEAM[t]) return t;
+    return EN_OF_RU[t] || t;
+  };
+
   function buildCategories(season) {
     const awardsT = findTable(season, /^Награды сезона/);
     const awards = (awardsT ? awardsT.r : []).map((r) => ({
@@ -112,7 +128,7 @@
       cats.push(cat('boots', '⚽', 'Золотая бутса', 'Лучший бомбардир Суперлиги', sc.r.map((r) => ({
         name: get(r, ci, 'Игрок'), team: get(r, ci, 'Команда'),
         stat: `${num(get(r, ci, 'Голы'))} ${plural(get(r, ci, 'Голы'), 'гол', 'гола', 'голов')}`,
-        note: `${num(get(r, ci, 'Игры'))} матчей · ${num(get(r, ci, 'Г/И'))} в среднем`,
+        note: `${num(get(r, ci, 'Игры'))} ${plural(get(r, ci, 'Игры'), 'матч', 'матча', 'матчей')}`,
       })), award('Золотая бутса')));
     }
 
@@ -122,7 +138,7 @@
       cats.push(cat('playmaker', '🅿️', 'Золотой плеймейкер', 'Лучший ассистент Суперлиги', as.r.map((r) => ({
         name: get(r, ci, 'Игрок'), team: get(r, ci, 'Команда'),
         stat: `${num(get(r, ci, 'Пасы'))} ${plural(get(r, ci, 'Пасы'), 'передача', 'передачи', 'передач')}`,
-        note: `${num(get(r, ci, 'Игры'))} матчей`,
+        note: `${num(get(r, ci, 'Игры'))} ${plural(get(r, ci, 'Игры'), 'матч', 'матча', 'матчей')}`,
       })), award('Золотой плеймейкер')));
     }
 
@@ -132,7 +148,7 @@
       cats.push(cat('glove', '🧤', 'Золотая перчатка', 'Лучший вратарь Суперлиги', cs.r.map((r) => ({
         name: get(r, ci, 'Вратарь'), team: get(r, ci, 'Команда'),
         stat: `${num(get(r, ci, 'Сухари'))} ${plural(get(r, ci, 'Сухари'), 'сухой матч', 'сухих матча', 'сухих матчей')}`,
-        note: `${num(get(r, ci, 'Игры'))} матчей${get(r, ci, '%') != null ? ` · ${num(get(r, ci, '%'))}% на ноль` : ''}`,
+        note: `${num(get(r, ci, 'Игры'))} ${plural(get(r, ci, 'Игры'), 'матч', 'матча', 'матчей')}`,
       })), award('Золотая перчатка')));
     }
 
@@ -141,8 +157,8 @@
       const ci = cols(mvp);
       cats.push(cat('ballon', '🏆', 'Золотой мяч', 'Лучший игрок сезона — итоговый балл', mvp.r.slice(0, 5).map((r) => ({
         name: get(r, ci, 'Игрок'), team: get(r, ci, 'Команда'),
-        stat: `${num(get(r, ci, 'Итог'))} очка`,
-        note: `${num(get(r, ci, 'Голы'))} г · ${num(get(r, ci, 'Передачи'))} п · ${num(get(r, ci, 'Сухие матчи'))} сух · ${num(get(r, ci, 'Оценка'))} оц`,
+        stat: `${num(get(r, ci, 'Итоговый балл'))} ${plural(Math.round(get(r, ci, 'Итоговый балл') || 0), 'балл', 'балла', 'баллов')}`,
+        note: ''
       })), award('Золотой мяч')));
     }
 
@@ -150,9 +166,9 @@
     if (attack && award('Лучшая команда')) {
       const ci = cols(attack);
       cats.push(cat('team', '🛡️', 'Лучшая команда', 'Больше всех очков в группе', attack.r.map((r) => ({
-        name: ru(get(r, ci, 'Команда')), team: ru(get(r, ci, 'Команда')),
+        name: ru(get(r, ci, 'Команда')), team: '',
         stat: `${num(get(r, ci, 'Забито'))} ${plural(get(r, ci, 'Забито'), 'гол', 'гола', 'голов')}`,
-        note: `группа ${get(r, ci, 'Группа')} · ${num(get(r, ci, 'В'))}В ${num(get(r, ci, 'Н'))}Н ${num(get(r, ci, 'П'))}П`,
+        note: `группа ${get(r, ci, 'Группа')} · ${num(get(r, ci, 'В'))} ${plural(get(r, ci,'В'),'победа','победы','побед')} · ${num(get(r, ci, 'Н'))} ${plural(get(r, ci,'Н'),'ничья','ничьи','ничьих')} · ${num(get(r, ci, 'П'))} ${plural(get(r, ci,'П'),'поражение','поражения','поражений')}`,
       })), award('Лучшая команда')));
     }
 
@@ -163,7 +179,7 @@
       const finalRow = bracket.r.find((r) => plain(get(r, ci, 'Стадия')) === 'Финал');
       const finalists = finalRow ? [get(finalRow, ci, 'Команда 1'), get(finalRow, ci, 'Команда 2')].map((t) => ru(t)) : [];
       cats.push(cat('champion', '👑', 'Чемпион Суперлиги', 'Победитель плей-офф', finalists.map((t) => ({
-        name: t, team: t, stat: finalRow ? String(get(finalRow, ci, 'Общий счёт')) : 'финал', note: 'участник финала плей-офф',
+        name: t, team: '', stat: 'участник финала', note: '',
       })), champ));
     }
 
@@ -171,9 +187,10 @@
     if (bracket && coach) {
       const ci = cols(bracket);
       const semi = bracket.r.filter((r) => /1\/2/.test(String(get(r, ci, 'Стадия'))));
-      const names = [...new Set(semi.flatMap((r) => [ru(get(r, ci, 'Команда 1')), ru(get(r, ci, 'Команда 2'))]))].filter(Boolean).slice(0, 4);
-      cats.push(cat('coach', '📋', 'Лучший тренер', 'Лучший ход в плей-офф', names.map((t) => ({
-        name: t, team: t, stat: 'полуфинал', note: 'вышел в 1/2 финала плей-офф',
+      const clubs = [...new Set(semi.flatMap((r) => [get(r, ci, 'Команда 1'), get(r, ci, 'Команда 2')]))]
+        .map((t) => strip(t)).filter((t) => t && coachOf(t)).slice(0, 4);
+      cats.push(cat('coach', '📋', 'Лучший тренер', 'Тренер, лучше всех прошедший плей-офф', clubs.map((t) => ({
+        name: coachOf(t), team: ru(t), teamRaw: t, stat: '', note: '',
       })), coach));
     }
 
@@ -185,8 +202,9 @@
       const rest = rows.filter((r) => r !== finalM).slice(0, 2);
       const noms = [finalM, ...rest].filter(Boolean).map((r) => ({
         name: `${ru(get(r, ci, 'Хозяева'))} ${get(r, ci, 'Счёт')} ${ru(get(r, ci, 'Гости'))}`,
-        team: ru(get(r, ci, 'Хозяева')), stat: String(get(r, ci, 'Счёт')),
-        note: plain(get(r, ci, 'Пометка')).slice(0, 130),
+        team: '', stat: '',
+        teamRaw: strip(get(r, ci, 'Хозяева')),
+        note: plain(get(r, ci, 'Пометка')).slice(0, 130).replace(/[\s—–-]+$/, ''),
       }));
       if (noms.length) {
         cats.push(cat('match', '🎬', 'Матч сезона', 'Выбор редакции СпортСтат', noms, {
@@ -198,8 +216,14 @@
 
     cats.forEach((c, i) => {
       c.host = AUTHORS[i % AUTHORS.length];
-      c.nominees.forEach((n) => { n.teamRaw = n.team; n.team = ru(n.team); });
-      if (c.winner) { c.winner.teamRaw = c.winner.teamRaw || c.winner.team; c.winner.team = ru(c.winner.team); }
+      c.nominees.forEach((n) => { n.teamRaw = n.teamRaw || rawOf(n.team || n.name); n.team = ru(n.team); });
+      if (c.winner) {
+        c.winner.teamRaw = c.winner.teamRaw || rawOf(c.winner.team || c.winner.name);
+        if (c.id === 'coach') { c.winner.name = coachOf(c.winner.name) || coachOf(c.winner.team) || ru(c.winner.name); c.winner.stat = ''; c.winner.note = ''; }
+        if (c.id === 'team') { c.winner.name = ru(c.winner.name); c.winner.note = ''; }
+        if (c.id === 'champion') { c.winner.name = ru(c.winner.name); c.winner.stat = 'победа в финале'; c.winner.note = ''; }
+        c.winner.team = ru(c.winner.team);
+      }
     });
     return { season, cats, awards };
   }
@@ -240,8 +264,6 @@
     const totalNoms = new Set(DB.cats.flatMap((c) => c.nominees.map((n) => plain(n.name)))).size;
     const stars = starList(DB);
     const hasVideo = season === 2027 && !window.__SS_STANDALONE__; // в один файл видео не встроить
-    const clips = (window.SS_GOALS || []).filter((c) => c.video);
-
     return `
     <div class="cer" id="cer" data-season="${season}">
       <section class="cer-hero">
@@ -249,7 +271,7 @@
         <div class="cer-hero__inner">
           <div class="cer-kicker">Церемония награждения · сезон ${season}</div>
           <h1 class="cer-title">Золотой мяч <span>СпортСтат</span> ${season}</h1>
-          <p class="cer-lead">Полноценная церемония как в настоящем футболе: видео с ведущим, красная дорожка с интервью, конверты, сцена и голосование зрителей. Каждая цифра — из открытых данных сайта.</p>
+          <p class="cer-lead">Полноценная церемония как в настоящем футболе: видео с ведущим, красная дорожка со звёздами, сцена, конверты, речь победителя и голосование зрителей. Цифры открываются только после вскрытия конверта.</p>
           <div class="cer-hero__stats">
             <span class="cer-pill">${DB.cats.length} ${plural(DB.cats.length, 'награда', 'награды', 'наград')}</span>
             <span class="cer-pill">${totalNoms} номинантов</span>
@@ -257,7 +279,7 @@
             <span class="cer-pill cer-pill--live"><i></i> в эфире</span>
           </div>
           <div class="cer-hero__row">
-            ${hasVideo ? `<button class="gbtn gbtn--primary cer-cta" id="cer-watch" type="button">▶ Смотреть церемонию · 4:24</button>` : ''}
+            ${hasVideo ? `<button class="gbtn gbtn--primary cer-cta" id="cer-watch" type="button">▶ Смотреть церемонию · 5:38</button>` : ''}
             <button class="gbtn" id="cer-start" type="button">${hasVideo ? 'Интерактивно: по наградам' : 'Начать церемонию'}</button>
             <a class="gbtn" href="#cer-results" id="cer-skip">Итоги сезона</a>
           </div>
@@ -272,13 +294,13 @@
       <section class="cer-block" id="cer-film">
         <div class="cer-block__head">
           <h2>Видеоверсия церемонии · сезон ${season}</h2>
-          <p>Красная дорожка со звёздами, реальные лица номинантов, сцена и конверты — 4 минуты 24 секунды.</p>
+          <p>Звёзды идут по красной дорожке, номинанты без цифр, конверты, речь победителя и голоса зрителей — 5 минут 38 секунд.</p>
         </div>
         <div class="cer-player" id="cer-player">
           <video class="cer-player__video" id="cer-video" poster="${VIDEO.poster}" preload="metadata" playsinline controls
                  src="${VIDEO.src}"></video>
           <button class="cer-player__play" id="cer-play" type="button" aria-label="Включить церемонию">
-            <span>▶</span><b>Смотреть церемонию</b><i>4:24 · красная дорожка и сцена</i>
+            <span>▶</span><b>Смотреть церемонию</b><i>5:38 · дорожка, сцена, интервью</i>
           </button>
         </div>
       </section>` : ''}
@@ -316,28 +338,7 @@
         </div>
       </section>` : ''}
 
-      <section class="cer-block">
-        <div class="cer-block__head">
-          <h2>Интервью на дорожке</h2>
-          <p>Короткие ответы номинантов — по цифрам сезона, без придуманных цитат.</p>
-        </div>
-        <div class="cer-ivs">
-          ${DB.cats.slice(0, 6).map((c) => {
-            const n = c.nominees[0];
-            return `<article class="cer-iv">
-              <div class="cer-iv__head">
-                ${faceSrc(n.name) ? `<div class="cer-iv__photo">${faceHTML(n.name, 'cer-iv__img')}</div>` : `<div class="cer-iv__ava" style="--ch:${hash(plain(n.name)) % 360}">${esc(initials(plain(n.name)))}</div>`}
-                <div><div class="cer-iv__name">${esc(n.name)}</div><div class="cer-iv__club">${esc(n.team)}</div></div>
-                <span class="cer-iv__tag">${iconSVG(c.icon, 'cer-ic cer-ic--xs')}${esc(c.title)}</span>
-              </div>
-              <p class="cer-iv__q">— Что привело вас в номинацию?</p>
-              <p class="cer-iv__a">— ${esc(n.stat)}. ${esc(n.note)}.</p>
-            </article>`;
-          }).join('')}
-        </div>
-      </section>
-
-      <section class="cer-block" id="cer-stage">
+<section class="cer-block" id="cer-stage">
         <div class="cer-block__head">
           <h2>Сцена и голосование</h2>
           <p>Нажмите на номинанта — это ваш голос и прогноз. Голоса зрителей настоящие: их считает внешний счётчик.</p>
@@ -362,38 +363,6 @@
           </aside>
         </div>
       </section>
-
-      ${clips.length ? `
-      <section class="cer-block" id="cer-goals">
-        <div class="cer-block__head">
-          <h2>Гол сезона · 2028</h2>
-          <p>Спецноминация по записям с консоли за текущий сезон: выберите самый красивый гол. Голоса считает внешний счётчик, как и на сцене.</p>
-        </div>
-        <div class="cer-goals">
-          ${clips.map((c) => `
-            <article class="cer-goal" data-id="${esc(c.id)}">
-              ${window.__SS_STANDALONE__ ? `
-              <div class="cer-goal__video">
-                <img src="${esc(c.poster || '')}" alt="">
-                <span class="cer-goal__dur">видео — на сайте</span>
-              </div>` : `
-              <button class="cer-goal__media" type="button" data-video="${esc(c.video)}" aria-label="Смотреть гол">
-                <img src="${esc(c.poster || '')}" alt="${esc(c.caption || '')}" loading="lazy">
-                <span class="cer-goal__play">▶</span>
-                <span class="cer-goal__dur">${c.duration ? Math.round(c.duration) + ' с' : ''}</span>
-              </button>`}
-              <div class="cer-goal__body">
-                <div class="cer-goal__match">${esc(c.homeTeam || '')} ${esc(c.score || '')} ${esc(c.awayTeam || '')}</div>
-                <div class="cer-goal__cap">${esc(c.caption || '')}</div>
-                <button class="gbtn gbtn--sm cer-goal__vote" type="button" data-id="${esc(c.id)}" data-name="${esc((c.author || c.caption || c.id))}">Голосовать</button>
-                <div class="cer-goal__count" data-count="${esc(c.id)}"></div>
-              </div>
-            </article>`).join('')}
-        </div>
-        <p class="cer-credit">Фото игроков — Wikimedia Commons (CC BY-SA). Цифры — из открытых данных сайта.</p>
-      </section>
-
-` : ''}
 
       <section class="cer-block" id="cer-results">
         <div class="cer-block__head">
@@ -462,7 +431,7 @@
   }
 
   /* ---------- показ ---------- */
-  const state = { i: 0, opened: false, cats: [], season: 2027, sound: true, votes: {}, tally: {} };
+  const state = { i: 0, opened: false, cats: [], season: 2027, sound: true, votes: {}, tally: {}, revealed: {} };
 
   function init(root) {
     if (!root) return;
@@ -588,12 +557,12 @@
         ${c.nominees.map((n, i) => `
           <li class="cer-nom ${voted === plain(n.name) ? 'is-picked' : ''}" data-name="${esc(plain(n.name))}" data-i="${i}">
             <span class="cer-nom__i">${i + 1}</span>
-            ${faceSrc(plain(n.name)) ? `<span class="cer-nom__ava">${faceHTML(n.name, 'cer-nom__img')}</span>` : logoHTML(n.teamRaw || n.team, 'crest--sm')}
+            ${faceSrc(plain(n.name)) ? `<span class="cer-nom__ava">${faceHTML(n.name, 'cer-nom__img')}</span>` : logoHTML(n.teamRaw || n.team || n.name, 'crest--sm')}
             <span class="cer-nom__body">
               <span class="cer-nom__name">${esc(plain(n.name))}</span>
-              <span class="cer-nom__meta">${esc(n.team)} · ${esc(n.note)}</span>
+              <span class="cer-nom__meta">${esc([n.team, n.note].filter(Boolean).join(' · '))}</span>
             </span>
-            <span class="cer-nom__stat">${esc(n.stat)}</span>
+            <span class="cer-nom__stat">${state.revealed && state.revealed[c.id] ? esc(n.stat) : '—'}</span>
           </li>`).join('')}
       </ul>
       <div class="cer-screen__actions">
@@ -645,6 +614,12 @@
     if (env) env.classList.add('is-open');
     const openBtn = cer.querySelector('#cer-open');
     if (openBtn) openBtn.disabled = true;
+    state.revealed = state.revealed || {}; state.revealed[c.id] = true;
+    // цифры номинантов открываем только сейчас — до вскрытия конверта их не видно
+    cer.querySelectorAll('.cer-nom').forEach((el, i) => {
+      const cell = el.querySelector('.cer-nom__stat');
+      if (cell && c.nominees[i]) cell.textContent = c.nominees[i].stat || '—';
+    });
     if (state.sound) fanfare();
     confetti(cer);
     setTimeout(() => {

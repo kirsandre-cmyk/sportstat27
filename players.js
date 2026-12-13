@@ -1,4 +1,4 @@
-/* фото игроков и гостей: Wikimedia Commons (CC BY-SA) */
+/* фото игроков, тренеров и гостей: Wikimedia Commons (CC BY-SA) */
 window.SS_PLAYERS = {
  "Ламин Ямаль": "assets/players/lamin-yamal.jpg",
  "Усман Дембеле": "assets/players/usman-dembele.jpg",
@@ -23,7 +23,9 @@ window.SS_PLAYERS = {
  "Кевин де Брёйне": "assets/players/kevin-de-breyne.jpg",
  "Гарри Кейн": "assets/players/garri-keyn.jpg",
  "Джамал Мусиала": "assets/players/dzhamal-musiala.jpg",
- "Роберт Левандовский": "assets/players/robert-levandovskiy.jpg"
+ "Роберт Левандовский": "assets/players/robert-levandovskiy.jpg",
+ "Ханс-Дитер Флик": "assets/players/hans-diter-flik.jpg",
+ "Хаби Алонсо": "assets/players/habi-alonso.jpg"
 };
 window.SS_GUESTS = [
  "Лионель Месси",
