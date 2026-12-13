@@ -382,7 +382,6 @@
                 <span class="cer-goal__play">▶</span>
                 <span class="cer-goal__dur">${c.duration ? Math.round(c.duration) + ' с' : ''}</span>
               </button>`}
-              </button>
               <div class="cer-goal__body">
                 <div class="cer-goal__match">${esc(c.homeTeam || '')} ${esc(c.score || '')} ${esc(c.awayTeam || '')}</div>
                 <div class="cer-goal__cap">${esc(c.caption || '')}</div>
@@ -394,20 +393,7 @@
         <p class="cer-credit">Фото игроков — Wikimedia Commons (CC BY-SA). Цифры — из открытых данных сайта.</p>
       </section>
 
-      ${(window.SS_GUESTS || []).length ? `<section class="cer-block" id="cer-guests">
-        <div class="cer-block__head">
-          <h2>Приглашённые звёзды</h2>
-          <p>Гости со всего мира — они тоже проходят по красной дорожке в видео церемонии.</p>
-        </div>
-        <div class="cer-guests">
-          ${window.SS_GUESTS.map((g) => `
-            <article class="cer-guest">
-              <div class="cer-guest__photo">${faceHTML(g, 'cer-guest__img')}</div>
-              <div class="cer-guest__name">${esc(g)}</div>
-              <div class="cer-guest__role">приглашённая звезда</div>
-            </article>`).join('')}
-        </div>
-      </section>` : ''}` : ''}
+` : ''}
 
       <section class="cer-block" id="cer-results">
         <div class="cer-block__head">
