@@ -45,6 +45,10 @@
     const raw = String(name || '');
     const plain = raw.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF}\uFE0F\u200D\u20E3]/gu, '')
       .replace(/[«»"']/g, '').replace(/\s+/g, ' ').trim();
+    if (window.SSRu && window.SSRu.logo) {
+      const viaRu = window.SSRu.logo(raw);
+      if (viaRu) return viaRu;
+    }
     return logos[raw] || logos[plain] || '';
   }
   const crest = (name, cls = '') => {
@@ -76,7 +80,10 @@
   function parseGoals(raw) {
     const lines = String(raw || '').split('\n').map((l) => l.trim()).filter(Boolean);
     if (!lines.length) return null;
-    const [home, away] = splitTopLevel(lines[0], ' — ');
+    // «— Иванов 88'» — голы только у гостей
+    let home = '', away = '';
+    if (/^[—–-]\s*/.test(lines[0])) away = lines[0].replace(/^[—–-]\s*/, '');
+    else [home, away] = splitTopLevel(lines[0], ' — ');
     const split = (x) => (x ? splitTopLevel(x, ', ') : []);
     return { home: split(home), away: split(away), notes: lines.slice(1) };
   }
@@ -475,7 +482,7 @@
           ${a.kind === 'match' && (a.home || a.away) ? `<div class="sidecard">
             <div class="sidecard__title">Матч</div>
             <div class="sidecard__match">
-              ${crest(a.home)}<div><b>${esc(a.home)}</b><span class="muted"> — </span><b>${esc(a.away)}</b>
+              ${crest(a.home)}<div><b>${esc(a.home)}</b><span class="muted"> — </span><b>${esc(a.away)}</b>${crest(a.away, 'crest--xs')}
               <div class="muted" style="font-size:12px">${esc(a.stage || '')}${a.location ? ' · ' + esc(a.location) : ''}</div></div>
             </div>
             <a class="sidecard__link" href="${ctx.tableUrl}">Открыть таблицу новостей →</a>

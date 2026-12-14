@@ -25,17 +25,18 @@ window.SS_PLAYERS = {
  "Джамал Мусиала": "assets/players/dzhamal-musiala.jpg",
  "Роберт Левандовский": "assets/players/robert-levandovskiy.jpg",
  "Ханс-Дитер Флик": "assets/players/hans-diter-flik.jpg",
- "Хаби Алонсо": "assets/players/habi-alonso.jpg"
+ "Хаби Алонсо": "assets/players/habi-alonso.jpg",
+ "Нико Пас": "assets/players/niko-pas.jpg",
+ "Алиссон": "assets/players/alisson.jpg",
+ "Доньелл Мален": "assets/players/donell-malen.jpg",
+ "Луис Хавьер Суарес": "assets/players/luis-khaver-suares.jpg",
+ "Иньяки Уильямс": "assets/players/inyaki-uilyams.jpg",
+ "Патрик Шик": "assets/players/patrik-shik.jpg",
+ "Давид Нерес": "assets/players/david-neres.jpg",
+ "Мейсон Гринвуд": "assets/players/meyson-grinvud.jpg",
+ "Алейш Гарсия": "assets/players/aleysh-garsiya.jpg",
+ "Хосеп Мартинес": "assets/players/khosep-martines.jpg",
+ "Матвей Сафонов": "assets/players/matvey-safonov.jpg",
+ "Мартен Вандевордт": "assets/players/marten-vandevordt.jpg"
 };
-window.SS_GUESTS = [
- "Лионель Месси",
- "Криштиану Роналду",
- "Килиан Мбаппе",
- "Джуд Беллингем",
- "Винисиус Жуниор",
- "Мохамед Салах",
- "Кевин де Брёйне",
- "Гарри Кейн",
- "Джамал Мусиала",
- "Роберт Левандовский"
-];
+window.SS_GUESTS = ["Лионель Месси", "Криштиану Роналду", "Килиан Мбаппе", "Джуд Беллингем", "Винисиус Жуниор", "Мохамед Салах", "Кевин де Брёйне", "Гарри Кейн", "Джамал Мусиала", "Роберт Левандовский"];

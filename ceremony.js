@@ -8,28 +8,78 @@
 (() => {
   'use strict';
 
-  const VIDEO = { src: 'assets/video/ceremony-2027.mp4', poster: 'assets/video/ceremony-poster.jpg' };
-  // вопросы ведущего — те же, что звучат в видео
-  const CER_QUESTIONS = [
-    ['дорожка', 'Килиан Мбаппе', 'С кем из звёзд вы бы поменялись местами на один матч — и что важнее: гол или передача?', ''],
-    ['дорожка', 'Джуд Беллингем', 'Какой гол сезона вы хотели бы забить сами? И что вы берёте в самолёт, когда летите на выезд?', ''],
-    ['бутса', 'Ламин Ямаль', 'Если бы вам в детстве сказали, что вы получите «Золотую бутсу», что бы вы ответили?',
-      'Ответил бы: «Пап, ты перепутал меня с братом». А если серьёзно — я до сих пор не очень верю. Девятнадцать голов — это девятнадцать моментов, когда кто-то другой решил отдать мне мяч в нужную секунду.'],
-    ['плеймейкер', 'Рафинья', 'Восемь передач — это про зрение или про доверие к партнёрам? Кому из них вы обязаны больше всех?',
-      'Тренеру вратарей. Пас — это не зрение, это привычка: я знаю, куда партнёр побежит, потому что мы спорили об этом сотню раз на тренировке. А кому больше всех — не скажу, обидятся.'],
-    ['перчатка', 'Жоан Гарсия', 'Вратари говорят, что скучный матч — это лучший матч. Вы согласны?',
-      'Самый приятный матч в моей жизни — тот, где я не сделал ни одного сэйва. Только в этом сезоне таких было четыре, и все четыре я помню лучше, чем иные подвиги. Парадокс вратарской работы.'],
-    ['мяч', 'Ламин Ямаль', 'Чем бы вы занимались, если бы футбола в вашей жизни не было?',
-      'Спал бы до обеда и играл в приставку. Всё. Серьёзно — вопрос поставил меня в тупик, потому что футбол это единственное, ради чего я встаю так рано. Поэтому пусть этот балл будет командным.'],
-    ['команда', 'Реал Мадрид', 'Девятнадцать очков в группе — в раздевалке это обсуждают вслух или так и должно быть?',
-      'В раздевалке никто не говорит «девятнадцать». Говорят: «могли брать больше». Вот и весь разговор.'],
-    ['чемпион', 'Барселона', 'Что было тяжелее: финал против «Реала» или длинный сезон до него?',
-      'Сезон, без вариантов. Финал — это праздник с музыкой, а сезон — это вторники, когда выходить на поле не хочется никому. Именно там и решается, чемпион ты или нет. Финал с «Реалом» получился красивым, а титул мы сделали в скучные недели.'],
-    ['тренер', 'Ханс-Дитер Флик', 'Шестой тур Суперлиги получился громким: вы успеваете смотреть отчёты соперников? Тренер — это про тактику или про людей?',
-      'Смотрю, но с перемоткой — на эпизодах, где соперник теряет мяч. А насчёт «тактика или люди»: тактика — это то, что я скажу в перерыве, люди — это то, что они сделают после. Побеждает второе. Да, я знаю, вы ждали ответа «оба».'],
-    ['матч сезона', 'Барселона', 'Финал 3:1 до сих пор обсуждают. Есть матч, который вы вспоминаете с досадой?',
-      'Есть. И это не тот финал, о котором вы подумали. Пусть он останется между мной и той раздевалкой. А сегодняшний вечер — хороший повод перестать о нём думать.'],
-  ];
+  const VIDEOS = {
+    2027: { src: 'assets/video/ceremony-2027.mp4', poster: 'assets/video/ceremony-poster.jpg', len: '7:27', lenLong: '7 минут 27 секунд' },
+    2026: { src: 'assets/video/ceremony-2026.mp4', poster: 'assets/video/ceremony-2026-poster.jpg', len: '5:00', lenLong: '5 минут ровно' },
+  };
+  const videoOf = (season) => VIDEOS[Number(season)] || null;
+  // вопросы и ответы ведущего по сезонам — те же, что звучат в видео
+  const CER_BLITZ = {
+    2027: [
+      ['дорожка', 'Килиан Мбаппе', 'С кем из звёзд вы бы поменялись местами на один матч — и что важнее: гол или передача?',
+        'Поменялся бы с Канте — чтобы побегать за меня. Гол, конечно. Передачу запоминают по статистике, а гол — по крику трибун.'],
+      ['дорожка', 'Джуд Беллингем', 'Какой гол сезона вы хотели бы забить сами? И что вы берёте в самолёт, когда летите на выезд?',
+        'Гол в финале. Остальное уже не помню. А в самолёт беру подушку — все смеются, а я сплю.'],
+      ['дорожка', 'Винисиус Жуниор', 'Какой самый нелепый штраф вам выписывал тренер?',
+        'Двадцать минут стоять в воротах. Я не вратарь, и я боялся больше, чем в финале.'],
+      ['дорожка', 'Кевин де Брюйне', 'Как выглядит идеальная передача — и можно ли этому научить?',
+        'Когда партнёр даже не поднимает голову: он знает, что мяч придёт. Этому не учат, это про доверие.'],
+    ],
+    2026: [
+      ['дорожка', 'Гарри Кейн', 'Если бы можно было забрать один навык у любого игрока мира — что бы вы взяли?',
+        'Удар левой Ямаля. Даже не думал. Мне тридцать два, и я всё ещё завидую чужим ногам — но по-доброму.'],
+      ['дорожка', 'Роберт Левандовский', 'Что сложнее — забить первый гол сезона или последний? И кто в раздевалке самый смешной?',
+        'Первый. Последний — уже привычка. А смешной у нас один человек, и это не я.'],
+      ['дорожка', 'Винисиус Жуниор', 'Как вы празднуете гол, если на тренировке нет трибун?',
+        'Падаю на траву. По-настоящему. Тренер ругается, что трава холодная.'],
+      ['дорожка', 'Мохамед Салах', 'Правда, что вы приезжаете на базу раньше всех — и зачем?',
+        'Правда. Не из любви к работе — просто в это время никто не занимает тренажёр у окна.'],
+    ],
+  };
+  const CER_QUESTIONS = {
+    2027: [
+      ['бутса', 'Ламин Ямаль', 'Если бы вам в детстве сказали, что вы получите «Золотую бутсу», что бы вы ответили?',
+        'Ответил бы: «Пап, ты перепутал меня с братом». А если серьёзно — я до сих пор не очень верю. Девятнадцать голов — это девятнадцать моментов, когда кто-то другой решил отдать мне мяч в нужную секунду.'],
+      ['плеймейкер', 'Рафинья', 'Восемь передач — это про зрение или про доверие к партнёрам? Кому из них вы обязаны больше всех?',
+        'Тренеру вратарей. Пас — это не зрение, это привычка: я знаю, куда партнёр побежит, потому что мы спорили об этом сотню раз на тренировке. А кому больше всех — не скажу, обидятся.'],
+      ['перчатка', 'Жоан Гарсия', 'Вратари говорят, что скучный матч — это лучший матч. Вы согласны?',
+        'Самый приятный матч в моей жизни — тот, где я не сделал ни одного сэйва. Только в этом сезоне таких было четыре, и все четыре я помню лучше, чем иные подвиги. Парадокс вратарской работы.'],
+      ['мяч', 'Ламин Ямаль', 'Чем бы вы занимались, если бы футбола в вашей жизни не было?',
+        'Спал бы до обеда и играл в приставку. Всё. Серьёзно — вопрос поставил меня в тупик, потому что футбол это единственное, ради чего я встаю так рано. Поэтому пусть этот балл будет командным.'],
+      ['команда', 'Реал Мадрид', 'Девятнадцать очков в группе — в раздевалке это обсуждают вслух или так и должно быть?',
+        'В раздевалке никто не говорит «девятнадцать». Говорят: «могли брать больше». Вот и весь разговор.'],
+      ['чемпион', 'Барселона', 'Что было тяжелее: финал против «Реала» или длинный сезон до него?',
+        'Сезон, без вариантов. Финал — это праздник с музыкой, а сезон — это вторники, когда выходить на поле не хочется никому. Именно там и решается, чемпион ты или нет. Финал с «Реалом» получился красивым, а титул мы сделали в скучные недели.'],
+      ['тренер', 'Ханс-Дитер Флик', 'Шестой тур Суперлиги получился громким: вы успеваете смотреть отчёты соперников? Тренер — это про тактику или про людей?',
+        'Смотрю, но с перемоткой — на эпизодах, где соперник теряет мяч. А насчёт «тактика или люди»: тактика — это то, что я скажу в перерыве, люди — это то, что они сделают после. Побеждает второе. Да, я знаю, вы ждали ответа «оба».'],
+      ['железная стена', 'Барселона', 'Шесть пропущенных голов в группе — меньше всех. Оборона, которая не пропускает, — это про страх или про скуку?',
+        'Про скуку. Шесть пропущенных — это шесть раз, когда вратарь успевал скучать. Скучная оборона — это комплимент, просто говорят его редко.'],
+      ['лучшая оценка', 'Усман Дембеле', 'Восемь и одна десятая в среднем за сезон. Оценки что-то значат или это для прессы?',
+        'Для прессы. Но я читаю. И когда балл высокий — молчу, чтобы не сглазить.'],
+      ['матч сезона', 'Барселона', 'Финал 3:1 до сих пор обсуждают. Есть матч, который вы вспоминаете с досадой?',
+        'Есть. И это не тот финал, о котором вы подумали. Пусть он останется между мной и той раздевалкой. А сегодняшний вечер — хороший повод перестать о нём думать.'],
+    ],
+    2026: [
+      ['бутса', 'Ламин Ямаль', 'Пятнадцать голов и второй сезон подряд «Золотая бутса». Что вы коллекционируете, если не считать награды?',
+        'Коллекционирую моменты. Звучит скучно, но больше у меня ничего не остаётся: голы живут в протоколах, а моменты — только в памяти. И пятнадцать голов — это пятнадцать таких моментов.'],
+      ['плеймейкер', 'Нико Пас', 'Шесть передач в девяти матчах за «Комо». Вас называют самым спокойным на поле — это правда или маска?',
+        'Маска, конечно. На поле я очень громкий — просто вы этого не слышите. Пас — единственный способ крикнуть так, чтобы услышали.'],
+      ['перчатка', 'Алиссон', 'Семь сухих матчей. Вратари теперь чаще начинают атаки, чем спасают. Вам это нравится или вы старомодный?',
+        'Мне нравится, и это не мода. Вратарь, который только спасает, уже опоздал на полсекунды. Лучше начинать атаку первым пасом, чем ждать, когда придётся её спасать.'],
+      ['мяч', 'Ламин Ямаль', 'Двести сорок девять баллов — снова лучший итог. Какой матч вы бы пересмотрели, если бы появилось время?',
+        'Пересмотрел бы матч, где мы проиграли. Не помню такого? Шучу. Есть один, но пусть он останется внутри команды.'],
+      ['команда', 'Барселона', 'Двадцать одно очко из двадцати одного в группе. Это было легко или так кажется со стороны?',
+        'Со стороны всегда легко. Внутри каждый матч даётся одинаково тяжело — просто с трибуны видно только счёт.'],
+      ['чемпион', 'Барселона', 'Финал с «Ливерпулем» — 2:1. Что решило его: гол, характер или нервы?',
+        'Нервы. Голы забивают ногами, а финалы выигрывают головой — в самом прямом смысле.'],
+      ['тренер', 'Ханс-Дитер Флик', 'Второй титул подряд. Что вы делаете в перерыве, когда команда проигрывает?',
+        'Молчу. Первые две минуты в перерыве я вообще не говорю: пусть игроки сами скажут, что не работает. Обычно они точнее меня.'],
+      ['железная стена', 'Ливерпуль', 'Четыре пропущенных гола в группе — меньше всех. Защита — это про страх или про скуку?',
+        'Про скуку. Когда защита работает, о ней не говорят — и это лучший комплимент. Четыре пропущенных — это не подвиг, это привычка не терять позицию.'],
+      ['лучшая оценка', 'Рафинья', 'Восемь и три десятых в среднем — лучший балл сезона. Оценки вообще что-то значат или это для прессы?',
+        'Для прессы. Но приятно, что пресса заметила: обычно замечают только голы, а не то, что было до них.'],
+    ],
+  };
   const INVITE = 'assets/video/invite-2027.png';
   const VOTE_NS = 'sportstat27-cer2027';
   const VOTE_API = 'https://abacus.jasoncameron.dev';
@@ -48,6 +98,10 @@
 
   function logoSrc(name) {
     const logos = window.SS_LOGOS || {};
+    if (window.SSRu && window.SSRu.logo) {
+      const viaRu = window.SSRu.logo(name);
+      if (viaRu) return viaRu;
+    }
     return logos[name] || logos[plain(name)] || '';
   }
   function faceSrc(name) {
@@ -85,7 +139,7 @@
     'FC Bayern München': 'Бавария', 'Newcastle Utd': 'Ньюкасл', 'Sporting CP': 'Спортинг',
     'Athletic Club': 'Атлетик', 'West Ham Utd': 'Вест Хэм', 'Fenerbahçe': 'Фенербахче',
     'Galatasaray': 'Галатасарай', 'Villarreal CF': 'Вильярреал', 'Arsenal': 'Арсенал',
-    'Frankfurt': 'Франкфурт', 'AS Roma': 'Рома', 'Como 1907': 'Комо', 'Rayo Vallecano': 'Райо Вальекано',
+    'Frankfurt': 'Франкфурт', 'Fulham': 'Фулхэм', 'AS Roma': 'Рома', 'Como 1907': 'Комо', 'Rayo Vallecano': 'Райо Вальекано',
   };
   const strip = (t) => String(t || '').replace(/^[^\p{L}\p{N}]+/u, '').trim();
   const ru = (t) => RU_TEAM[strip(t)] || strip(t);
@@ -126,8 +180,9 @@
     'Juventus FC': 'Игор Тудор', 'FC Bayern München': 'Венсан Компани',
   };
 
-  const coachOf = (t) => COACHES[strip(t)] || '';
   const EN_OF_RU = Object.fromEntries(Object.entries(RU_TEAM).map(([en, r]) => [r, en]));
+  // тренеров ищем и по английскому, и по русскому названию клуба
+  const coachOf = (t) => COACHES[strip(t)] || COACHES[EN_OF_RU[strip(t)]] || '';
   // эмблема ищется по английскому названию клуба — возвращаем его для любого вида названия
   const rawOf = (n) => {
     const t = strip(n);
@@ -137,6 +192,7 @@
 
   function buildCategories(season) {
     const awardsT = findTable(season, /^Награды сезона/);
+    if (!awardsT) return { season, cats: [], awards: [], pending: true };
     const awards = (awardsT ? awardsT.r : []).map((r) => ({
       icon: r[0], title: String(r[1] || ''), winner: r[2], team: r[3], value: r[4], unit: r[5], desc: r[6],
     }));
@@ -193,6 +249,33 @@
       })), award('Лучшая команда')));
     }
 
+    // «Железная стена»: меньше всех пропущено — победитель по первой строке таблицы
+    const def = findTable(season, /^Лучшая оборона \(топ-5\)$/);
+    if (def) {
+      const ci = cols(def);
+      const noms = def.r.slice(0, 5).map((r) => ({
+        name: ru(get(r, ci, 'Команда')), team: '',
+        stat: `${num(get(r, ci, 'Пропущено'))} ${plural(get(r, ci, 'Пропущено'), 'пропущенный гол', 'пропущенных гола', 'пропущенных голов')}`,
+        note: '',
+      }));
+      if (noms.length) cats.push(cat('defense', '🧱', 'Железная стена', 'Меньше всех пропущено в группе', noms, {
+        icon: '🧱', title: 'Железная стена', winner: noms[0].name, team: '', value: '', unit: '', desc: '',
+      }));
+    }
+
+    // «Лучшая оценка»: самый высокий средний балл
+    const rt = findTable(season, /^Средняя оценка \(топ-5\)$/);
+    if (rt) {
+      const ci = cols(rt);
+      const noms = rt.r.slice(0, 5).map((r) => ({
+        name: get(r, ci, 'Игрок'), team: get(r, ci, 'Команда'),
+        stat: `${num(get(r, ci, 'Сред. оценка'))} в среднем`, note: '',
+      }));
+      if (noms.length) cats.push(cat('rating', '⭐', 'Лучшая оценка', 'Самый высокий средний балл сезона', noms, {
+        icon: '⭐', title: 'Лучшая оценка', winner: noms[0].name, team: noms[0].team, value: '', unit: '', desc: '',
+      }));
+    }
+
     const bracket = findTable(season, /^Сетка плей-офф/);
     const champ = award('Чемпион Суперлиги');
     if (bracket && champ) {
@@ -241,7 +324,7 @@
       if (c.winner) {
         c.winner.teamRaw = c.winner.teamRaw || rawOf(c.winner.team || c.winner.name);
         if (c.id === 'coach') { c.winner.name = coachOf(c.winner.name) || coachOf(c.winner.team) || ru(c.winner.name); c.winner.stat = ''; c.winner.note = ''; }
-        if (c.id === 'team') { c.winner.name = ru(c.winner.name); c.winner.note = ''; }
+        if (c.id === 'team' || c.id === 'defense') { c.winner.name = ru(c.winner.name); c.winner.note = ''; }
         if (c.id === 'champion') { c.winner.name = ru(c.winner.name); c.winner.stat = 'победа в финале'; c.winner.note = ''; }
         c.winner.team = ru(c.winner.team);
       }
@@ -265,10 +348,39 @@
   }
 
   async function castVote(catId, name) {
-    return api(`${VOTE_API}/hit/${VOTE_NS}/${encodeURIComponent(voteKey(catId, name))}`);
+    const res = await api(`${VOTE_API}/hit/${VOTE_NS}/${encodeURIComponent(voteKey(catId, name))}`);
+    const snap = SNAP[state.season];
+    if (snap && Array.isArray(snap[catId])) {
+      const row = snap[catId].find((r) => plain(r.name) === plain(name));
+      if (row) row.votes = (Number(row.votes) || 0) + 1;
+    }
+    return res;
   }
+  /* снимок голосов с сервера — один файл, чтобы не дёргать счётчик 50 раз за просмотр */
+  const SNAP = {};
+  async function snapshot(season) {
+    if (SNAP[season] !== undefined) return SNAP[season];
+    try {
+      const r = await fetch(`data/votes-${season}.json`, { cache: 'no-store' });
+      SNAP[season] = r.ok ? await r.json() : null;
+    } catch { SNAP[season] = null; }
+    return SNAP[season];
+  }
+
   async function readVotes(catId, names) {
     const out = {};
+    const snap = await snapshot(state.season);
+    const rows = snap && Array.isArray(snap[catId]) ? snap[catId] : null;
+    if (rows) {
+      names.forEach((n, i) => {
+        const want = plain(n).toLowerCase();
+        const hit = rows.find((r) => plain(r.name).toLowerCase() === want)
+          || rows.find((r) => want.includes(plain(r.name).toLowerCase()) || plain(r.name).toLowerCase().includes(want))
+          || rows[i];
+        out[n] = hit ? Number(hit.votes) || 0 : 0;
+      });
+      return out;
+    }
     await Promise.all(names.map(async (n) => {
       try {
         const j = await api(`${VOTE_API}/get/${VOTE_NS}/${encodeURIComponent(voteKey(catId, n))}`);
@@ -284,7 +396,26 @@
     const DB = buildCategories(season);
     const totalNoms = new Set(DB.cats.flatMap((c) => c.nominees.map((n) => plain(n.name)))).size;
     const stars = starList(DB);
-    const hasVideo = season === 2027 && !window.__SS_STANDALONE__; // в один файл видео не встроить
+    if (DB.pending) {
+      return `
+      <div class="cer cer--soon" id="cer" data-season="${season}">
+        <section class="cer-hero">
+          <div class="cer-hero__glow" aria-hidden="true"></div>
+          <div class="cer-hero__inner">
+            <div class="cer-kicker">Церемония награждения · сезон ${season}</div>
+            <h1 class="cer-title">Золотой мяч <span>СпортСтат</span> ${season}</h1>
+            <p class="cer-lead">Сезон ещё идёт — награды, конверты и церемония будут после финала. Пока смотрите церемонию прошлого сезона.</p>
+            <div class="cer-hero__actions">
+              <a class="gbtn gbtn--primary" href="#/awards/2027">Церемония 2027</a>
+              <a class="gbtn" href="#/awards/2026">Церемония 2026</a>
+            </div>
+          </div>
+        </section>
+      </div>`;
+    }
+    const VID = videoOf(season);
+    const voting = season >= 2027;                       // приём голосов только в идущем сезоне
+    const hasVideo = !!VID && !window.__SS_STANDALONE__; // в один файл видео не встроить
     return `
     <div class="cer" id="cer" data-season="${season}">
       <section class="cer-hero">
@@ -295,12 +426,12 @@
           <p class="cer-lead">Полноценная церемония как в настоящем футболе: видео с ведущим, красная дорожка со звёздами, сцена, конверты, речь победителя и голосование зрителей. Цифры открываются только после вскрытия конверта.</p>
           <div class="cer-hero__stats">
             <span class="cer-pill">${DB.cats.length} ${plural(DB.cats.length, 'награда', 'награды', 'наград')}</span>
-            <span class="cer-pill">${totalNoms} номинантов</span>
+            <span class="cer-pill">${totalNoms} ${plural(totalNoms, 'номинант', 'номинанта', 'номинантов')}</span>
             <span class="cer-pill">Зал «СпортСтат»</span>
             <span class="cer-pill cer-pill--live"><i></i> в эфире</span>
           </div>
           <div class="cer-hero__row">
-            ${hasVideo ? `<button class="gbtn gbtn--primary cer-cta" id="cer-watch" type="button">▶ Смотреть церемонию · 7:28</button>` : ''}
+            ${hasVideo ? `<button class="gbtn gbtn--primary cer-cta" id="cer-watch" type="button">▶ Смотреть церемонию · ${VID.len}</button>` : ''}
             <button class="gbtn" id="cer-start" type="button">${hasVideo ? 'Интерактивно: по наградам' : 'Начать церемонию'}</button>
             <a class="gbtn" href="#cer-results" id="cer-skip">Итоги сезона</a>
           </div>
@@ -311,17 +442,25 @@
         </div>
       </section>
 
+      <nav class="cer-subnav" aria-label="Разделы церемонии">
+        <a href="#cer-film">Видео</a>
+        <a href="#cer-carpet">Дорожка</a>
+        <a href="#cer-questions">Вопросы</a>
+        <a href="#cer-stage">Голосование</a>
+        <a href="#cer-results">Итоги</a>
+      </nav>
+
       ${hasVideo ? `
       <section class="cer-block" id="cer-film">
         <div class="cer-block__head">
           <h2>Видеоверсия церемонии · сезон ${season}</h2>
-          <p>Звёзды идут по красной дорожке с блиц-вопросами ведущего, номинанты без цифр, конверты, речь победителя, вопросы на сцене и голоса зрителей — 7 минут 28 секунд.</p>
+          <p>Звёзды идут по красной дорожке с блиц-вопросами ведущего, номинанты без цифр, конверты, речь победителя, вопросы на сцене и голоса зрителей — ${VID.lenLong || 'полная версия'}.</p>
         </div>
         <div class="cer-player" id="cer-player">
-          <video class="cer-player__video" id="cer-video" poster="${VIDEO.poster}" preload="metadata" playsinline controls
-                 src="${VIDEO.src}"></video>
+          <video class="cer-player__video" id="cer-video" poster="${VID.poster}" preload="none" playsinline controls
+                 src="${VID.src}"></video>
           <button class="cer-player__play" id="cer-play" type="button" aria-label="Включить церемонию">
-            <span>▶</span><b>Смотреть церемонию</b><i>7:28 · дорожка, блиц, сцена, ответы</i>
+            <span>▶</span><b>Смотреть церемонию</b><i>${VID.len} · дорожка, блиц, сцена, ответы</i>
           </button>
         </div>
       </section>` : ''}
@@ -365,7 +504,7 @@
           <p>На дорожке — короткий блиц, на сцене — вопрос по теме и неожиданный. Вопросы и ответы звучат в видео, здесь — полные тексты.</p>
         </div>
         <ul class="cer-questions">
-          ${CER_QUESTIONS.map(([where, who, q, a]) => `
+          ${[...(CER_BLITZ[season] || []), ...(CER_QUESTIONS[season] || [])].map(([where, who, q, a]) => `
             <li class="cer-q${a ? ' cer-q--answered' : ''}">
               <span class="cer-q__where">${esc(where)}</span>
               <span class="cer-q__who">${esc(who)}</span>
@@ -408,15 +547,16 @@
         </div>
         <div class="cer-score" id="cer-score"></div>
         <div class="cer-results">
-          ${DB.awards.map((a) => `
-            <div class="cer-res">
-              <div class="cer-res__ic">${iconSVG(a.icon)}</div>
+          ${DB.cats.map((c) => `
+            <div class="cer-res" data-cat="${esc(c.id)}">
+              <div class="cer-res__ic">${iconSVG(c.icon)}</div>
               <div class="cer-res__body">
-                <div class="cer-res__cat">${esc(a.title)}</div>
-                <div class="cer-res__win">${esc(ru(plain(a.winner)))}${a.team ? ` <span>${esc(ru(plain(a.team)))}</span>` : ''}</div>
-                <div class="cer-res__note">${esc(a.desc || '')}</div>
+                <div class="cer-res__cat">${esc(c.title)}</div>
+                <div class="cer-res__win">${esc(ru(plain(c.winner.name)))}${c.winner.team && plain(c.winner.team) !== plain(c.winner.name) ? ` <span>${esc(ru(plain(c.winner.team)))}</span>` : ''}</div>
+                <div class="cer-res__note">${esc(c.desc || '')}</div>
+                <div class="cer-res__votes" data-votes="${esc(c.id)}">голоса зрителей: считаю…</div>
               </div>
-              <div class="cer-res__val">${num(a.value)}<span>${esc(a.unit || '')}</span></div>
+              <div class="cer-res__val">${num(c.winner.value)}<span>${esc(c.winner.unit || '')}</span></div>
             </div>`).join('')}
         </div>
       </section>
@@ -468,13 +608,14 @@
   }
 
   /* ---------- показ ---------- */
-  const state = { i: 0, opened: false, cats: [], season: 2027, sound: true, votes: {}, tally: {}, revealed: {} };
+  const state = { i: 0, opened: false, cats: [], season: 2027, sound: true, votes: {}, tally: {}, revealed: {}, voting: true };
 
   function init(root) {
     if (!root) return;
     const cer = root.querySelector('#cer');
     if (!cer) return;
     state.season = Number(cer.dataset.season) || 2027;
+    state.voting = state.season >= 2027;
     state.cats = buildCategories(state.season).cats;
     state.i = 0; state.opened = false;
     state.votes = loadVotes();
@@ -482,6 +623,7 @@
     buildDots(cer);
     renderCard(cer);
     renderScore(cer);
+    hydrateVotes(cer, state.cats).then(() => renderScore(cer));
 
     const on = (sel, ev, fn) => { const el = cer.querySelector(sel); if (el) el.addEventListener(ev, fn); };
 
@@ -524,6 +666,8 @@
     const p = cer.querySelector('#cer-play');
     if (!v) return;
     if (p) p.classList.add('is-hidden');
+    const box = cer.querySelector('#cer-player');
+    if (box) box.classList.add('is-playing');
     v.controls = true;
     const pr = v.play();
     if (pr && pr.catch) pr.catch(() => { /* браузер попросит нажать ещё раз */ });
@@ -606,7 +750,7 @@
         <button class="gbtn gbtn--primary" id="cer-open" type="button">✉ Вскрыть конверт</button>
         <button class="gbtn" id="cer-jump" type="button" ${state.i === state.cats.length - 1 ? 'hidden' : ''}>Пропустить награду →</button>
       </div>
-      <p class="cer-screen__hint">${voted ? `Ваш голос: ${esc(voted)}` : 'Нажмите на номинанта, чтобы отдать голос и сделать прогноз'}</p>`;
+      <p class="cer-screen__hint">${!state.voting ? 'Голосование этого сезона закрыто — смотрите итоги' : voted ? `Ваш голос: ${esc(voted)}` : 'Нажмите на номинанта, чтобы отдать голос и сделать прогноз'}</p>`;
 
     screener.querySelectorAll('.cer-nom').forEach((li) => {
       li.addEventListener('click', async () => {
@@ -714,6 +858,30 @@
     state.i = next; state.opened = false; renderCard(cer);
   }
 
+  /* реальные голоса зрителей под «Итогами сезона» — по всем категориям */
+  async function hydrateVotes(cer, cats) {
+    const box = cer.querySelector('.cer-results');
+    if (!box) return;
+    if (!state.voting) {                      // у закрытых сезонов голосование не показываем
+      box.querySelectorAll('.cer-res__votes').forEach((el) => { el.textContent = 'голосование этого сезона закрыто — итоги в видео'; });
+      return;
+    }
+    let grand = 0;
+    await Promise.all(cats.map(async (c) => {
+      const slot = box.querySelector(`.cer-res__votes[data-votes="${c.id}"]`);
+      if (!slot) return;
+      const vals = await readVotes(c.id, c.nominees.map((n) => plain(n.name)));
+      const total = Object.values(vals).reduce((a, b) => a + (b || 0), 0);
+      grand += total;
+      if (!total) { slot.textContent = 'голоса зрителей: 0 — станьте первым'; return; }
+      const top = c.nominees.map((n) => ({ n: plain(n.name), v: vals[plain(n.name)] || 0 }))
+        .sort((a, b) => b.v - a.v)[0];
+      slot.innerHTML = `голоса зрителей: <b>${total}</b> · чаще выбирали ${esc(top.n)} — ${Math.round((top.v / total) * 100)}%`;
+    }));
+    const sc = cer.querySelector('#cer-score');
+    if (sc && grand) sc.dataset.audience = String(grand);
+  }
+
   function renderScore(cer) {
     const box = cer.querySelector('#cer-score');
     if (!box) return;
@@ -721,7 +889,7 @@
     const hits = state.cats.filter((c) => state.votes[c.id] && plain(state.votes[c.id]) === plain(c.winner.name)).length;
     box.innerHTML = answered
       ? `<span class="cer-score__v">${hits} / ${state.cats.length}</span><span class="cer-score__t">ваших голосов совпало с выбором сезона (проголосовано ${answered})</span>`
-      : `<span class="cer-score__v">—</span><span class="cer-score__t">голосов пока нет: вернитесь на сцену и выберите номинантов перед вскрытием конвертов</span>`;
+      : `<span class="cer-score__v">${box.dataset.audience ? num(Number(box.dataset.audience)) : '—'}</span><span class="cer-score__t">${box.dataset.audience ? 'голосов зрителей за весь сезон. Свой прогноз можно отдать на сцене: нажмите на номинанта перед вскрытием конверта' : 'голосов пока нет: вернитесь на сцену и выберите номинантов'}</span>`;
   }
 
   /* ---------- локальное хранилище ---------- */

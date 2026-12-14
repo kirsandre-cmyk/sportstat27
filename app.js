@@ -112,6 +112,7 @@
 
   /* ---------------- загрузка ---------------- */
   function boot(d) {
+    if (window.SSRu) d = window.SSRu.localize(d);
     S.data = d;
     window.SS_DATA = d;
     window.SS_LOGOS = d.logos || {};
@@ -359,7 +360,7 @@
           ${visibleSecs.length ? visibleSecs.map((s) => `
             <a class="side__item ${S.view === 'section' && S.sec === s.name ? 'is-active' : ''} ${s.rows ? '' : 'is-empty'}"
                href="${urlSection(s.name)}">
-              ${icon('layers')}<span>${esc(s.name)}</span><span class="side__n">${s.rows ? s.tables.length : '—'}</span>
+              ${icon('layers')}<span>${esc(secRuName(s.name))}</span><span class="side__n">${s.rows ? s.tables.length : '—'}</span>
             </a>`).join('') : `<p class="hint" style="padding:6px 9px">За сезон ${S.season} данных нет — выберите другой сезон.</p>`}
         </div>
         ${emptyCount ? `<button class="side__link" id="toggleEmptySide" type="button" style="width:100%;text-align:left">
@@ -461,7 +462,7 @@
         <div class="card__body">
           <div class="seccards">
             ${secs.map((x) => `<a class="seccard" href="${urlSection(x.name)}">
-              <span class="seccard__name">${esc(x.name)}</span>
+              <span class="seccard__name">${esc(secRuName(x.name))}</span>
               <span class="seccard__meta">${x.tables.length} ${plural(x.tables.length, 'таблица', 'таблицы', 'таблиц')} · ${x.rows.toLocaleString('ru-RU')} ${plural(x.rows, 'строка', 'строки', 'строк')}</span>
             </a>`).join('')}
           </div>
@@ -482,7 +483,7 @@
         <div class="updates">
           ${recent.map((t) => `<a class="upd" href="${urlTable(t.i)}">
             <span style="min-width:0"><span class="upd__name" style="display:block">${esc(t.n)}</span>
-            <span class="upd__sec">${esc(t.sec)}</span></span>
+            <span class="upd__sec">${esc(viewSec(t))}</span></span>
             <span class="upd__date">${esc(t.u || '')}</span>
           </a>`).join('')}
         </div>
@@ -649,7 +650,7 @@
     const prev = idx > 0 ? secs[idx - 1] : null;
     const next = idx >= 0 && idx < secs.length - 1 ? secs[idx + 1] : null;
 
-    if (window.SSNews && window.SSNews.NEWS_SEC.test(sec || '')) return renderNewsSection(section ? section.tables[0] : null);
+    if (window.SSNews && window.SSNews.NEWS_SEC.test(sec || '')) return renderNewsSection(section ? section.tables[0] : null, sec);
     if (/^Лучшие матчи/.test(sec || '')) return renderBestSection(section ? section.tables[0] : null);
 
     if (!section) {
@@ -701,7 +702,7 @@
     return `<div class="tcard ${rows ? '' : 'tcard--empty'}">
       <div class="tcard__head">
         <span class="tcard__ic">${icon(rows ? 'table' : 'minus')}</span>
-        <span class="tcard__name">${esc(t.n)}</span>
+        <span class="tcard__name">${esc(viewName(t))}</span>
         <span class="tcard__rows">${rows ? rows + ' ' + plural(rows, 'строка', 'строки', 'строк') : 'нет данных'}</span>
       </div>
       ${preview}
@@ -756,13 +757,34 @@
       <a class="btn btn--sm" href="#/g/${g}/${s}/${encodeURIComponent(sec)}">Открыть сезон ${s} →</a></div>`;
   }
 
-  function renderNewsSection(t) {
-    if (!t) t = newsTables()[0];
-    // в этом сезоне материалов нет (или таблица без разбираемых статей) — берём свежие из другого сезона
-    if (!t || !window.SSNews.articlesOf(t).length) {
+  // все новостные таблицы раздела в текущем сезоне (в data.json свежие — выше)
+  function newsPool(sec, g = S.game, s = S.season) {
+    return S.data.tables.filter((x) => x.g === g && Number(x.s) === Number(s)
+      && x.sec === sec && isNewsSec(x) && window.SSNews.articlesOf(x).length);
+  }
+  // сливаем статьи из всех таблиц раздела: сортировка по туру, затем по «свежести» таблицы
+  function mergedArticles(pool) {
+    const roundOf = (a) => {
+      const m = String((a && (a.stage || a.title)) || '').match(/(\d+)\s*-?\s*й\s*тур/i);
+      return m ? Number(m[1]) : 0;
+    };
+    const items = [];
+    pool.forEach((tb, ti) => window.SSNews.articlesOf(tb).forEach((a, ri) => items.push({ a, ti, ri })));
+    items.sort((x, y) => roundOf(x.a) - roundOf(y.a) || (y.ti - x.ti) || (x.ri - y.ri));
+    return items.map((x) => x.a);
+  }
+
+  function renderNewsSection(t, secArg) {
+    const secName = secArg || (t ? t.sec : 'Новости');
+    const pool = newsPool(secName);
+    const arts = mergedArticles(pool);
+    const head = pool[0] || t;   // самая свежая таблица раздела
+
+    // в этом сезоне материалов нет — берём свежие из другого сезона
+    if (!arts.length) {
       const alt = newestSectionTable(S.game, isNewsSec);
       if (alt) {
-        const arts = window.SSNews.articlesOf(alt);
+        const altArts = window.SSNews.articlesOf(alt);
         app.innerHTML = `
           ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[alt.g], href: urlHome(alt.g, alt.s) },
             { label: 'Сезон ' + S.season, href: urlHome(alt.g, S.season) }, { label: alt.sec }])}
@@ -773,38 +795,37 @@
               <div class="pagehead__meta">
                 <span class="tag tag--accent">${GAME_NAME[alt.g]}</span>
                 <span class="tag">сезон ${alt.s}</span>
-                <span class="tag">${arts.length} ${plural(arts.length, 'материал', 'материала', 'материалов')}</span>
+                <span class="tag">${altArts.length} ${plural(altArts.length, 'материал', 'материала', 'материалов')}</span>
               </div>
             </div>
           </div>
           ${noticeHTML(`В сезоне ${S.season} материалов пока нет — ниже свежие отчёты сезона ${alt.s}.`, alt.sec, alt.g, alt.s)}
-          <div class="newsfeed">${window.SSNews.listHTML(arts.slice().reverse())}</div>`;
+          <div class="newsfeed">${window.SSNews.listHTML(altArts.slice().reverse())}</div>`;
         return;
       }
-    }
-    if (!t) {
-      app.innerHTML = `${crumbs([...baseCrumbs(), { label: 'Новости' }])}
+      app.innerHTML = `${crumbs([...baseCrumbs(), { label: secName }])}
         <div class="card"><div class="empty"><strong>За сезон ${S.season} новостей нет</strong>
           <span class="hint">Выберите другой сезон в панели слева.</span>
           <a class="btn" href="${urlHome()}">← К сезону</a></div></div>`;
       return;
     }
-    const arts = window.SSNews.articlesOf(t); // в ленте — свежие сверху
-    const secName = t.sec;
+
+    const game = head ? head.g : S.game;
+    const season = head ? head.s : S.season;
     app.innerHTML = `
-      ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[t.g], href: urlHome(t.g, t.s) },
-        { label: 'Сезон ' + t.s, href: urlHome(t.g, t.s) }, { label: secName }])}
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[game], href: urlHome(game, season) },
+        { label: 'Сезон ' + season, href: urlHome(game, season) }, { label: secName }])}
       <div class="pagehead">
         <div>
           <h1>${esc(secName)}</h1>
-          <div class="pagehead__sub">${t.g === 'nba2k27'
+          <div class="pagehead__sub">${game === 'nba2k27'
             ? 'Разборы трансферов, сделок и сезонных сюжетов — в формате журнальных статей.'
             : 'Матчевые отчёты сезона: счёт, голы, статистика и разбор игры.'}</div>
           <div class="pagehead__meta">
-            <span class="tag tag--accent">${GAME_NAME[t.g]}</span>
-            <span class="tag">сезон ${t.s}</span>
+            <span class="tag tag--accent">${GAME_NAME[game]}</span>
+            <span class="tag">сезон ${season}</span>
             <span class="tag">${arts.length} ${plural(arts.length, 'материал', 'материала', 'материалов')}</span>
-            <a class="tag" href="${urlTable(t.i)}?raw=1">исходная таблица</a>
+            ${head ? `<a class="tag" href="${urlTable(head.i)}?raw=1">исходная таблица</a>` : ''}
           </div>
         </div>
       </div>
@@ -897,6 +918,14 @@
     }
     S.game = t.g; S.season = t.s; S.sec = t.sec;
     const listUrl = urlSection(t.sec, t.g, t.s);
+    // «ещё материалы» — по всей ленте раздела, а не только по своей таблице
+    let siblings = arts;
+    let nextArt = arts[idx + 1] || null;
+    if (isNewsSec(t)) {
+      const merged = mergedArticles(newsPool(t.sec, t.g, t.s));
+      const pos = merged.findIndex((x) => x.id === a.id);
+      if (pos >= 0) { siblings = merged; nextArt = merged[pos + 1] || merged[pos - 1] || null; }
+    }
     app.innerHTML = `
       ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[t.g], href: urlHome(t.g, t.s) },
         { label: 'Сезон ' + t.s, href: urlHome(t.g, t.s) }, { label: t.sec, href: listUrl },
@@ -906,8 +935,8 @@
         listUrl,
         listLabel: 'Все материалы',
         tableUrl: urlTable(t.i) + '?raw=1',
-        siblings: arts,
-        next: arts[idx + 1] || null,
+        siblings,
+        next: nextArt,
       })}
     `;
     const share = $('#artShare');
@@ -1125,11 +1154,16 @@
   const stripColor = (s) => String(s).replace(COLOR_EMOJI, '').replace(/\s+/g, ' ').trim();
   const TEAM_COL_RE = /team|club|opponent|хозя|гости|команда|победител|против/i;
 
+  const viewName = (t) => (window.SSRu && t.nRu ? t.nRu : t.n);
+  const secRuName = (n) => (window.SSRu && window.SSRu.toRu ? window.SSRu.toRu(n) : n);
+  const viewSec = (t) => (window.SSRu && t.secRu ? t.secRu : t.sec);
+
   function logoFor(name) {
     const logos = window.SS_LOGOS || {};
     const raw = String(name || '');
     const plain = stripColor(raw).replace(/[«»"']/g, '').trim();
-    return logos[raw] || logos[stripColor(raw)] || logos[plain] || '';
+    const back = window.SSRu ? window.SSRu.rev[plain] : '';
+    return logos[raw] || logos[stripColor(raw)] || logos[plain] || (back && logos[back]) || '';
   }
 
   // «эмблема + название»; если эмблемы нет — исходная строка как есть
@@ -1245,6 +1279,8 @@
     const games = C.game === 'all' ? GAME_IDS : [C.game];
     const seasons = C.season === 'all' ? S.data.seasons : [Number(C.season)];
     const secs = [...new Set(all.map((t) => t.sec))].sort((a, b) => a.localeCompare(b, 'ru'));
+    const secLabel = {};
+    all.forEach((t) => { if (secLabel[t.sec] === undefined) secLabel[t.sec] = viewSec(t); });
 
     let list = all.filter((t) => games.includes(t.g) && seasons.includes(Number(t.s)));
     if (C.sec !== 'all') list = list.filter((t) => t.sec === C.sec);
@@ -1272,7 +1308,7 @@
         </div>
         <select id="catSec" class="btn" style="max-width:230px">
           <option value="all">Все разделы</option>
-          ${secs.map((s) => `<option value="${esc(s)}" ${C.sec === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+          ${secs.map((s) => `<option value="${esc(s)}" ${C.sec === s ? 'selected' : ''}>${esc(secLabel[s] || s)}</option>`).join('')}
         </select>
         <label class="searchfield" style="flex:1 1 200px">${icon('search')}
           <input id="catQ" type="search" placeholder="Название таблицы…" value="${esc(C.q)}"></label>
@@ -1282,15 +1318,15 @@
       <div class="panel">
         <div class="panel__head"><h2>${icon('table')} Найдено: ${list.length}</h2>
           <span class="hint">${list.reduce((a, t) => a + t.r.length, 0).toLocaleString('ru-RU')} строк</span></div>
-        ${list.length ? `<div class="tablewrap"><table class="data">
+        ${list.length ? `<div class="tablewrap"><table class="data data--stack">
           <thead><tr><th>Таблица</th><th>Раздел</th><th>Игра</th><th class="num">Сезон</th><th class="num">Строк</th><th class="num">Обновлено</th></tr></thead>
           <tbody>${list.slice(0, 400).map((t) => `<tr>
-            <td><a href="${urlTable(t.i)}" style="color:var(--accent)">${esc(t.n)}</a></td>
-            <td class="dim">${esc(t.sec)}</td>
-            <td class="dim">${GAME_NAME[t.g]}</td>
-            <td class="num">${t.s}</td>
-            <td class="num">${t.r.length || '—'}</td>
-            <td class="num dim">${esc(t.u || '')}</td>
+            <td data-label="Таблица"><a href="${urlTable(t.i)}" style="color:var(--accent)">${esc(viewName(t))}</a></td>
+            <td class="dim" data-label="Раздел">${esc(viewSec(t))}</td>
+            <td class="dim" data-label="Игра">${GAME_NAME[t.g]}</td>
+            <td class="num" data-label="Сезон">${t.s}</td>
+            <td class="num" data-label="Строк">${t.r.length || '—'}</td>
+            <td class="num dim" data-label="Обновлено">${esc(t.u || '')}</td>
           </tr>`).join('')}</tbody>
         </table></div>` : `<div class="empty">Ничего не найдено — измените фильтры.</div>`}
         ${list.length > 400 ? `<div class="tablefoot"><span>Показано 400 из ${list.length} — уточните фильтр</span></div>` : ''}
@@ -1768,7 +1804,7 @@
               <td class="num">${G.tables.length}</td>
               <td class="num">${G.rows.toLocaleString('ru-RU')}</td>
               <td class="num">${G.tables.filter((t) => t.r.length).length}</td>
-              <td style="white-space:normal" class="dim">${[...new Set(G.tables.map((t) => t.sec))].join(' · ')}</td>
+              <td style="white-space:normal" class="dim">${[...new Set(G.tables.map((t) => t.sec))].map(secRuName).join(' · ')}</td>
             </tr>`;
           }).join('')}</tbody>
         </table></div>
@@ -1933,7 +1969,12 @@
           sessionStorage.setItem('ss-scroll', String(Math.round(window.scrollY)));
           sessionStorage.setItem('ss-updated', '1');
         } catch (e) { /* ignore */ }
-        location.reload();
+        // перезагружаем с новым адресом, чтобы браузер не отдал index.html из кеша
+        try {
+          const u = new URL(location.href);
+          u.searchParams.set('u', j.v);
+          location.replace(u.toString());
+        } catch (e) { location.reload(); }
       })
       .catch(() => {});
   }

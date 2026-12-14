@@ -192,5 +192,89 @@
   "author": "",
   "title": "Xabi Alonso",
   "coach": true
+ },
+ "Нико Пас": {
+  "file": "assets/players/niko-pas.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Nico_Paz",
+  "license": "",
+  "author": "",
+  "title": "Nico Paz"
+ },
+ "Алиссон": {
+  "file": "assets/players/alisson.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Alisson_Becker",
+  "license": "",
+  "author": "",
+  "title": "Alisson Becker"
+ },
+ "Доньелл Мален": {
+  "file": "assets/players/donell-malen.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Donyell_Malen",
+  "license": "",
+  "author": "",
+  "title": "Donyell Malen"
+ },
+ "Луис Хавьер Суарес": {
+  "file": "assets/players/luis-khaver-suares.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Luis_Javier_Suárez",
+  "license": "",
+  "author": "",
+  "title": "Luis Javier Suárez"
+ },
+ "Иньяки Уильямс": {
+  "file": "assets/players/inyaki-uilyams.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Iñaki_Williams",
+  "license": "",
+  "author": "",
+  "title": "Iñaki Williams"
+ },
+ "Патрик Шик": {
+  "file": "assets/players/patrik-shik.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Patrik_Schick",
+  "license": "",
+  "author": "",
+  "title": "Patrik Schick"
+ },
+ "Давид Нерес": {
+  "file": "assets/players/david-neres.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/David_Neres",
+  "license": "",
+  "author": "",
+  "title": "David Neres"
+ },
+ "Мейсон Гринвуд": {
+  "file": "assets/players/meyson-grinvud.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Mason_Greenwood",
+  "license": "",
+  "author": "",
+  "title": "Mason Greenwood"
+ },
+ "Алейш Гарсия": {
+  "file": "assets/players/aleysh-garsiya.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Aleix_García",
+  "license": "",
+  "author": "",
+  "title": "Aleix García"
+ },
+ "Хосеп Мартинес": {
+  "file": "assets/players/khosep-martines.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Josep_Martínez",
+  "license": "",
+  "author": "",
+  "title": "Josep Martínez"
+ },
+ "Матвей Сафонов": {
+  "file": "assets/players/matvey-safonov.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Matvey_Safonov",
+  "license": "",
+  "author": "",
+  "title": "Matvey Safonov"
+ },
+ "Мартен Вандевордт": {
+  "file": "assets/players/marten-vandevordt.jpg",
+  "wiki": "https://en.wikipedia.org/wiki/Maarten_Vandevoordt",
+  "license": "",
+  "author": "",
+  "title": "Maarten Vandevoordt"
  }
 }

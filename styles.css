@@ -847,6 +847,7 @@ a.art__best:hover{background:rgba(245,196,81,.24)}
 }
 .crest--img img{width:100%;height:100%;object-fit:contain}
 .crest--sm{width:20px;height:20px;padding:1px}
+.crest--xs{display:inline-block;width:15px;height:15px;padding:0;margin-left:6px;vertical-align:-3px}
 .rating-team__name{display:flex;align-items:center;gap:8px}
 .rating-team__name span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:640px){
@@ -984,9 +985,10 @@ a.art__best:hover{background:rgba(245,196,81,.24)}
 }
 
 /* длинные подписи (MVP и т.п.) не должны вылезать за экран */
-.art__mvp-val{min-width:0;overflow-wrap:anywhere}
+.art__mvp-val{min-width:0;overflow-wrap:anywhere;white-space:nowrap;flex:0 0 auto}
 @media(max-width:640px){
-  .art__mvp-val{white-space:normal;line-height:1.35}
+  .art__mvp-val{white-space:nowrap;line-height:1.2;font-size:12.5px}
+  .art__mvp-name{overflow-wrap:anywhere}
 }
 
 /* =========================================================
@@ -1258,3 +1260,116 @@ a.art__best:hover{background:rgba(245,196,81,.24)}
 .cer-guest__img{width:100%;height:100%;object-fit:cover;object-position:50% 16%;display:block}
 .cer-guest__name{padding:9px 10px 0;font:700 13px var(--font);color:var(--text)}
 .cer-guest__role{padding:2px 10px 11px;font-size:11px;color:var(--gold)}
+
+/* ============================================================
+   Улучшения читаемости, мобильной версии и доступности
+   ============================================================ */
+
+/* мягкая прокрутка и аккуратные полосы прокрутки */
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+
+.tablewrap{scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-overflow-scrolling:touch}
+.tablewrap::-webkit-scrollbar{height:10px;width:10px}
+.tablewrap::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+.tablewrap::-webkit-scrollbar-track{background:transparent}
+
+/* длинные заголовки — по правилам переноса, а не «как получится» */
+h1,h2,h3,.pagehead h1,.cer-screen__title{text-wrap:balance}
+p,.pagehead__sub,.hint{text-wrap:pretty}
+
+/* заметный фокус для клавиатуры */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;border-radius:6px
+}
+
+/* ---- планшеты и телефоны: таблицы не «уезжают», первая колонка закреплена ---- */
+@media (max-width:900px){
+  table.data th:first-child,table.data td:first-child{
+    position:sticky;left:0;z-index:4;background:var(--panel);
+    box-shadow:8px 0 14px -12px rgba(0,0,0,.9)
+  }
+  table.data thead th:first-child{z-index:6;background:var(--panel2)}
+  table.data tbody tr:nth-child(even) td:first-child{background:var(--panel2)}
+  table.data tbody tr:hover td:first-child{background:var(--panel3)}
+  table.data th,table.data td{padding:10px 12px}
+  table.data{font-size:13px}
+}
+
+/* ---- каталог таблиц на телефоне: карточки вместо широкой таблицы ---- */
+@media (max-width:640px){
+  table.data--stack,table.data--stack thead,table.data--stack tbody,table.data--stack tr,table.data--stack td{
+    display:block;width:100%
+  }
+  table.data--stack{font-size:13.5px}
+  table.data--stack thead{display:none}
+  table.data--stack tr{
+    border:1px solid var(--line);border-radius:var(--radius-sm);
+    margin:0 0 8px;padding:10px 12px;background:var(--panel2)
+  }
+  table.data--stack tr:hover{background:var(--panel3)}
+  table.data--stack td{
+    border:0;padding:2px 0;display:flex;gap:10px;align-items:baseline;
+    white-space:normal;position:static !important;box-shadow:none
+  }
+  table.data--stack td::before{
+    content:attr(data-label);flex:0 0 92px;color:var(--muted);
+    font-size:11px;letter-spacing:.04em;text-transform:uppercase
+  }
+  table.data--stack td:first-child{
+    font-weight:600;font-size:14.5px;margin-bottom:4px;padding-bottom:6px;
+    border-bottom:1px solid var(--line-soft)
+  }
+  table.data--stack td:first-child::before{display:none}
+  table.data--stack td.num{text-align:left}
+  .tablewrap{overflow:visible}
+}
+
+/* ---- удобные касания и плотность на телефоне ---- */
+@media (max-width:640px){
+  .btn,.chip,.gbtn,.cer-nav,.side__link{min-height:42px}
+  .btn,.chip{display:inline-flex;align-items:center;justify-content:center}
+  .chips{gap:8px}
+  .panel__head h2{font-size:15px}
+  .pagehead h1{font-size:22px;line-height:1.25}
+  .cer-cta{font-size:14px}
+}
+
+/* ---- однообразные отступы между блоками ---- */
+.panel,.tcard,.cer-block{margin-bottom:14px}
+.side__link{transition:background .15s ease,color .15s ease}
+
+/* ---- липкая навигация по длинной странице церемонии ---- */
+.cer-subnav{
+  position:sticky;top:calc(var(--hdr) + 6px);z-index:6;
+  display:flex;gap:6px;overflow-x:auto;padding:6px;margin:0 0 16px;
+  background:color-mix(in srgb, var(--panel) 88%, transparent);
+  border:1px solid var(--line);border-radius:999px;
+  backdrop-filter:blur(10px);scrollbar-width:none
+}
+.cer-subnav::-webkit-scrollbar{display:none}
+.cer-subnav a{
+  flex:0 0 auto;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;
+  color:var(--text-dim);text-decoration:none;transition:background .15s ease,color .15s ease
+}
+.cer-subnav a:hover{background:var(--panel3);color:var(--text)}
+.cer-subnav a:active{background:var(--accent-soft);color:var(--accent)}
+@media (max-width:640px){
+  .cer-subnav{top:calc(var(--hdr) - 2px);padding:5px}
+  .cer-subnav a{padding:6px 12px;font-size:12.5px;min-height:36px;display:flex;align-items:center}
+}
+/* якоря не прячутся под шапкой */
+#cer-film,#cer-carpet,#cer-questions,#cer-stage,#cer-results{scroll-margin-top:calc(var(--hdr) + 64px)}
+
+/* постер видео приглушаем, чтобы кнопка «Смотреть церемонию» читалась */
+.cer-player{position:relative}
+.cer-player::after{
+  content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(120% 90% at 50% 42%, rgba(4,7,12,.55) 0%, rgba(4,7,12,.72) 60%, rgba(4,7,12,.86) 100%);
+  transition:opacity .25s ease
+}
+.cer-player.is-playing::after{opacity:0}
+.cer-player__play{z-index:3}
