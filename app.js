@@ -784,25 +784,29 @@
     return own.concat(cross);
   }
   // сливаем статьи из всех таблиц раздела: сортировка по туру, затем по «свежести» таблицы
-  function mergedArticles(pool) {
+  function mergedArticles(pool, sec) {
     const roundOf = (a) => {
       const m = String((a && (a.stage || a.title)) || '').match(/(\d+)\s*-?\s*й\s*тур/i);
       return m ? Number(m[1]) : 0;
     };
     const items = [];
     // материалы выбранного сезона показываем раньше архивных «за всю историю»
-    const ownRank = (a, tb) => (/все сезоны/i.test(tb.sec || '') ? 2
+    const cross = /все сезоны/i.test(sec || '');
+    const ownRank = (a, tb) => (/все сезоны/i.test(tb.sec || '')
+      ? (cross ? 0 : 2)
       : (String(a.season ?? tb.s ?? '') === String(S.season) ? 0 : 1));
+    // в «Новостях (все сезоны)» сначала аналитика, потом архив матчевых отчётов
+    const roundKey = cross ? ((a) => roundOf(a)) : ((a) => -roundOf(a));
     pool.forEach((tb, ti) => window.SSNews.articlesOf(tb).forEach((a, ri) => items.push({ a, ti, ri, rank: ownRank(a, tb) })));
     // порядок ленты: материалы сезона → свежие туры → архив «за всю историю»
-    items.sort((x, y) => (x.rank - y.rank) || (roundOf(y.a) - roundOf(x.a)) || (y.ti - x.ti) || (x.ri - y.ri));
+    items.sort((x, y) => (x.rank - y.rank) || (roundKey(x.a) - roundKey(y.a)) || (y.ti - x.ti) || (x.ri - y.ri));
     return items.map((x) => x.a);
   }
 
   function renderNewsSection(t, secArg) {
     const secName = secArg || (t ? t.sec : 'Новости');
     const pool = newsPool(secName);
-    const arts = mergedArticles(pool);
+    const arts = mergedArticles(pool, secName);
     const head = pool[0] || t;   // самая свежая таблица раздела
 
     // в этом сезоне материалов нет — берём свежие из другого сезона
@@ -947,7 +951,7 @@
     let siblings = arts;
     let nextArt = arts[idx + 1] || null;
     if (isNewsSec(t)) {
-      const merged = mergedArticles(newsPool(t.sec, t.g, t.s));
+      const merged = mergedArticles(newsPool(t.sec, t.g, t.s), t.sec);
       const pos = merged.findIndex((x) => x.id === a.id);
       if (pos >= 0) { siblings = merged; nextArt = merged[pos + 1] || merged[pos - 1] || null; }
     }
