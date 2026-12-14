@@ -316,6 +316,13 @@ abbr{text-decoration:none}
 .tcard__preview tr:last-child td{border-bottom:0}
 .tcard__foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 13px;border-top:1px solid var(--line-soft);font-size:12px;color:var(--muted)}
 .tcard__open{color:var(--accent);font-weight:600}
+.tcard__row--more{display:none}
+.tcard--expanded .tcard__row--more{display:table-row}
+.tcard__expand{
+  margin-left:auto;margin-right:10px;font:600 11.5px var(--mono);color:var(--accent);
+  background:var(--panel3);border:1px solid var(--accent-line);border-radius:7px;padding:3px 9px;cursor:pointer
+}
+.tcard__expand:hover{background:var(--panel2)}
 .tcard__scroll{display:none}
 @media (max-width:640px){
   .tcard__scroll{display:inline}

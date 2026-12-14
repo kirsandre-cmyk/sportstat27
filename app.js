@@ -692,14 +692,26 @@
     `;
   }
 
+  const CARD_ROWS = 60;   // до 60 строк карточка показывает таблицу целиком
+
+  // «Все N строк» — раскрываем прямо в карточке, без перехода на отдельную страницу
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.tcard__expand');
+    if (!btn) return;
+    e.preventDefault();
+    const card = btn.closest('.tcard');
+    const open = card.classList.toggle('tcard--expanded');
+    btn.textContent = open ? 'Свернуть' : btn.dataset.full;
+  });
+
   function tcard(t) {
     const rows = t.r.length;
     const cols = t.c.map((c, i) => ({ c, i }));
     const showCols = cols;                       // все колонки — ничего не скрываем
-    const previewRows = t.r.slice(0, 5);
+    const previewRows = t.r.slice(0, 400);       // и все строки: ничего не прячем за «Открыть»
     const preview = rows
       ? `<div class="tcard__preview"><table><thead><tr>${showCols.map(({ c }) => `<th class="${c[2] === 'n' ? 'num' : ''}">${esc(labelOf(c))}</th>`).join('')}</tr></thead>
-          <tbody>${previewRows.map((r) => `<tr>${showCols.map(({ c, i }) => `<td class="${c[2] === 'n' ? 'num' : ''}">${esc(fmt(r[i]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+          <tbody>${previewRows.map((r, ri) => `<tr class="${ri >= CARD_ROWS ? 'tcard__row--more' : ''}">${showCols.map(({ c, i }) => `<td class="${c[2] === 'n' ? 'num' : ''}">${esc(fmt(r[i]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
       : '';
     return `<div class="tcard ${rows ? '' : 'tcard--empty'}">
       <div class="tcard__head">
@@ -710,6 +722,7 @@
       ${preview}
       <div class="tcard__foot">
         <span>${TYPE_LABEL[t.ty] || t.ty}${t.u ? ' · ' + t.u : ''}<span class="tcard__scroll"> · ↔ прокрутите</span></span>
+        ${rows > CARD_ROWS ? `<button class="tcard__expand" type="button" data-full="Все ${rows} ${plural(rows, 'строка', 'строки', 'строк')}">Все ${rows} ${plural(rows, 'строка', 'строки', 'строк')}</button>` : ''}
         <a class="tcard__open" href="${urlTable(t.i)}">Открыть →</a>
       </div>
     </div>`;
