@@ -774,8 +774,14 @@
 
   // все новостные таблицы раздела в текущем сезоне (в data.json свежие — выше)
   function newsPool(sec, g = S.game, s = S.season) {
-    return S.data.tables.filter((x) => x.g === g && Number(x.s) === Number(s)
+    const own = S.data.tables.filter((x) => x.g === g && Number(x.s) === Number(s)
       && x.sec === sec && isNewsSec(x) && window.SSNews.articlesOf(x).length);
+    // материалы «за всю историю» показываем в ленте любого сезона
+    if (/\(все сезоны\)/i.test(sec || '')) return own;
+    const seen = new Set(own.map((x) => x.i));
+    const cross = S.data.tables.filter((x) => x.g === g && /^Новости \(все сезоны\)$/i.test(x.sec || '')
+      && isNewsSec(x) && !seen.has(x.i) && window.SSNews.articlesOf(x).length);
+    return own.concat(cross);
   }
   // сливаем статьи из всех таблиц раздела: сортировка по туру, затем по «свежести» таблицы
   function mergedArticles(pool) {
@@ -784,8 +790,12 @@
       return m ? Number(m[1]) : 0;
     };
     const items = [];
-    pool.forEach((tb, ti) => window.SSNews.articlesOf(tb).forEach((a, ri) => items.push({ a, ti, ri })));
-    items.sort((x, y) => roundOf(x.a) - roundOf(y.a) || (y.ti - x.ti) || (x.ri - y.ri));
+    // материалы выбранного сезона показываем раньше архивных «за всю историю»
+    const ownRank = (a, tb) => (/все сезоны/i.test(tb.sec || '') ? 2
+      : (String(a.season ?? tb.s ?? '') === String(S.season) ? 0 : 1));
+    pool.forEach((tb, ti) => window.SSNews.articlesOf(tb).forEach((a, ri) => items.push({ a, ti, ri, rank: ownRank(a, tb) })));
+    // порядок ленты: материалы сезона → свежие туры → архив «за всю историю»
+    items.sort((x, y) => (x.rank - y.rank) || (roundOf(y.a) - roundOf(x.a)) || (y.ti - x.ti) || (x.ri - y.ri));
     return items.map((x) => x.a);
   }
 
@@ -825,8 +835,8 @@
       return;
     }
 
-    const game = head ? head.g : S.game;
-    const season = head ? head.s : S.season;
+    const game = S.game;
+    const season = S.season;
     app.innerHTML = `
       ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[game], href: urlHome(game, season) },
         { label: 'Сезон ' + season, href: urlHome(game, season) }, { label: secName }])}
@@ -844,7 +854,7 @@
           </div>
         </div>
       </div>
-      <div class="newsfeed">${window.SSNews.listHTML(arts.slice().reverse())}</div>
+      <div class="newsfeed">${window.SSNews.listHTML(arts)}</div>
     `;
   }
 
