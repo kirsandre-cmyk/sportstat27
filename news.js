@@ -242,7 +242,11 @@
   }
 
   function finalize(a, t, i) {
-    const cv = cover(t.g, (a.title || '') + '|' + (a.home || '') + (a.away || ''), i);
+    // у матчевых отчётов обложка привязана к паре команд, у аналитики — чередуется по номеру,
+    // иначе соседние лонгриды получают одну и ту же фотографию
+    const cv = (a.home || a.away)
+      ? cover(t.g, (a.title || '') + '|' + (a.home || '') + (a.away || ''), i)
+      : (COVERS[t.g] || COVERS.fc27)[i % (COVERS[t.g] || COVERS.fc27).length];
     a.cover = cv;
     a.game = t.g;
     a.season = a.season || t.s;
