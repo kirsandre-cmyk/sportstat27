@@ -300,6 +300,7 @@
     else if (view === 'awards') renderAwards();
     else if (view === 'data') renderData();
 
+    markScrollableTables();
     document.title = 'СпортСтат 27 — открытая статистика EA FC 27 · NHL 27 · NBA 2K27';
     document.body.classList.remove('drawer-open');
     $('#scrim').hidden = true;
@@ -694,10 +695,11 @@
   function tcard(t) {
     const rows = t.r.length;
     const cols = t.c.map((c, i) => ({ c, i }));
-    const showCols = cols.slice(0, 6);
+    const showCols = cols;                       // все колонки — ничего не скрываем
+    const previewRows = t.r.slice(0, 5);
     const preview = rows
       ? `<div class="tcard__preview"><table><thead><tr>${showCols.map(({ c }) => `<th class="${c[2] === 'n' ? 'num' : ''}">${esc(labelOf(c))}</th>`).join('')}</tr></thead>
-          <tbody>${t.r.slice(0, 3).map((r) => `<tr>${showCols.map(({ c, i }) => `<td class="${c[2] === 'n' ? 'num' : ''}">${esc(fmt(r[i]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+          <tbody>${previewRows.map((r) => `<tr>${showCols.map(({ c, i }) => `<td class="${c[2] === 'n' ? 'num' : ''}">${esc(fmt(r[i]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
       : '';
     return `<div class="tcard ${rows ? '' : 'tcard--empty'}">
       <div class="tcard__head">
@@ -707,7 +709,7 @@
       </div>
       ${preview}
       <div class="tcard__foot">
-        <span>${TYPE_LABEL[t.ty] || t.ty}${t.u ? ' · ' + t.u : ''}</span>
+        <span>${TYPE_LABEL[t.ty] || t.ty}${t.u ? ' · ' + t.u : ''}<span class="tcard__scroll"> · ↔ прокрутите</span></span>
         <a class="tcard__open" href="${urlTable(t.i)}">Открыть →</a>
       </div>
     </div>`;
@@ -1148,6 +1150,18 @@
       <button class="btn" id="moreRows" type="button">Показать ещё ${Math.min(400, rows.length - show.length)} из ${rows.length - show.length}</button>
     </div>` : ''}`;
   }
+
+  // таблицы, которые не влезли в контейнер: помечаем, чтобы на телефоне показать подсказку о прокрутке
+  function markScrollableTables() {
+    document.querySelectorAll('.tablewrap').forEach((w) => {
+      const over = w.scrollWidth - w.clientWidth > 2;
+      w.classList.toggle('is-scrollable', over && window.innerWidth <= 900);
+    });
+  }
+  window.addEventListener('resize', () => {
+    clearTimeout(markScrollableTables._t);
+    markScrollableTables._t = setTimeout(markScrollableTables, 200);
+  });
 
   /* ---------------- клубные эмблемы ---------------- */
   const COLOR_EMOJI = /[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF}\uFE0F\u200D\u20E3]/gu;
