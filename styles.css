@@ -594,6 +594,8 @@ table.data tfoot td{background:var(--panel2);border-top:1px solid var(--line);fo
 .newscard__score b{font-family:var(--mono);font-size:14px;background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.4);color:#a5f3fc;padding:1px 6px;border-radius:6px}
 .newscard__body{display:flex;flex-direction:column;gap:7px;padding:13px 15px 15px;min-width:0}
 .newscard__kicker{font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--accent);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.newscard__star{display:inline-flex;align-self:flex-start;gap:4px;padding:2px 8px;border-radius:999px;background:linear-gradient(90deg,rgba(255,196,0,.22),rgba(255,196,0,.08));border:1px solid rgba(255,196,0,.45);color:#ffd23f;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:2px 0 6px}
+.art__star{display:inline-block;padding:3px 10px;border-radius:999px;background:linear-gradient(90deg,rgba(255,196,0,.22),rgba(255,196,0,.08));border:1px solid rgba(255,196,0,.45);color:#ffd23f;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
 .newscard__title{font-size:15.5px;font-weight:700;line-height:1.32;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .newscard__excerpt{font-size:12.8px;line-height:1.55;color:var(--text-dim);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .newscard__meta{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--muted);margin-top:2px}

@@ -111,6 +111,22 @@
   };
 
   /* ---------------- загрузка ---------------- */
+  // ★ Матч тура: пары команд из «Лучших матчей», помеченные звёздочкой
+  function registerRoundStars(d) {
+    if (!window.SSNews || !window.SSNews.setRoundStars) return;
+    const pairs = [];
+    (d.tables || []).forEach((t) => {
+      if (t.sec !== 'Лучшие матчи' || !t.c || !t.r) return;
+      const keys = t.c.map((c) => c[0]);
+      const ih = keys.indexOf('homeTeam'), ia = keys.indexOf('awayTeam'), inote = keys.indexOf('note');
+      if (ih < 0 || ia < 0 || inote < 0) return;
+      t.r.forEach((row) => {
+        if (String(row[inote] || '').indexOf('★') === 0) pairs.push([row[ih], row[ia]]);
+      });
+    });
+    window.SSNews.setRoundStars(pairs);
+  }
+
   function boot(d) {
     if (window.SSRu) d = window.SSRu.localize(d);
     S.data = d;
@@ -118,6 +134,7 @@
     window.SS_LOGOS = d.logos || {};
     window.SS_GOALS = d.goals || [];
     buildIndex();
+    registerRoundStars(d);
     if (!S.season) S.season = defaultSeason(S.game);
     window.addEventListener('hashchange', route);
     route();
@@ -951,10 +968,15 @@
     // «ещё материалы» — по всей ленте раздела, а не только по своей таблице
     let siblings = arts;
     let nextArt = arts[idx + 1] || null;
+    let prevArt = arts[idx - 1] || null;
     if (isNewsSec(t)) {
       const merged = mergedArticles(newsPool(t.sec, t.g, t.s), t.sec);
       const pos = merged.findIndex((x) => x.id === a.id);
-      if (pos >= 0) { siblings = merged; nextArt = merged[pos + 1] || merged[pos - 1] || null; }
+      if (pos >= 0) {
+        siblings = merged;
+        nextArt = merged[pos + 1] || null;
+        prevArt = merged[pos - 1] || null;
+      }
     }
     app.innerHTML = `
       ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[t.g], href: urlHome(t.g, t.s) },
@@ -967,6 +989,7 @@
         tableUrl: urlTable(t.i) + '?raw=1',
         siblings,
         next: nextArt,
+        prev: prevArt,
       })}
     `;
     const share = $('#artShare');

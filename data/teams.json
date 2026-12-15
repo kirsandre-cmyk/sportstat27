@@ -1,0 +1,3675 @@
+{
+ "teams": [
+  {
+   "en": "1. FC Heidenheim",
+   "ru": "1. Фк Хеиденхеим",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "1. FC Kaiserslautern",
+   "ru": "1. Фк Каисерслаутерн",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "1. FC Köln",
+   "ru": "1. Фк Келн",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "1. FC Magdeburg",
+   "ru": "1. Фк Магдебург",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "1. FC Nürnberg",
+   "ru": "1. Фк Нурнберг",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "1. FC Saarbrücken",
+   "ru": "1. Фк Саарбрукен",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "1. FC Union Berlin",
+   "ru": "Унион Берлин",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "1. FSV Mainz 05",
+   "ru": "Майнц",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "AaB",
+   "ru": "Ольборг",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Aberdeen",
+   "ru": "Абердеен",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "AC Milan",
+   "ru": "Милан",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Accrington Stanley",
+   "ru": "Акрингтон Станлеи",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "ACF Fiorentina",
+   "ru": "Фиорентина",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Adana Demirspor",
+   "ru": "Адана Демирспор",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "AEK Athens",
+   "ru": "АЕК Афины",
+   "flag": "🇬🇷",
+   "aliases": []
+  },
+  {
+   "en": "AFC Bournemouth",
+   "ru": "Борнмут",
+   "flag": "🇬🇧",
+   "aliases": []
+  },
+  {
+   "en": "AFC Wimbledon",
+   "ru": "Афк Вимбледон",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "AGF",
+   "ru": "Орхус",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Ajax",
+   "ru": "Аякс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Al Ahli",
+   "ru": "Аль-Ахли",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Al Ain",
+   "ru": "Ал Аин",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Al Akhdoud",
+   "ru": "Ал Ахдоуд",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Al Ettifaq",
+   "ru": "Аль-Иттифак",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Al Fateh",
+   "ru": "Ал Фатех",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Al Fayha",
+   "ru": "Ал Фаиха",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Al Hilal",
+   "ru": "Аль-Хиляль",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Al Khaleej",
+   "ru": "Аль-Халидж",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Al Kholood",
+   "ru": "Аль-Холуд",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Al Nassr",
+   "ru": "Аль-Наср",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Al Orobah",
+   "ru": "Аль-Оруба",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Al Qadsiah",
+   "ru": "Аль-Кадисия",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Al Raed",
+   "ru": "Ал Раед",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Al Riyadh",
+   "ru": "Ал Риядх",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Al Shabab",
+   "ru": "Ал Шабаб",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Al Taawoun",
+   "ru": "Ал Таавоун",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Al Wehda",
+   "ru": "Аль-Вахда",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Al-Ittihad",
+   "ru": "Ал-Итихад",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Alanyaspor",
+   "ru": "Аланьяспор",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Alavés",
+   "ru": "Алавес",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Albacete",
+   "ru": "Албакете",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Alemannia Aachen",
+   "ru": "Алеманиа Аачен",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Almere City",
+   "ru": "Алмере Сити",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Almería",
+   "ru": "Алмериа",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Altach",
+   "ru": "Алтач",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Anderlecht",
+   "ru": "Андерлехт",
+   "flag": "🇧🇪",
+   "aliases": []
+  },
+  {
+   "en": "Andorra",
+   "ru": "Андора",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Angers",
+   "ru": "Ангерс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Annecy",
+   "ru": "Анеки",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Antalyaspor",
+   "ru": "Антальяспор",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Antwerp",
+   "ru": "Антверп",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Arezzo",
+   "ru": "Арезо",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Argentinos Juniors",
+   "ru": "Архентинос Хуниорс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Arminia Bielefeld",
+   "ru": "Арминиа Биелефелд",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Arouca",
+   "ru": "Ароука",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Arsenal",
+   "ru": "Арсенал",
+   "flag": "🇬🇧",
+   "aliases": []
+  },
+  {
+   "en": "AS Monaco",
+   "ru": "Монако",
+   "flag": "🇫🇷",
+   "aliases": []
+  },
+  {
+   "en": "AS Roma",
+   "ru": "Рома",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Ascoli",
+   "ru": "Асколи",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Aston Villa",
+   "ru": "Астон Вилла",
+   "flag": "🇬🇧",
+   "aliases": []
+  },
+  {
+   "en": "Atalanta",
+   "ru": "Аталанта",
+   "flag": "🇮🇹",
+   "aliases": [
+    "Bergamo Calcio"
+   ]
+  },
+  {
+   "en": "Athletic Bilbao",
+   "ru": "Атлетик Бильбао",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "Athletic Club",
+   "ru": "Атлетик Бильбао",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "Atlanta Hawks",
+   "ru": "Атланта Хоукс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Atlanta United",
+   "ru": "Атланта Юнайтед",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Atlético de Madrid",
+   "ru": "Атлетико Мадрид",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "Atlético Madrid",
+   "ru": "Атлетико Мадрид",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "Atlético Tucumán",
+   "ru": "Атлетико Тукуман",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Augsburg",
+   "ru": "Аугсбург",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "Austin FC",
+   "ru": "Остин",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Austria Klagenfurt",
+   "ru": "Аустриа Клагенфурт",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Austria Wien",
+   "ru": "Аустриа Виен",
+   "flag": "🇦🇹",
+   "aliases": []
+  },
+  {
+   "en": "Auxerre",
+   "ru": "Ауксере",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Avellino",
+   "ru": "Авелино",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "AVS",
+   "ru": "Авс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "AZ",
+   "ru": "АЗ Алкмар",
+   "flag": "🇳🇱",
+   "aliases": []
+  },
+  {
+   "en": "AZ Alkmaar",
+   "ru": "АЗ Алкмар",
+   "flag": "🇳🇱",
+   "aliases": []
+  },
+  {
+   "en": "Banfield",
+   "ru": "Банфилд",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Barcelona",
+   "ru": "Барселона",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "Barnet",
+   "ru": "Барнет",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Barnsley",
+   "ru": "Барнслеи",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Barracas Central",
+   "ru": "Барракас Сентраль",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Basel",
+   "ru": "Базель",
+   "flag": "🇨🇭",
+   "aliases": []
+  },
+  {
+   "en": "Bayer 04 Leverkusen",
+   "ru": "Байер Леверкузен",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "Bayer Leverkusen",
+   "ru": "Байер Леверкузен",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "Bayern Munich",
+   "ru": "Бавария",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "Başakşehir",
+   "ru": "Башакшехир",
+   "flag": "🇹🇷",
+   "aliases": []
+  },
+  {
+   "en": "Beerschot",
+   "ru": "Беерщот",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Belgrano",
+   "ru": "Бельграно",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Benevento",
+   "ru": "Беневенто",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Benfica",
+   "ru": "Бенфика",
+   "flag": "🇵🇹",
+   "aliases": []
+  },
+  {
+   "en": "Bergamo Calcio",
+   "ru": "Аталанта",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Beşiktaş",
+   "ru": "Бешикташ",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Birmingham City",
+   "ru": "Бирмингам Кити",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Blackburn Rovers",
+   "ru": "Блэкберн Роверс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Blackpool",
+   "ru": "Блакпоол",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Blau-Weiß Linz",
+   "ru": "Блау-Веиß Линз",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Boavista",
+   "ru": "Боавишта",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Boca Juniors",
+   "ru": "Бока Хуниорс",
+   "flag": "🇦🇷",
+   "aliases": []
+  },
+  {
+   "en": "Bodrum FK",
+   "ru": "Бодрум Фк",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Bodø/Glimt",
+   "ru": "Будё-Глимт",
+   "flag": "🇳🇴",
+   "aliases": []
+  },
+  {
+   "en": "Bologna",
+   "ru": "Болонья",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Bologna FC",
+   "ru": "Болонья",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Bolton Wanderers",
+   "ru": "Болтон Вандерерс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Borussia Dortmund",
+   "ru": "Боруссия Дортмунд",
+   "flag": "🇩🇪",
+   "aliases": [
+    "Dortmund"
+   ]
+  },
+  {
+   "en": "Borussia Mönchengladbach",
+   "ru": "Боруссия Мёнхенгладбах",
+   "flag": "🇩🇪",
+   "aliases": [
+    "M'gladbach",
+    "Gladbach"
+   ]
+  },
+  {
+   "en": "Boston",
+   "ru": "Бостон",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Boston Celtics",
+   "ru": "Бостон Селтикс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Boulogne",
+   "ru": "Булонь",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Bournemouth",
+   "ru": "Борнмут",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Bradford City",
+   "ru": "Брадфорд Кити",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Braga",
+   "ru": "Брага",
+   "flag": "🇵🇹",
+   "aliases": []
+  },
+  {
+   "en": "Brann",
+   "ru": "Бран",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Breda",
+   "ru": "Бреда",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Brentford",
+   "ru": "Брентфорд",
+   "flag": "🇬🇧",
+   "aliases": []
+  },
+  {
+   "en": "Brest",
+   "ru": "Брест",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Brighton & Hove Albion",
+   "ru": "Бригтон & Хове Албион",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Bristol City",
+   "ru": "Бристоль Сити",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Bristol Rovers",
+   "ru": "Бристол Роверс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Bromley",
+   "ru": "Бромлеи",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Brooklyn Nets",
+   "ru": "Бруклин Нетс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Bruk-Bet Termalica",
+   "ru": "Брук-Бет Термалика",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Brøndby",
+   "ru": "Брёндбю",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Burgos",
+   "ru": "Бургос",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Burnley",
+   "ru": "Бёрнли",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Burton Albion",
+   "ru": "Буртон Албион",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Cagliari",
+   "ru": "Кальяри",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Cambridge United",
+   "ru": "Камбридге Унитед",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Cardiff City",
+   "ru": "Кардифф",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Carrarese",
+   "ru": "Каррарезе",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Casa Pia",
+   "ru": "Каза Пия",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Castellón",
+   "ru": "Кастелон",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Catanzaro",
+   "ru": "Катанзаро",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Celta",
+   "ru": "Сельта",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "Celta Fortuna",
+   "ru": "Келта Фортуна",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Celta Vigo",
+   "ru": "Келта Виго",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "Celtic",
+   "ru": "Селтик",
+   "flag": "🏴",
+   "aliases": []
+  },
+  {
+   "en": "Central Córdoba",
+   "ru": "Сентраль Кордова",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Cercle Brugge",
+   "ru": "Керкле Бруге",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Cesena",
+   "ru": "Кесена",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Ceuta",
+   "ru": "Кеута",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "CF Montréal",
+   "ru": "Монреаль",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Charleroi",
+   "ru": "Чарлерои",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Charlotte FC",
+   "ru": "Шарлотт",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Charlotte Hornets",
+   "ru": "Шарлотт Хорнетс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Charlton Athletic",
+   "ru": "Чарлтон Атлетик",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Chelsea",
+   "ru": "Челси",
+   "flag": "🇬🇧",
+   "aliases": []
+  },
+  {
+   "en": "Cheltenham Town",
+   "ru": "Челтенхам Товн",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Chesterfield",
+   "ru": "Честерфиелд",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Chicago Bulls",
+   "ru": "Чикаго Буллз",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Chicago Fire",
+   "ru": "Чикаго Файр",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Clermont",
+   "ru": "Клермонт",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Cleveland Cavaliers",
+   "ru": "Кливленд Кавальерс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Club Brugge",
+   "ru": "Брюгге",
+   "flag": "🇧🇪",
+   "aliases": []
+  },
+  {
+   "en": "Colchester United",
+   "ru": "Колчестер Унитед",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Colorado Rapids",
+   "ru": "Колорадо Рэпидз",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Columbus Crew",
+   "ru": "Коламбус Крю",
+   "flag": "🇺🇸",
+   "aliases": []
+  },
+  {
+   "en": "Como",
+   "ru": "Комо",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Como 1907",
+   "ru": "Комо",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Copenhagen",
+   "ru": "Копенгаген",
+   "flag": "🇩🇰",
+   "aliases": []
+  },
+  {
+   "en": "Coventry City",
+   "ru": "Ковентри Кити",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Crawley Town",
+   "ru": "Кравлеи Товн",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Cremonese",
+   "ru": "Кремонезе",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Crewe Alexandra",
+   "ru": "Креве Александра",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Crystal Palace",
+   "ru": "Кристал Пэлас",
+   "flag": "🇬🇧",
+   "aliases": []
+  },
+  {
+   "en": "Cádiz",
+   "ru": "Кадиз",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Córdoba",
+   "ru": "Кордоба",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Dallas Mavericks",
+   "ru": "Даллас Маверикс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Damac",
+   "ru": "Дамак",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Darmstadt 98",
+   "ru": "Дармштадт 98",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "DC United",
+   "ru": "Ди Си Юнайтед",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Defensa y Justicia",
+   "ru": "Дефенса и Хустисия",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Dender",
+   "ru": "Дендер",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Denver Nuggets",
+   "ru": "Денвер Наггетс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Deportivo A Coruña",
+   "ru": "Депортиво А Коруна",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Derby County",
+   "ru": "Дерби Каунти",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Detroit Pistons",
+   "ru": "Детройт Пистонс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Dijon",
+   "ru": "Дийон",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Dinamo Kiev",
+   "ru": "Динамо Киев",
+   "flag": "🇺🇦",
+   "aliases": []
+  },
+  {
+   "en": "Dinamo Zagreb",
+   "ru": "Динамо Загреб",
+   "flag": "🇭🇷",
+   "aliases": []
+  },
+  {
+   "en": "Doncaster Rovers",
+   "ru": "Донкастер Роверс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Dundee",
+   "ru": "Дундее",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Dundee United",
+   "ru": "Дундее Унитед",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Dunkerque",
+   "ru": "Дункеркве",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Dynamo Dresden",
+   "ru": "Динамо Дресден",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Eibar",
+   "ru": "Еибар",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Eintracht Braunschweig",
+   "ru": "Айнтрахт Брауншвейг",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Eintracht Frankfurt",
+   "ru": "Айнтрахт Франкфурт",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "Elche",
+   "ru": "Елче",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Eldense",
+   "ru": "Елденсе",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Empoli",
+   "ru": "Эмполи",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Energie Cottbus",
+   "ru": "Енергие Котбус",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Espanyol",
+   "ru": "Эспаньол",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Estoril",
+   "ru": "Эшторил",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Estrela Amadora",
+   "ru": "Естрела Амадора",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Estudiantes",
+   "ru": "Эстудиантес",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Everton",
+   "ru": "Эвертон",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Exeter City",
+   "ru": "Ексетер Кити",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Eyüpspor",
+   "ru": "Эюпспор",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "F.C. København",
+   "ru": "Копенгаген",
+   "flag": "🇩🇰",
+   "aliases": []
+  },
+  {
+   "en": "Famalicão",
+   "ru": "Фамаликао",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Farense",
+   "ru": "Фаренсе",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "FC Augsburg",
+   "ru": "Аугсбург",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "FC Barcelona",
+   "ru": "Барселона",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "FC Basel 1893",
+   "ru": "Базель",
+   "flag": "🇨🇭",
+   "aliases": []
+  },
+  {
+   "en": "FC Bayern Munich",
+   "ru": "Бавария",
+   "flag": "🇩🇪",
+   "aliases": [
+    "FC Bayern München",
+    "Bayern Munich",
+    "Bayern München"
+   ]
+  },
+  {
+   "en": "FC Bayern München",
+   "ru": "Бавария",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "FC Cincinnati",
+   "ru": "ФК Цинциннати",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "FC Dallas",
+   "ru": "ФК Даллас",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "FC Ingolstadt",
+   "ru": "Инголстадт",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "FC Nordsjælland",
+   "ru": "Норшелланн",
+   "flag": "🇩🇰",
+   "aliases": []
+  },
+  {
+   "en": "FC Porto",
+   "ru": "Порту",
+   "flag": "🇵🇹",
+   "aliases": []
+  },
+  {
+   "en": "FC Schalke 04",
+   "ru": "Шальке 04",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "FC St. Pauli",
+   "ru": "Санкт-Паули",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Fenerbahçe",
+   "ru": "Фенербахче",
+   "flag": "🇹🇷",
+   "aliases": []
+  },
+  {
+   "en": "Feyenoord",
+   "ru": "Фейеноорд",
+   "flag": "🇳🇱",
+   "aliases": []
+  },
+  {
+   "en": "Fiorentina",
+   "ru": "Фиорентина",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "FK Bodø/Glimt",
+   "ru": "Будё-Глимт",
+   "flag": "🇳🇴",
+   "aliases": []
+  },
+  {
+   "en": "Fleetwood Town",
+   "ru": "Флеетвоод Товн",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Fortuna Düsseldorf",
+   "ru": "Фортуна Дуселдорф",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Fortuna Köln",
+   "ru": "Фортуна Келн",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Fortuna Sittard",
+   "ru": "Фортуна Ситард",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Frankfurt",
+   "ru": "Айнтрахт Франкфурт",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "Fredrikstad",
+   "ru": "Фредрикстад",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Frosinone",
+   "ru": "Фрозиноне",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Fulham",
+   "ru": "Фулхэм",
+   "flag": "🇬🇧",
+   "aliases": []
+  },
+  {
+   "en": "Galatasaray",
+   "ru": "Галатасарай",
+   "flag": "🇹🇷",
+   "aliases": []
+  },
+  {
+   "en": "Gaziantep",
+   "ru": "Газиантеп",
+   "flag": "🇹🇷",
+   "aliases": []
+  },
+  {
+   "en": "Gaziantep FK",
+   "ru": "Газиантеп Фк",
+   "flag": "🇹🇷",
+   "aliases": []
+  },
+  {
+   "en": "Genk",
+   "ru": "Генк",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Genoa",
+   "ru": "Дженоа",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Genoa CFC",
+   "ru": "Дженоа",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Gent",
+   "ru": "Гент",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Getafe",
+   "ru": "Хетафе",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "Getafe CF",
+   "ru": "Хетафе",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "Gil Vicente",
+   "ru": "Жил Висенте",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Gillingham",
+   "ru": "Гилингам",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Gimnasia",
+   "ru": "Химнасия",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Girona",
+   "ru": "Жирона",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "Girona FC",
+   "ru": "Жирона",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "GKS Katowice",
+   "ru": "Гкс Катовике",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Go Ahead Eagles",
+   "ru": "Гоу Эхед Иглз",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Godoy Cruz",
+   "ru": "Годой Крус",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Golden State Warriors",
+   "ru": "Голден Стэйт Уорриорз",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Granada",
+   "ru": "Гранада",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Grasshoppers",
+   "ru": "Грасшоперс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Grenoble",
+   "ru": "Гренобле",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Greuther Fürth",
+   "ru": "Греутер Фурт",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Grimsby Town",
+   "ru": "Гримсби Товн",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Groningen",
+   "ru": "Гронинген",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Guingamp",
+   "ru": "Генгам",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Górnik Zabrze",
+   "ru": "Горник Забрзе",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Hamburger SV",
+   "ru": "Хамбургер Св",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "HamKam",
+   "ru": "Хамкам",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Hannover 96",
+   "ru": "Ганновер 96",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Hansa Rostock",
+   "ru": "Ганза Росток",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Hartberg",
+   "ru": "Хартберг",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Hatayspor",
+   "ru": "Хатаиспор",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Haugesund",
+   "ru": "Хаугесунд",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Hearts",
+   "ru": "Хеартс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Heerenveen",
+   "ru": "Хееренвеен",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Hellas Verona",
+   "ru": "Верона",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Heracles",
+   "ru": "Хераклес",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Hertha BSC",
+   "ru": "Херта Бск",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Hibernian",
+   "ru": "Хиберниан",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Holstein Kiel",
+   "ru": "Хольштайн Киль",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "Houston Dynamo",
+   "ru": "Хьюстон Динамо",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Houston Rockets",
+   "ru": "Хьюстон Рокетс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Huddersfield Town",
+   "ru": "Худерсфиелд Товн",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Hull City",
+   "ru": "Халл Сити",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Huracán",
+   "ru": "Уракан",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Independiente",
+   "ru": "Индепендьенте",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Indiana Pacers",
+   "ru": "Индиана Пэйсерс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Instituto",
+   "ru": "Институто",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Inter",
+   "ru": "Интер",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Inter Miami",
+   "ru": "Интер Майами",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Inter Milan",
+   "ru": "Интер",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Internazionale",
+   "ru": "",
+   "flag": "",
+   "aliases": [
+    "Inter",
+    "Inter Milan"
+   ]
+  },
+  {
+   "en": "Ipswich Town",
+   "ru": "Ипсвич Товн",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Jagiellonia",
+   "ru": "Ягеллония",
+   "flag": "🇵🇱",
+   "aliases": []
+  },
+  {
+   "en": "Jahn Regensburg",
+   "ru": "Йахн Регенсбург",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Juve Stabia",
+   "ru": "Юве Стабия",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Juventus",
+   "ru": "Ювентус",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Juventus FC",
+   "ru": "Ювентус",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Karlsruher SC",
+   "ru": "Карлсруэ",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Kasımpaşa",
+   "ru": "Касимпаша",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Kayserispor",
+   "ru": "Каисериспор",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "KFUM",
+   "ru": "Кфум",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Kiel",
+   "ru": "Киел",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "Kilmarnock",
+   "ru": "Килмарнок",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Konyaspor",
+   "ru": "Коньяспор",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Korona Kielce",
+   "ru": "Корона Киелке",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Kortrijk",
+   "ru": "Кортрийк",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Kristiansund",
+   "ru": "Кристиансунд",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "LA Clippers",
+   "ru": "Лос-Анджелес Клипперс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "LA Galaxy",
+   "ru": "Лос-Анджелес Гэлакси",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "LAFC",
+   "ru": "Лос-Анджелес",
+   "flag": "🇺🇸",
+   "aliases": [
+    "Los Angeles FC"
+   ]
+  },
+  {
+   "en": "Lanús",
+   "ru": "Ланус",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Las Palmas",
+   "ru": "Лас-Пальмас",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "LASK",
+   "ru": "Ласк",
+   "flag": "🇦🇹",
+   "aliases": []
+  },
+  {
+   "en": "Lausanne-Sport",
+   "ru": "Лаусане-Спорт",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Laval",
+   "ru": "Лавал",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Lazio",
+   "ru": "Лацио",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Le Havre",
+   "ru": "Гавр",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Le Mans",
+   "ru": "Ле Манс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Lecce",
+   "ru": "Лечче",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Lech Poznań",
+   "ru": "Леч Познан",
+   "flag": "🇵🇱",
+   "aliases": []
+  },
+  {
+   "en": "Lechia Gdańsk",
+   "ru": "Лечиа Гданск",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Leeds United",
+   "ru": "Леедс Унитед",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Leganés",
+   "ru": "Леганес",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Legia Warsaw",
+   "ru": "Легиа Варсав",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Leicester City",
+   "ru": "Лестер Сити",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Lens",
+   "ru": "Ленс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Levante",
+   "ru": "Леванте",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Leverkusen",
+   "ru": "Байер Леверкузен",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "Leyton Orient",
+   "ru": "Леитон Ориент",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Lille",
+   "ru": "Лилль",
+   "flag": "🇫🇷",
+   "aliases": []
+  },
+  {
+   "en": "Lillestrøm",
+   "ru": "Лилестром",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Lincoln City",
+   "ru": "Линколн Кити",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Liverpool",
+   "ru": "Ливерпуль",
+   "flag": "🇬🇧",
+   "aliases": []
+  },
+  {
+   "en": "Lombardia FC",
+   "ru": "Ломбардия",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Lorient",
+   "ru": "Лориент",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Los Angeles Clippers",
+   "ru": "Лос Ангелес Клиперс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Los Angeles Lakers",
+   "ru": "Лос-Анджелес Лейкерс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "LOSC",
+   "ru": "Лилль",
+   "flag": "🇫🇷",
+   "aliases": []
+  },
+  {
+   "en": "Lugano",
+   "ru": "Лугано",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Luton Town",
+   "ru": "Лутон Товн",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Luzern",
+   "ru": "Лузерн",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Lyngby",
+   "ru": "Лингби",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Lyon",
+   "ru": "Лён",
+   "flag": "🇫🇷",
+   "aliases": []
+  },
+  {
+   "en": "M'gladbach",
+   "ru": "Боруссия Мёнхенгладбах",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "Mainz 05",
+   "ru": "Майнц",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "Mallorca",
+   "ru": "Мальорка",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Man Utd",
+   "ru": "Манчестер Юнайтед",
+   "flag": "🇬🇧",
+   "aliases": []
+  },
+  {
+   "en": "Manchester City",
+   "ru": "Манчестер Сити",
+   "flag": "🇬🇧",
+   "aliases": [
+    "Man City"
+   ]
+  },
+  {
+   "en": "Manchester United",
+   "ru": "Манчестер Юнайтед",
+   "flag": "🇬🇧",
+   "aliases": [
+    "Man United",
+    "Man Utd"
+   ]
+  },
+  {
+   "en": "Mansfield Town",
+   "ru": "Мансфиелд Товн",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Mantova",
+   "ru": "Мантова",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Marseille",
+   "ru": "Марсель",
+   "flag": "🇫🇷",
+   "aliases": []
+  },
+  {
+   "en": "Mechelen",
+   "ru": "Мечелен",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Memphis Grizzlies",
+   "ru": "Мемфис Гриззлис",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Metz",
+   "ru": "Метз",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Miami Heat",
+   "ru": "Майами Хит",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Middlesbrough",
+   "ru": "Мидлсбро",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Midtjylland",
+   "ru": "Мидтйиланд",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Milan",
+   "ru": "Милан",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Milano",
+   "ru": "Милано",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Milano FC",
+   "ru": "Милан",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Millwall",
+   "ru": "Миллуолл",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Milton Keynes Dons",
+   "ru": "Милтон Кеинес Донс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Milwaukee Bucks",
+   "ru": "Милуоки Бакс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Minnesota Timberwolves",
+   "ru": "Миннесота Тимбервулвз",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Minnesota United",
+   "ru": "Миннесота Юнайтед",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Modena",
+   "ru": "Модена",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Molde",
+   "ru": "Мольде",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Monaco",
+   "ru": "Монако",
+   "flag": "🇫🇷",
+   "aliases": []
+  },
+  {
+   "en": "Montpellier",
+   "ru": "Монтпелиер",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Monza",
+   "ru": "Монца",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Moreirense",
+   "ru": "Морейренсе",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Motherwell",
+   "ru": "Мотервел",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Motor Lublin",
+   "ru": "Мотор Лублин",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "MSV Duisburg",
+   "ru": "Дуйсбург",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Málaga",
+   "ru": "Малага",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Nacional",
+   "ru": "Насьональ",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Nancy",
+   "ru": "Нанки",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Nantes",
+   "ru": "Нант",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Napoli",
+   "ru": "Наполи",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Nashville SC",
+   "ru": "Нэшвилл",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "NEC Nijmegen",
+   "ru": "НЕК Неймеген",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "New England Revolution",
+   "ru": "Нью-Инглэнд Революшн",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "New Orleans Pelicans",
+   "ru": "Нью-Орлеан Пеликанс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "New York Knicks",
+   "ru": "Нью-Йорк Никс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "New York Red Bulls",
+   "ru": "Нью-Йорк Ред Буллз",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Newcastle",
+   "ru": "Ньюкасл",
+   "flag": "🇬🇧",
+   "aliases": []
+  },
+  {
+   "en": "Newcastle United",
+   "ru": "Ньюкасл",
+   "flag": "🇬🇧",
+   "aliases": []
+  },
+  {
+   "en": "Newcastle Utd",
+   "ru": "Ньюкасл",
+   "flag": "🇬🇧",
+   "aliases": []
+  },
+  {
+   "en": "Newell's Old Boys",
+   "ru": "Ньюэллс Олд Бойз",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Newport County",
+   "ru": "Невпорт Коунти",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Nice",
+   "ru": "Ницца",
+   "flag": "🇫🇷",
+   "aliases": []
+  },
+  {
+   "en": "Nordsjælland",
+   "ru": "Норшелланн",
+   "flag": "🇩🇰",
+   "aliases": []
+  },
+  {
+   "en": "Northampton Town",
+   "ru": "Нортамптон Товн",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Norwich City",
+   "ru": "Норвич Сити",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Nottingham Forest",
+   "ru": "Ноттингем Форест",
+   "flag": "",
+   "aliases": [
+    "Nott'm Forest"
+   ]
+  },
+  {
+   "en": "Notts County",
+   "ru": "Нотс Коунти",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "NYCFC",
+   "ru": "Нью-Йорк Сити",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Odd",
+   "ru": "Од",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "OGC Nice",
+   "ru": "Ницца",
+   "flag": "🇫🇷",
+   "aliases": []
+  },
+  {
+   "en": "OH Leuven",
+   "ru": "Ох Леувен",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Oklahoma City Thunder",
+   "ru": "Оклахома-Сити Тандер",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "OL",
+   "ru": "Лион",
+   "flag": "🇫🇷",
+   "aliases": []
+  },
+  {
+   "en": "Oldham Athletic",
+   "ru": "Олдхам Атлетик",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Olympiacos FC",
+   "ru": "Олимпиакос",
+   "flag": "🇬🇷",
+   "aliases": []
+  },
+  {
+   "en": "OM",
+   "ru": "Марсель",
+   "flag": "🇫🇷",
+   "aliases": []
+  },
+  {
+   "en": "Orlando Magic",
+   "ru": "Орландо Мэджик",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Osasuna",
+   "ru": "Осасуна",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Oviedo",
+   "ru": "Овиедо",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "Oxford United",
+   "ru": "Оксфорд Унитед",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Padova",
+   "ru": "Падова",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Palermo",
+   "ru": "Палермо",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Palmeiras",
+   "ru": "Палмейрас",
+   "flag": "🇧🇷",
+   "aliases": []
+  },
+  {
+   "en": "Panathinaikos",
+   "ru": "Панатинаикос",
+   "flag": "🇬🇷",
+   "aliases": []
+  },
+  {
+   "en": "PAOK",
+   "ru": "ПАОК",
+   "flag": "🇬🇷",
+   "aliases": []
+  },
+  {
+   "en": "Paris FC",
+   "ru": "Париж",
+   "flag": "🇫🇷",
+   "aliases": []
+  },
+  {
+   "en": "Paris Saint-Germain",
+   "ru": "ПСЖ",
+   "flag": "🇫🇷",
+   "aliases": [
+    "PSG"
+   ]
+  },
+  {
+   "en": "Parma",
+   "ru": "Парма",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Pau",
+   "ru": "Пау",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "PEC Zwolle",
+   "ru": "Зволле",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Peterborough United",
+   "ru": "Петербороуг Унитед",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "PFC Ludogorets",
+   "ru": "Лудогорец",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Philadelphia 76ers",
+   "ru": "Филадельфия 76",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Philadelphia Union",
+   "ru": "Филадельфия Юнион",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Phoenix Suns",
+   "ru": "Финикс Санз",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Piast Gliwice",
+   "ru": "Пиаст Гливике",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Pisa",
+   "ru": "Пиза",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Platense",
+   "ru": "Платенсе",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Plymouth Argyle",
+   "ru": "Плимут Аргайл",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Pogoń Szczecin",
+   "ru": "Погон Сзкзекин",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Port Vale",
+   "ru": "Порт Вале",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Portland Timbers",
+   "ru": "Портленд Тимберс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Portland Trail Blazers",
+   "ru": "Портленд Трэйл Блэйзерс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Porto",
+   "ru": "Порту",
+   "flag": "🇵🇹",
+   "aliases": []
+  },
+  {
+   "en": "Portsmouth",
+   "ru": "Портсмут",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Preston North End",
+   "ru": "Престон Норт Енд",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Preußen Münster",
+   "ru": "Преуßен Мунстер",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "PSG",
+   "ru": "ПСЖ",
+   "flag": "🇫🇷",
+   "aliases": []
+  },
+  {
+   "en": "PSV",
+   "ru": "ПСВ",
+   "flag": "🇳🇱",
+   "aliases": []
+  },
+  {
+   "en": "PSV Eindhoven",
+   "ru": "Псв Еиндховен",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Queens Park Rangers",
+   "ru": "Квеенс Парк Рангерс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "R. Union St.-G.",
+   "ru": "Р. Унион Ст.-Г.",
+   "flag": "🇧🇪",
+   "aliases": []
+  },
+  {
+   "en": "Racing Club",
+   "ru": "Расинг",
+   "flag": "🇦🇷",
+   "aliases": []
+  },
+  {
+   "en": "Racing Santander",
+   "ru": "Расинг Сантандер",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Radomiak",
+   "ru": "Радомиак",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Raków",
+   "ru": "Раков",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Randers",
+   "ru": "Рандерс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Rangers",
+   "ru": "Рейнджерс",
+   "flag": "🏴",
+   "aliases": []
+  },
+  {
+   "en": "Rapid Wien",
+   "ru": "Рапид Виен",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Rayo Vallecano",
+   "ru": "Райо Вальекано",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "RB Leipzig",
+   "ru": "РБ Лейпциг",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "RB Salzburg",
+   "ru": "РБ Зальцбург",
+   "flag": "🇦🇹",
+   "aliases": []
+  },
+  {
+   "en": "RC Lens",
+   "ru": "Ланс",
+   "flag": "🇫🇷",
+   "aliases": []
+  },
+  {
+   "en": "Reading",
+   "ru": "Реадинг",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Real Betis",
+   "ru": "Бетис",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "Real Madrid",
+   "ru": "Реал Мадрид",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "Real Salt Lake",
+   "ru": "Реал Солт-Лейк",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Real Sociedad",
+   "ru": "Реал Сосьедад",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "Real Sociedad B",
+   "ru": "Реал Сокиедад Б",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Red Star",
+   "ru": "Црвена Звезда",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Reims",
+   "ru": "Реймс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Rennes",
+   "ru": "Ренн",
+   "flag": "🇫🇷",
+   "aliases": []
+  },
+  {
+   "en": "Ried",
+   "ru": "Риед",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Riestra",
+   "ru": "Риестра",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Rio Ave",
+   "ru": "Риу Аве",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "River Plate",
+   "ru": "Ривер Плейт",
+   "flag": "🇦🇷",
+   "aliases": []
+  },
+  {
+   "en": "Rizespor",
+   "ru": "Ризеспор",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Rochdale",
+   "ru": "Рочдале",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Rodez",
+   "ru": "Родез",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Roma",
+   "ru": "Рома",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Rosario Central",
+   "ru": "Росарио Сентраль",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Rosenborg",
+   "ru": "Русенборг",
+   "flag": "🇳🇴",
+   "aliases": []
+  },
+  {
+   "en": "Rosenborg BK",
+   "ru": "Русенборг",
+   "flag": "🇳🇴",
+   "aliases": []
+  },
+  {
+   "en": "Ross County",
+   "ru": "Рос Коунти",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Rot-Weiss Essen",
+   "ru": "Рот-Веис Есен",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Rotherham United",
+   "ru": "Ротерхам Унитед",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "RSC Anderlecht",
+   "ru": "Андерлехт",
+   "flag": "🇧🇪",
+   "aliases": []
+  },
+  {
+   "en": "Sabadell",
+   "ru": "Сабадел",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Sacramento Kings",
+   "ru": "Сакраменто Кингз",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Saint-Étienne",
+   "ru": "Саинт-Етиене",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Salford City",
+   "ru": "Салфорд Кити",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Sampdoria",
+   "ru": "Сампдория",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Samsunspor",
+   "ru": "Самсунспор",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "San Antonio Spurs",
+   "ru": "Сан-Антонио Сперс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "San Jose Earthquakes",
+   "ru": "Сан-Хосе Эртквейкс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "San Lorenzo",
+   "ru": "Сан-Лоренсо",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Sandefjord",
+   "ru": "Сандефйорд",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Santa Clara",
+   "ru": "Санта Клара",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Sarmiento",
+   "ru": "Сармьенто",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Sarpsborg 08",
+   "ru": "Сарпсборг 08",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Sassuolo",
+   "ru": "Сассуоло",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "SC Braga",
+   "ru": "Брага",
+   "flag": "🇵🇹",
+   "aliases": []
+  },
+  {
+   "en": "SC Freiburg",
+   "ru": "Фрайбург",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "SC Paderborn 07",
+   "ru": "Падерборн 07",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "SC Verl",
+   "ru": "Ферль",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Seattle Sounders",
+   "ru": "Сиэтл Саундерс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Servette",
+   "ru": "Серветт",
+   "flag": "🇨🇭",
+   "aliases": []
+  },
+  {
+   "en": "Servette FC",
+   "ru": "Серветт",
+   "flag": "🇨🇭",
+   "aliases": []
+  },
+  {
+   "en": "Sevilla",
+   "ru": "Севилья",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "Sevilla FC",
+   "ru": "Севилья",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "Shakhtar Donetsk",
+   "ru": "Шахтёр Донецк",
+   "flag": "🇺🇦",
+   "aliases": []
+  },
+  {
+   "en": "Sheffield United",
+   "ru": "Шеффилд Юнайтед",
+   "flag": "🇬🇧",
+   "aliases": []
+  },
+  {
+   "en": "Sheffield Utd",
+   "ru": "Шеффилд Юнайтед",
+   "flag": "🇬🇧",
+   "aliases": []
+  },
+  {
+   "en": "Sheffield Wednesday",
+   "ru": "Шеффилд Уэнсдей",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Shrewsbury Town",
+   "ru": "Шревсбури Товн",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Silkeborg",
+   "ru": "Силкеборг",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Sint-Truiden",
+   "ru": "Синт-Труиден",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Sion",
+   "ru": "Сион",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Sivasspor",
+   "ru": "Сиваспор",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "SK Sturm Graz",
+   "ru": "Штурм Грац",
+   "flag": "🇦🇹",
+   "aliases": []
+  },
+  {
+   "en": "SL Benfica",
+   "ru": "Бенфика",
+   "flag": "🇵🇹",
+   "aliases": []
+  },
+  {
+   "en": "Slavia Praha",
+   "ru": "Славия Прага",
+   "flag": "🇨🇿",
+   "aliases": []
+  },
+  {
+   "en": "Sochaux",
+   "ru": "Сочаукс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Sonnenhof Großaspach",
+   "ru": "Зонненхоф Гросаспах",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Southampton",
+   "ru": "Саутгемптон",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Sparta Praha",
+   "ru": "Спарта Прага",
+   "flag": "🇨🇿",
+   "aliases": []
+  },
+  {
+   "en": "Sparta Rotterdam",
+   "ru": "Спарта Ротердам",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Sporting CP",
+   "ru": "Спортинг",
+   "flag": "🇵🇹",
+   "aliases": []
+  },
+  {
+   "en": "Sporting Gijón",
+   "ru": "Спортинг Хихон",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "Sporting KC",
+   "ru": "Спортинг Канзас-Сити",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Spurs",
+   "ru": "Сперс",
+   "flag": "🇬🇧",
+   "aliases": []
+  },
+  {
+   "en": "SS Lazio",
+   "ru": "Лацио",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "SSC Napoli",
+   "ru": "Наполи",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "St Johnstone",
+   "ru": "Ст Йохнстоне",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "St Mirren",
+   "ru": "Ст Мирен",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "St. Gallen",
+   "ru": "Санкт-Галлен",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "St. Louis City",
+   "ru": "Сент-Луис Сити",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Stade Rennais FC",
+   "ru": "Ренн",
+   "flag": "🇫🇷",
+   "aliases": []
+  },
+  {
+   "en": "Stal Mielec",
+   "ru": "Стал Миелек",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Standard Liège",
+   "ru": "Стандард Льеж",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Stevenage",
+   "ru": "Стевенаге",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Stockport County",
+   "ru": "Стокпорт Коунти",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Stoke City",
+   "ru": "Сток Сити",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Strasbourg",
+   "ru": "Страсбург",
+   "flag": "🇫🇷",
+   "aliases": []
+  },
+  {
+   "en": "Strømsgodset",
+   "ru": "Стромсгодсет",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Sturm Graz",
+   "ru": "Штурм Грац",
+   "flag": "🇦🇹",
+   "aliases": []
+  },
+  {
+   "en": "Sunderland",
+   "ru": "Сандерленд",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "SV Elversberg",
+   "ru": "Елверсберг",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "SV Meppen",
+   "ru": "Мепен",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "SV Werder Bremen",
+   "ru": "Вердер Бремен",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Swansea City",
+   "ru": "Суонси",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Swindon Town",
+   "ru": "Свиндон Товн",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Sønderjyske",
+   "ru": "Сондерйиске",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Südtirol",
+   "ru": "Зюйдтироль",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Talleres",
+   "ru": "Тальерес",
+   "flag": "🇦🇷",
+   "aliases": []
+  },
+  {
+   "en": "Tenerife",
+   "ru": "Тенерифе",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Tigre",
+   "ru": "Тигре",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Torino",
+   "ru": "Торино",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Torino FC",
+   "ru": "Торино",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Toronto FC",
+   "ru": "Торонто",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Toronto Raptors",
+   "ru": "Торонто Рэпторс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Tottenham",
+   "ru": "Тоттенхэм",
+   "flag": "🇬🇧",
+   "aliases": []
+  },
+  {
+   "en": "Tottenham Hotspur",
+   "ru": "Тоттенхэм",
+   "flag": "🇬🇧",
+   "aliases": [
+    "Spurs"
+   ]
+  },
+  {
+   "en": "Toulouse",
+   "ru": "Тулуза",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Trabzonspor",
+   "ru": "Трабзонспор",
+   "flag": "🇹🇷",
+   "aliases": []
+  },
+  {
+   "en": "Tranmere Rovers",
+   "ru": "Транмере Роверс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Tromsø",
+   "ru": "Тромсо",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Troyes",
+   "ru": "Труа",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "TSG 1899 Hoffenheim",
+   "ru": "Хоффенхайм",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "TSG Hoffenheim",
+   "ru": "Хоффенхайм",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "TSG Hoffenheim II",
+   "ru": "Тсг Хофенхеим Ии",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "TSV Havelse",
+   "ru": "Хафельзе",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Twente",
+   "ru": "Твенте",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Udinese",
+   "ru": "Удинезе",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Union Berlin",
+   "ru": "Унион Берлин",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "Union SG",
+   "ru": "Юнион Сент-Жиллуаз",
+   "flag": "🇧🇪",
+   "aliases": []
+  },
+  {
+   "en": "Unión",
+   "ru": "Унион",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "US Lecce",
+   "ru": "Лечче",
+   "flag": "🇮🇹",
+   "aliases": []
+  },
+  {
+   "en": "Utah Jazz",
+   "ru": "Юта Джаз",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Utrecht",
+   "ru": "Утрехт",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Valencia",
+   "ru": "Валенсия",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Valladolid",
+   "ru": "Вальядолид",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Vancouver Whitecaps",
+   "ru": "Ванкувер Уайткэпс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Vejle",
+   "ru": "Вейле",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Venezia",
+   "ru": "Венеция",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "VfB Stuttgart",
+   "ru": "Штутгарт",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "VfB Stuttgart II",
+   "ru": "Вфб Стутгарт Ии",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "VfL Bochum",
+   "ru": "Вфл Бочум",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "VfL Osnabrück",
+   "ru": "Вфл Оснабрук",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "VfL Wolfsburg",
+   "ru": "Вольфсбург",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Viborg",
+   "ru": "Виборг",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Vicenza",
+   "ru": "Викенза",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Viking",
+   "ru": "Викинг",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Viktoria Köln",
+   "ru": "Виктория Кёльн",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Viktoria Plzeň",
+   "ru": "Виктория Пльзень",
+   "flag": "🇨🇿",
+   "aliases": []
+  },
+  {
+   "en": "Villarreal",
+   "ru": "Вильярреал",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "Villarreal CF",
+   "ru": "Вильярреал",
+   "flag": "🇪🇸",
+   "aliases": []
+  },
+  {
+   "en": "Virtus Entella",
+   "ru": "Виртус Ентела",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Vitória Guimarães",
+   "ru": "Витория Гимарайнш",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Vélez Sarsfield",
+   "ru": "Велес Сарсфилд",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Waalwijk",
+   "ru": "Ваалвийк",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Waldhof Mannheim",
+   "ru": "Вальдхоф Мангейм",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Walsall",
+   "ru": "Валсал",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Washington Wizards",
+   "ru": "Вашингтон Уизардс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Watford",
+   "ru": "Уотфорд",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Wehen Wiesbaden",
+   "ru": "Вехен Виесбаден",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "West Bromwich Albion",
+   "ru": "Вест Бромвич Альбион",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "West Ham",
+   "ru": "Вест Хэм",
+   "flag": "🇬🇧",
+   "aliases": []
+  },
+  {
+   "en": "West Ham United",
+   "ru": "Вест Хэм",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "West Ham Utd",
+   "ru": "Вест Хэм",
+   "flag": "🇬🇧",
+   "aliases": []
+  },
+  {
+   "en": "Westerlo",
+   "ru": "Вестерло",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Widzew Łódź",
+   "ru": "Видзев Лодз",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Wigan Athletic",
+   "ru": "Виган Атлетик",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Winterthur",
+   "ru": "Винтертур",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Wisła Kraków",
+   "ru": "Висла Краков",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Wolfsberger AC",
+   "ru": "Волфсбергер Ак",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Wolfsburg",
+   "ru": "Вольфсбург",
+   "flag": "🇩🇪",
+   "aliases": []
+  },
+  {
+   "en": "Wolverhampton",
+   "ru": "",
+   "flag": "",
+   "aliases": [
+    "Wolves"
+   ]
+  },
+  {
+   "en": "Wolverhampton Wanderers",
+   "ru": "Вулверхэмптон",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Wrexham",
+   "ru": "Врексхам",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "WSG Tirol",
+   "ru": "ВСГ Тирол",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Wycombe Wanderers",
+   "ru": "Викомбе Вандерерс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Würzburger Kickers",
+   "ru": "Вурзбургер Кикерс",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "York City",
+   "ru": "Ёрк Кити",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Young Boys",
+   "ru": "Янг Бойз",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Yverdon",
+   "ru": "Ивердон",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Zagłębie Lubin",
+   "ru": "Загленбие Лубин",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Zwolle",
+   "ru": "Зволе",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Zürich",
+   "ru": "Цюрих",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "Śląsk Wrocław",
+   "ru": "Слонск Вроклав",
+   "flag": "",
+   "aliases": []
+  },
+  {
+   "en": "—",
+   "ru": "",
+   "flag": "",
+   "aliases": []
+  }
+ ]
+}

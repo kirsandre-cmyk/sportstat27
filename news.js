@@ -162,6 +162,28 @@
     return out;
   }
 
+  /* ---------- матчи тура (помечены ★ в «Лучших матчах») ---------- */
+  const ROUND_STARS = new Set();
+
+  function starKey(home, away) {
+    // обзоры пишут клубы по-русски, «Лучшие матчи» — как в данных: сводим к латинице
+    const canon = (x) => {
+      let v = String(x || '');
+      if (window.SSRu && window.SSRu.fromRu) v = window.SSRu.fromRu(v) || v;
+      return v.toLowerCase().replace(/[^a-zа-я0-9]+/g, ' ').trim();
+    };
+    return canon(home) + '|' + canon(away);
+  }
+
+  function setRoundStars(list) {
+    ROUND_STARS.clear();
+    (list || []).forEach(([h, a]) => ROUND_STARS.add(starKey(h, a)));
+  }
+
+  function isRoundStar(a) {
+    return !!(a && a.kind === 'match' && ROUND_STARS.has(starKey(a.home, a.away)));
+  }
+
   /* ---------- статьи из таблицы ---------- */
   function articlesOf(t) {
     if (!t || !t.r.length) return [];
@@ -425,6 +447,7 @@
       </span>
       <span class="newscard__body">
         <span class="newscard__kicker">${esc([a.stage, a.date, a.location].filter(Boolean).join(' · ') || (a.game === 'nba2k27' ? 'NBA' : 'Лига'))}</span>
+        ${isRoundStar(a) ? '<span class="newscard__star">★ Матч тура</span>' : ''}
         <span class="newscard__title">${esc(a.title)}</span>
         <span class="newscard__excerpt">${esc(a.excerpt)}${a.excerpt.length >= 200 ? '…' : ''}</span>
         <span class="newscard__meta">${a.minutes} мин чтения · сезон ${esc(a.season)} <span class="newscard__go">Читать →</span></span>
@@ -449,6 +472,7 @@
       <header class="art__head">
         <div class="art__kicker">${esc([a.kind === 'match' ? a.stage : 'Лонгрид', a.location].filter(Boolean).join(' · '))}
           ${a.best ? `<a class="art__best" href="#/g/${a.game}/${a.season}/${encodeURIComponent('Лучшие матчи')}">${esc(a.best)}</a>` : ''}</div>
+        ${isRoundStar(a) ? '<div class="art__star">★ Матч тура</div>' : ''}
         <h1 class="art__title">${esc(a.title)}</h1>
         <div class="art__meta">
           <span>${esc(a.date || 'сезон ' + a.season)}</span>
@@ -471,7 +495,7 @@
           ${a.lead ? `<p class="art__lead">${esc(a.lead)}</p>` : ''}
           ${blocksHTML({ blocks: (a.blocks || []).filter((b) => !(b.type === 'p' && b.big)) })}
           <div class="art__end">
-            <a class="btn" href="${ctx.listUrl}">${ctx.listLabel}</a>
+            ${ctx.prev ? `<a class="btn" href="${ctx.prev.url}" title="${esc(ctx.prev.title || '')}">← Предыдущий материал</a>` : `<a class="btn" href="${ctx.listUrl}">${ctx.listLabel}</a>`}
             <a class="btn btn--primary" href="${ctx.next ? ctx.next.url : ctx.listUrl}">${ctx.next ? 'Следующий материал →' : 'К списку материалов'}</a>
           </div>
         </div>
@@ -504,5 +528,5 @@
     </article>`;
   }
 
-  window.SSNews = { isNewsTable, NEWS_SEC, articlesOf, listHTML, articleHTML, cardHTML, crest, scoreline, videosBlock, clipsFor };
+  window.SSNews = { isNewsTable, NEWS_SEC, articlesOf, listHTML, articleHTML, cardHTML, crest, scoreline, videosBlock, clipsFor, setRoundStars, isRoundStar };
 })();
