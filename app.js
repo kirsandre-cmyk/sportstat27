@@ -427,7 +427,7 @@
     for (const c of topCards(g, s)) cards.push(c);
     if (g === 'nba2k27') for (const c of standingsCards(g, s)) cards.push(c);
 
-    const arts = articlesFor(g, s).reverse().slice(0, 3); // свежие материалы — первыми
+    const arts = mergedArticles(newsTables(g, s), '').slice(0, 3); // свежие материалы — первыми
     const recent = recentTables(g, s, 6);
 
     app.innerHTML = `
@@ -795,11 +795,12 @@
     const ownRank = (a, tb) => (/все сезоны/i.test(tb.sec || '')
       ? (cross ? 0 : 2)
       : (String(a.season ?? tb.s ?? '') === String(S.season) ? 0 : 1));
-    // в «Новостях (все сезоны)» сначала аналитика, потом архив матчевых отчётов
-    const roundKey = cross ? ((a) => roundOf(a)) : ((a) => -roundOf(a));
+    // в «Новостях (все сезоны)» сначала аналитика, потом архив матчевых отчётов — от свежих туров к старым
+    const roundKey = cross ? ((a) => { const r = roundOf(a); return r ? 1000 - r : 0; }) : ((a) => -roundOf(a));
     pool.forEach((tb, ti) => window.SSNews.articlesOf(tb).forEach((a, ri) => items.push({ a, ti, ri, rank: ownRank(a, tb) })));
-    // порядок ленты: материалы сезона → свежие туры → архив «за всю историю»
-    items.sort((x, y) => (x.rank - y.rank) || (roundKey(x.a) - roundKey(y.a)) || (y.ti - x.ti) || (x.ri - y.ri));
+    // порядок ленты: материалы сезона → свежие туры → архив «за всю историю»;
+    // внутри тура и таблицы — новые сверху (строки в таблицу дописываются в конец)
+    items.sort((x, y) => (x.rank - y.rank) || (roundKey(x.a) - roundKey(y.a)) || (y.ti - x.ti) || (y.ri - x.ri));
     return items.map((x) => x.a);
   }
 
