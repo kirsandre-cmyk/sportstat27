@@ -1425,3 +1425,26 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,[t
 .commonstrip__label{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:var(--accent,#22d3ee);letter-spacing:.04em;text-transform:uppercase}
 .commonstrip__label svg{width:16px;height:16px}
 .commonstrip .btn{margin-left:auto}
+
+/* ---- сборная сезона / тура / гол месяца (церемония) ---- */
+#cer-squads{scroll-margin-top:calc(var(--hdr) + 64px)}
+.cer-squads{display:grid;gap:12px}
+.cer-squad{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.cer-squad__head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.03),transparent)}
+.cer-squad__head h3{margin:0;font:800 15px var(--font);letter-spacing:-.01em;color:var(--text)}
+.cer-squad__head p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.cer-squad__ic{display:flex;color:var(--cer-gold,#f5c451)}
+.cer-squad__ic svg{width:20px;height:20px}
+.cer-squad__scroll{overflow-x:auto}
+.cer-squad__t{width:100%;border-collapse:collapse;font-size:12.5px;min-width:520px}
+.cer-squad__t th{text-align:left;font:700 10.5px var(--font);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.cer-squad__t td{padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.05);color:var(--text-dim);vertical-align:top}
+.cer-squad__t tr:last-child td{border-bottom:0}
+.cer-squad__t tbody tr:hover td{background:rgba(34,211,238,.05);color:var(--text)}
+.cer-squad__t td:nth-child(2){color:var(--text);font-weight:600}
+@media (max-width:640px){
+  .cer-squad__t{min-width:440px;font-size:12px}
+  .cer-squad__t th,.cer-squad__t td{padding:7px 9px}
+}

@@ -81,7 +81,7 @@
     ],
   };
   const INVITE = 'assets/video/invite-2027.png';
-  const VOTE_NS = 'sportstat27-cer2027';
+  const VOTE_NS = (season) => 'sportstat27-cer' + (Number(season) || 2027);
   const VOTE_API = 'https://abacus.jasoncameron.dev';
   const API_TIMEOUT = 6000;
 
@@ -128,6 +128,11 @@
     '👑': '<path d="M4 18h16l-1.6-9.4-4.2 3.6L12 5.8 9.8 12.2 5.6 8.6z"/><path d="M5 21h14"/>',
     '📋': '<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5h6v2.8H9zM9 11.5h6M9 15.5h4"/>',
     '🎬': '<path d="M4 9h16v10.5H4z"/><path d="m4 9 2.2-4.5h4L8 9M12.2 9l2.2-4.5h4L16.2 9M4 13.5h16"/>',
+    '🧱': '<path d="M4 6h16v12H4z"/><path d="M4 10h16M4 14h16M9.3 6v4M14.6 10v4M9.3 14v4"/>',
+    '⭐': '<path d="m12 4 2.4 5 5.6.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9L9.6 9z"/>',
+    '⚔️': '<path d="M5 4.5 11 11l-2 2L4 8z"/><path d="M19 4.5 13 11l2 2 5-4z"/><path d="M9 15l-4 4.5M15 15l4 4.5M7.5 13.5 12 18l-1.5 1.5L6 15z"/><path d="m16.5 13.5 2 2M14 18l2.5 2.5"/>',
+    '🌱': '<path d="M12 20v-7"/><path d="M12 13c0-4-3-6-7-6 0 4 3 7 7 6z"/><path d="M12 13c0-4 3-6 7-6 0 4-3 7-7 6z"/>',
+    '❤️': '<path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9z"/>',
     play: '<circle cx="12" cy="12" r="8.5"/><path d="m10 8.5 5.5 3.5L10 15.5z"/>',
   };
   const iconSVG = (ic, cls = 'cer-ic') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${CER_ICONS[ic] || '<circle cx="12" cy="12" r="7"/>'}</svg>`;
@@ -318,6 +323,44 @@
       }
     }
 
+    // Лучший защитник — считаем по оценкам обзоров (а не по голам/очкам)
+    const dfn = findTable(season, /^Лучший защитник /);
+    if (dfn && award('Лучший защитник')) {
+      const ci = cols(dfn);
+      cats.push(cat('defplayer', '⚔️', 'Лучший защитник', 'Оценки обзоров лучших матчей тура', dfn.r.map((r) => ({
+        name: get(r, ci, 'Игрок'), team: get(r, ci, 'Клуб'),
+        stat: `${num(get(r, ci, 'Лучшая оценка'))} ${plural(String(get(r, ci, 'Лучшая оценка')).replace(',', '.'), 'балл', 'балла', 'баллов')}`,
+        note: get(r, ci, 'Примечание') || '',
+      })), award('Лучший защитник')));
+    }
+
+    // Лучший молодой игрок — возраст берём из проверенного справочника, а не из голов
+    const yng = findTable(season, /^Лучший молодой игрок /);
+    if (yng && award('Лучший молодой игрок')) {
+      const ci = cols(yng);
+      cats.push(cat('young', '🌱', 'Лучший молодой игрок', 'Лучший балл среди игроков не старше 21', yng.r.map((r) => ({
+        name: get(r, ci, 'Игрок'), team: get(r, ci, 'Клуб'),
+        stat: `${num(get(r, ci, 'Возраст'))} ${plural(get(r, ci, 'Возраст'), 'год', 'года', 'лет')}`,
+        note: get(r, ci, 'Примечание') || '',
+      })), award('Лучший молодой игрок')));
+    }
+
+    // Приз зрительских симпатий — голосование на странице церемонии
+    const aud = findTable(season, /^Приз зрительских симпатий /);
+    if (aud) {
+      const ci = cols(aud);
+      const noms = aud.r.map((r) => ({
+        name: get(r, ci, 'Игрок'), team: get(r, ci, 'Клуб'),
+        stat: `средняя оценка ${num(get(r, ci, 'Средняя оценка'))}`,
+        note: `${num(get(r, ci, 'Матчей в обзорах'))} ${plural(get(r, ci, 'Матчей в обзорах'), 'матч', 'матча', 'матчей')} в обзорах`,
+      }));
+      if (noms.length) cats.push(cat('audience', '❤️', 'Приз зрительских симпатий', 'Выбор болельщиков — голосуйте на этой странице',
+        noms, award('Приз зрительских симпатий') || {
+          icon: '❤️', title: 'Приз зрительских симпатий', winner: '', team: '', value: '', unit: '',
+          desc: 'Голосование открыто',
+        }));
+    }
+
     cats.forEach((c, i) => {
       c.host = AUTHORS[i % AUTHORS.length];
       c.nominees.forEach((n) => { n.teamRaw = n.teamRaw || rawOf(n.team || n.name); n.team = ru(n.team); });
@@ -348,7 +391,7 @@
   }
 
   async function castVote(catId, name) {
-    const res = await api(`${VOTE_API}/hit/${VOTE_NS}/${encodeURIComponent(voteKey(catId, name))}`);
+    const res = await api(`${VOTE_API}/hit/${VOTE_NS(state.season)}/${encodeURIComponent(voteKey(catId, name))}`);
     const snap = SNAP[state.season];
     if (snap && Array.isArray(snap[catId])) {
       const row = snap[catId].find((r) => plain(r.name) === plain(name));
@@ -383,11 +426,50 @@
     }
     await Promise.all(names.map(async (n) => {
       try {
-        const j = await api(`${VOTE_API}/get/${VOTE_NS}/${encodeURIComponent(voteKey(catId, n))}`);
+        const j = await api(`${VOTE_API}/get/${VOTE_NS(state.season)}/${encodeURIComponent(voteKey(catId, n))}`);
         out[n] = Number(j.value) || 0;
       } catch { out[n] = null; }
     }));
     return out;
+  }
+
+  /* ---------- сборные и гол месяца (таблицы «Награды») ---------- */
+  function squadTable(t, icon, title, sub) {
+    if (!t) return '';
+    const keys = (t.c || []).map((c) => c[1]);
+    return `
+      <article class="cer-squad">
+        <div class="cer-squad__head">
+          <span class="cer-squad__ic">${iconSVG(icon)}</span>
+          <div><h3>${esc(title)}</h3><p>${esc(sub)}</p></div>
+        </div>
+        <div class="cer-squad__scroll">
+          <table class="cer-squad__t">
+            <thead><tr>${keys.map((k) => `<th>${esc(k)}</th>`).join('')}</tr></thead>
+            <tbody>${(t.r || []).map((r) => `<tr>${keys.map((_, i) => `<td>${esc(r[i] == null ? '' : r[i])}</td>`).join('')}</tr>`).join('')}</tbody>
+          </table>
+        </div>
+      </article>`;
+  }
+
+  function squadsHTML(season) {
+    const xi = findTable(season, /^Сборная сезона .*4-3-3/i);
+    const rd = findTable(season, /^Сборная \d+-го тура/);
+    const gl = findTable(season, /^Гол месяца/);
+    if (!xi && !rd && !gl) return '';
+    return `
+      <section class="cer-block" id="cer-squads">
+        <div class="cer-block__head">
+          <h2>Сборная сезона и гол месяца</h2>
+          <p>Сборные собираем по оценкам обзоров туров: лучший балл в каждой линии, при равенстве приоритет у того,
+             кто чаще попадал в обзоры. Позиции игроков — по амплуа из открытых источников.</p>
+        </div>
+        <div class="cer-squads">
+          ${squadTable(xi, '🛡️', xi ? xi.n : '', 'Одиннадцать лучших по линиям: 1 + 4 + 3 + 3')}
+          ${squadTable(gl, '🎬', gl ? gl.n : '', 'Красивые и решающие мячи: поздно, победно, в ответ на пропущенный')}
+          ${squadTable(rd, '⭐', rd ? rd.n : '', 'Одиннадцать лучших по оценкам одного тура')}
+        </div>
+      </section>`;
   }
 
   /* ---------- разметка ---------- */
@@ -540,6 +622,8 @@
         </div>
       </section>
 
+      ${squadsHTML(season)}
+
       <section class="cer-block" id="cer-results">
         <div class="cer-block__head">
           <h2>Итоги сезона ${season}</h2>
@@ -687,7 +771,7 @@
     if (done[id]) { btn.textContent = 'Голос учтён'; btn.disabled = true; return; }
     btn.disabled = true; btn.textContent = 'Отправляю…';
     try {
-      await api(`${VOTE_API}/hit/${VOTE_NS}-goals/${encodeURIComponent(id)}`);
+      await api(`${VOTE_API}/hit/${VOTE_NS(state.season)}-goals/${encodeURIComponent(id)}`);
       done[id] = 1; try { localStorage.setItem(key, JSON.stringify(done)); } catch { /* ок */ }
       btn.textContent = 'Голос учтён ✓';
       renderGoalCounts(cer);
@@ -702,7 +786,7 @@
       const el = cer.querySelector(`[data-count="${c.id}"]`);
       if (!el) return;
       try {
-        const j = await api(`${VOTE_API}/get/${VOTE_NS}-goals/${encodeURIComponent(c.id)}`);
+        const j = await api(`${VOTE_API}/get/${VOTE_NS(state.season)}-goals/${encodeURIComponent(c.id)}`);
         const v = Number(j.value) || 0;
         el.textContent = v ? `${v} ${plural(v, 'голос', 'голоса', 'голосов')} зрителей` : 'пока без голосов — будьте первым';
       } catch { el.textContent = ''; }
