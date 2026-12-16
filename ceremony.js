@@ -452,30 +452,30 @@
       </article>`;
   }
 
-  // сборная тура: берём самый свежий тур, по которому она собрана
-  function findRoundSquad(season) {
+  // сборные туров: все, по которым они собраны, от свежего тура к старому
+  function roundSquads(season) {
     const list = tables().filter((t) => t && t.g === 'fc27' && Number(t.s) === Number(season)
       && (t.r || []).length && /^Сборная \d+-го тура/i.test(t.n || ''));
     const numOf = (t) => Number((String(t.n || '').match(/Сборная (\d+)-го тура/i) || [])[1] || 0);
-    return list.sort((a, b) => numOf(b) - numOf(a))[0] || null;
+    return list.sort((a, b) => numOf(b) - numOf(a));
   }
 
   function squadsHTML(season) {
     const xi = findTable(season, /^Сборная сезона .*4-3-3/i);
-    const rd = findRoundSquad(season);
+    const rds = roundSquads(season);
     const gl = findTable(season, /^Гол месяца/);
-    if (!xi && !rd && !gl) return '';
+    if (!xi && !rds.length && !gl) return '';
     return `
       <section class="cer-block" id="cer-squads">
         <div class="cer-block__head">
-          <h2>Сборная сезона и гол месяца</h2>
+          <h2>Сборная сезона, сборные туров и гол месяца</h2>
           <p>Сборные собираем по оценкам обзоров туров: лучший балл в каждой линии, при равенстве приоритет у того,
              кто чаще попадал в обзоры. Позиции игроков — по амплуа из открытых источников.</p>
         </div>
         <div class="cer-squads">
           ${squadTable(xi, '🛡️', xi ? xi.n : '', 'Одиннадцать лучших по линиям: 1 + 4 + 3 + 3')}
           ${squadTable(gl, '🎬', gl ? gl.n : '', 'Красивые и решающие мячи: поздно, победно, в ответ на пропущенный')}
-          ${squadTable(rd, '⭐', rd ? rd.n : '', 'Одиннадцать лучших по оценкам одного тура')}
+          ${rds.map((t) => squadTable(t, '⭐', t.n, 'Одиннадцать лучших по оценкам одного тура')).join('')}
         </div>
       </section>`;
   }
