@@ -1133,8 +1133,11 @@
     const nums = t.c.map((c, i) => ({ c, i })).filter(({ c }) => c[2] === 'n');
 
     app.innerHTML = `
-      ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[t.g], href: urlHome(t.g, t.s) },
-        { label: 'Сезон ' + t.s, href: urlHome(t.g, t.s) }, { label: t.sec, href: urlSection(t.sec, t.g, t.s) }, { label: t.n }])}
+      ${crumbs(COMMON_SEC_RE.test(t.sec || '')
+        ? [{ label: 'Главная', href: '#/' }, { label: 'Общие таблицы', href: '#/common' },
+           { label: t.sec, href: urlSection(t.sec, t.g, t.s) }, { label: t.n }]
+        : [{ label: 'Главная', href: '#/' }, { label: GAME_NAME[t.g], href: urlHome(t.g, t.s) },
+           { label: 'Сезон ' + t.s, href: urlHome(t.g, t.s) }, { label: t.sec, href: urlSection(t.sec, t.g, t.s) }, { label: t.n }])}
 
       <div class="pagehead">
         <div>
