@@ -208,6 +208,12 @@
         else if (/^лид$/i.test(block)) { cur.lead = content; }
         else if (/^подзаголовок$/i.test(block)) cur.blocks.push({ type: 'h2', text: content });
         else if (/^цитата$/i.test(block)) cur.blocks.push({ type: 'quote', text: content });
+        else if (/^видео$/i.test(block)) {
+          // видео с голом: в блоке — id клипа из раздела «Голы в видео»
+          const ids = content.split(/[,;]/).map((x) => x.trim()).filter(Boolean);
+          const clips = (window.SS_GOALS || []).filter((c) => ids.includes(c.id));
+          if (clips.length) cur.blocks.push({ type: 'videos', clips });
+        }
         else cur.blocks.push(...proseBlocks(content));
       }
       if (cur && cur.blocks.length) groups.push(cur);
@@ -275,6 +281,7 @@
     a.id = t.i + '-' + i;
     a.url = '#/news/' + encodeURIComponent(t.i) + '/' + i;
     const textOf = (b) => {
+      if (b.type === 'videos') return '';
       if (b.text) return b.text;
       if (b.items) return b.items.join(' ');
       if (b.type === 'goals' && b.goals) return [...b.goals.home, ...b.goals.away, ...b.goals.notes].join(' ');
