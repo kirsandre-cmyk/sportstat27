@@ -348,7 +348,9 @@
     if (!side || !S.idx) return;
     const g = S.game;
     const seasons = S.data.seasons;
-    const secs = sectionsIn(g, S.season);
+    // общие разделы («за все сезоны», история, зал славы) вынесены отдельным блоком выше —
+    // в списке сезона их не дублируем
+    const secs = sectionsIn(g, S.season).filter((s) => !COMMON_SEC_RE.test(s.name));
 
     const visibleSecs = secs.filter((s) => s.rows > 0 || S.showEmptySide);
     const emptyCount = secs.filter((s) => !s.rows).length;
