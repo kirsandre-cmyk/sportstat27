@@ -452,9 +452,17 @@
       </article>`;
   }
 
+  // сборная тура: берём самый свежий тур, по которому она собрана
+  function findRoundSquad(season) {
+    const list = tables().filter((t) => t && t.g === 'fc27' && Number(t.s) === Number(season)
+      && (t.r || []).length && /^Сборная \d+-го тура/i.test(t.n || ''));
+    const numOf = (t) => Number((String(t.n || '').match(/Сборная (\d+)-го тура/i) || [])[1] || 0);
+    return list.sort((a, b) => numOf(b) - numOf(a))[0] || null;
+  }
+
   function squadsHTML(season) {
     const xi = findTable(season, /^Сборная сезона .*4-3-3/i);
-    const rd = findTable(season, /^Сборная \d+-го тура/);
+    const rd = findRoundSquad(season);
     const gl = findTable(season, /^Гол месяца/);
     if (!xi && !rd && !gl) return '';
     return `
