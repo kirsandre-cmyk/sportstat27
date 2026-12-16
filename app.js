@@ -278,6 +278,12 @@
       S.articleIdx = Number(parts[2] || 0);
       const t = tableById(parts[1]);
       if (t) { S.game = t.g; S.season = t.s; S.sec = t.sec; }
+    } else if (parts[0] === 'common') {
+      view = 'common';
+      if (p.get('g') && GAME_IDS.includes(p.get('g'))) {
+        S.game = p.get('g');
+        S.season = defaultSeason(S.game);
+      }
     } else if (parts[0] === 'tables') {
       view = 'tables';
     } else if (parts[0] === 'countries') {
@@ -309,6 +315,7 @@
     else if (view === 'section') renderSection();
     else if (view === 'table') renderTable(parts[1], p.get('q') || '', p.get('raw') === '1');
     else if (view === 'article') renderArticle(parts[1], Number(parts[2] || 0));
+    else if (view === 'common') renderCommon();
     else if (view === 'tables') renderCatalog();
     else if (view === 'countries') renderCountries();
     else if (view === 'players') renderPlayers();
@@ -330,7 +337,7 @@
   const urlTable = (id) => `#/t/${id}`;
 
   function markNav() {
-    const map = { home: ['home'], tables: ['tables'], countries: ['countries'], players: ['players'], analytics: ['analytics'], data: ['data'], goals: ['goals'], section: ['home'], table: ['home'], article: [] };
+    const map = { home: ['home'], common: ['common'], tables: ['tables'], countries: ['countries'], players: ['players'], analytics: ['analytics'], data: ['data'], goals: ['goals'], section: ['home'], table: ['home'], article: [] };
     const active = map[S.view] || [];
     $$('#mainnav a').forEach((a) => a.classList.toggle('is-active', active.includes(a.dataset.nav)));
   }
@@ -361,6 +368,19 @@
         </div>
       </div>
 
+      <div class="side__common">
+        <div class="side__label">Общие таблицы</div>
+        <a class="side__item ${S.view === 'common' ? 'is-active' : ''}" href="#/common">
+          ${icon('layers')}<span>Все общие</span><span class="side__n">${commonSections(g).length}</span>
+        </a>
+        ${commonSections(g).map((c) => `<a class="side__item"
+            href="#/g/${g}/${c.season}/${encodeURIComponent(c.name)}">
+            ${icon('trophy')}<span>${esc(c.name)}</span><span class="side__n">${c.tables.length}</span>
+          </a>`).join('')}
+        <a class="side__item" href="#/goals">${icon('play')}<span>Голы в видео</span><span class="side__n">${(S.data.goals || []).length}</span></a>
+        <a class="side__item" href="#/awards">${icon('crown')}<span>Церемония наград</span></a>
+      </div>
+
       <div>
         <div class="side__label">Сезон</div>
         <div class="seg seg--seasons">
@@ -388,15 +408,7 @@
 
       <div class="side__foot">
         <div class="side__label" style="padding:0 0 6px">Ещё · все игры</div>
-        <a class="side__link" href="#/awards">${icon('crown')} Церемония наград</a>
-        <a class="side__link" href="#/goals">${icon('play')} Голы в видео <span class="side__n">${(S.data.goals || []).length}</span></a>
         <a class="side__link" href="#/tables">${icon('table')} Каталог всех таблиц <span class="side__n">${S.data.stats.tables}</span></a>
-        ${['Исторические таблицы', 'NBA — Исторические таблицы'].map((name) => {
-          const s = seasonWithSection(name);
-          if (!s) return '';
-          const rows = (seasonData(S.game, s)?.sections.get(name)?.tables || []).filter((t) => t.r.length).length;
-          return `<a class="side__link" href="#/g/${S.game}/${s}/${encodeURIComponent(name)}">${icon('trophy')} ${esc(name.replace(' — ', ': '))} <span class="side__n">${rows}</span></a>`;
-        }).join('')}
         <a class="side__link" href="#/countries">${icon('flag')} Страны и чемпионаты</a>
         <a class="side__link" href="#/players">${icon('user')} Игроки</a>
         <a class="side__link" href="#/analytics">${icon('chart')} Аналитика</a>
@@ -455,6 +467,7 @@
         <p>Все таблицы, группы и плей-офф, бомбардиры, чемпионаты, ростеры и награды. Данные открыты: читайте на сайте, выгружайте в CSV или забирайте полный JSON.</p>
         <div class="hero__row">
           <a class="btn btn--primary" href="#/tables">${icon('table')} Все таблицы</a>
+          <a class="btn" href="#/common">${icon('layers')} Общие таблицы</a>
           <a class="btn" href="#/data">${icon('download')} Скачать данные</a>
           <a class="btn" href="#/analytics">${icon('chart')} Аналитика сезона</a>
           <a class="btn" href="#/awards" style="border-color:rgba(245,196,81,.45);color:#f5c451">${icon('crown')} Церемония наград</a>
@@ -679,8 +692,11 @@
       return;
     }
 
+    const crumbPath = COMMON_SEC_RE.test(sec || '')
+      ? [{ label: 'Главная', href: '#/' }, { label: 'Общие таблицы', href: '#/common' }, { label: sec }]
+      : [...baseCrumbs(), { label: sec }];
     app.innerHTML = `
-      ${crumbs([...baseCrumbs(), { label: sec }])}
+      ${crumbs(crumbPath)}
       <div class="pagehead">
         <div>
           <h1>${esc(sec)}</h1>
@@ -692,6 +708,7 @@
           </div>
         </div>
         <div class="pagehead__actions">
+          <a class="btn" href="#/common">${icon('layers')} Общие таблицы</a>
           <a class="btn" href="#/tables">${icon('table')} Все таблицы</a>
         </div>
       </div>
@@ -774,6 +791,91 @@
 
   // Разделы, которые по смыслу не привязаны к одному сезону («за всю историю»)
   const CROSS_SEASON_SEC = /Историч|История|Зал славы|Рекорд|все сезоны/i;
+  const COMMON_SEC_RE = /Историч|История|Зал славы|Рекорд|все сезоны|League History|Hall of Fame/i;
+
+  // Общие таблицы игры: берём самый свежий сезон, в котором раздел заполнен
+  function commonSections(g = S.game) {
+    const out = [];
+    const seen = new Set();
+    const seasons = (S.data.seasons || []).slice().sort((a, b) => b - a);
+    for (const s of seasons) {
+      const se = seasonData(g, s);
+      if (!se) continue;
+      se.sectionList.forEach((sec) => {
+        if (!sec.rows || !COMMON_SEC_RE.test(sec.name) || seen.has(sec.name)) return;
+        seen.add(sec.name);
+        out.push({ name: sec.name, season: s, rows: sec.rows, tables: (sec.tables || []).filter((t) => t.r.length) });
+      });
+    }
+    return out;
+  }
+
+  // Общие страницы, которые вообще не привязаны к сезону
+  function commonBoards(g = S.game) {
+    return [
+      { href: '#/awards', ic: 'crown', title: 'Церемония наград', sub: 'Итоги и призы сезонов' },
+      { href: '#/goals', ic: 'play', title: 'Голы в видео', sub: (S.data.goals || []).length + ' клипов' },
+      { href: '#/countries', ic: 'flag', title: 'Страны и чемпионаты', sub: 'Все лиги проекта' },
+      { href: '#/tables', ic: 'table', title: 'Каталог всех таблиц', sub: S.data.stats.tables + ' таблиц проекта' },
+      { href: '#/data', ic: 'db', title: 'Открытые данные', sub: 'JSON и CSV без регистрации' },
+    ];
+  }
+
+  function renderCommon() {
+    const g = S.game;
+    const secs = commonSections(g);
+    const boards = commonBoards(g);
+    const seasonNow = defaultSeason(g);
+    app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Общие таблицы' }])}
+      <div class="pagehead">
+        <div>
+          <h1>Общие таблицы</h1>
+          <div class="pagehead__sub">Всё, что не относится к одному сезону: история турнира, зал славы, материалы «за все сезоны» и общие справочники. Эти таблицы одинаковы для любого сезона — поэтому они выше сезонов, а не внутри них.</div>
+          <div class="pagehead__meta">
+            ${GAME_IDS.map((id) => `<a class="tag ${id === g ? 'tag--accent' : ''}" href="#/common?g=${id}" data-cgame="${id}">${GAME_NAME[id]}</a>`).join('')}
+            <span class="tag">${secs.length} ${plural(secs.length, 'раздел', 'раздела', 'разделов')}</span>
+          </div>
+        </div>
+        <div class="pagehead__actions">
+          <a class="btn" href="${urlHome(g, seasonNow)}">${icon('chevR')} К сезону ${seasonNow}</a>
+        </div>
+      </div>
+
+      <div class="boardgrid">
+        ${boards.map((b) => `<a class="boardcard" href="${b.href}">
+          <span class="boardcard__ic">${icon(b.ic)}</span>
+          <span class="boardcard__t">${esc(b.title)}</span>
+          <span class="boardcard__s">${esc(b.sub)}</span>
+        </a>`).join('')}
+      </div>
+
+      ${secs.length ? secs.map((sec) => `<section class="panel">
+        <div class="panel__head">
+          <h2>${icon('layers')} ${esc(sec.name)}</h2>
+          <span class="hint">${sec.tables.length} ${plural(sec.tables.length, 'таблица', 'таблицы', 'таблиц')} · ${sec.rows.toLocaleString('ru-RU')} ${plural(sec.rows, 'строка', 'строки', 'строк')}</span>
+          <a class="btn btn--sm" href="#/g/${g}/${sec.season}/${encodeURIComponent(sec.name)}">Открыть раздел ${icon('chevR')}</a>
+        </div>
+        <div class="linklist">
+          ${sec.tables.map((t) => `<a class="linklist__item" href="${urlTable(t.i)}">
+            <span class="linklist__t">${esc(viewName(t))}</span>
+            <span class="linklist__n">${t.r.length} ${plural(t.r.length, 'строка', 'строки', 'строк')}</span>
+          </a>`).join('')}
+        </div>
+      </section>`).join('') : `<div class="card"><div class="empty"><strong>Общих таблиц для ${GAME_NAME[g]} пока нет</strong>
+        <span class="hint">Выберите другую игру или откройте каталог таблиц.</span>
+        <a class="btn" href="#/tables">${icon('table')} Все таблицы</a></div></div>`}
+    `;
+    $$('[data-cgame]').forEach((a) => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const id = a.dataset.cgame;
+      S.game = id;
+      S.season = defaultSeason(id);
+      renderCommon();
+      renderSidebar();
+      history.replaceState(null, '', '#/common?g=' + id);
+    }));
+  }
 
   function seasonWithSection(name, g = S.game) {
     const seasons = (S.data.seasons || []).slice().sort((a, b) => b - a);
@@ -1360,6 +1462,12 @@
           <h1>Каталог таблиц</h1>
           <div class="pagehead__sub">Единый список всех ${all.length} таблиц проекта: фильтруйте по игре, сезону и разделу.</div>
         </div>
+      </div>
+
+      <div class="commonstrip">
+        <span class="commonstrip__label">${icon('layers')} Общие таблицы</span>
+        <span class="hint">не привязаны к сезону — история, зал славы, «все сезоны»</span>
+        <a class="btn btn--sm" href="#/common">Открыть раздел ${icon('chevR')}</a>
       </div>
 
       <div class="filters">
