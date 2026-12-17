@@ -494,19 +494,6 @@
 
       ${cards.length ? `<div class="cards-grid" style="margin-bottom:18px">${cards.join('')}</div>` : ''}
 
-      ${secs.length ? `<div class="card" style="margin-bottom:18px">
-        <div class="card__head"><span class="card__ic">${icon('layers')}</span><h2>Разделы сезона ${s}</h2>
-          <a class="card__more" href="${urlSection(secs[0].name)}">открыть первый →</a></div>
-        <div class="card__body">
-          <div class="seccards">
-            ${secs.map((x) => `<a class="seccard" href="${urlSection(x.name)}">
-              <span class="seccard__name">${esc(secRuName(x.name))}</span>
-              <span class="seccard__meta">${x.tables.length} ${plural(x.tables.length, 'таблица', 'таблицы', 'таблиц')} · ${x.rows.toLocaleString('ru-RU')} ${plural(x.rows, 'строка', 'строки', 'строк')}</span>
-            </a>`).join('')}
-          </div>
-        </div>
-      </div>` : ''}
-
       ${arts.length ? `<div class="card" style="margin-bottom:18px">
         <div class="card__head"><span class="card__ic">${icon('news')}</span><h2>Новости сезона ${s}</h2>
           <a class="card__more" href="${urlSection(arts[0].table.sec, g, s)}">все материалы →</a></div>
