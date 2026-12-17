@@ -290,6 +290,9 @@
     } else if (parts[0] === 'countries') {
       view = 'countries';
       if (p.get('s')) S.countriesSeason = Number(p.get('s'));
+    } else if (parts[0] === 'vs') {
+      view = 'vs';
+      S.vs = { kind: parts[1] || '', a: parts[2] || '', b: parts[3] || '' };
     } else if (parts[0] === 'teams') {
       view = 'teams';
     } else if (parts[0] === 'team' && parts[1]) {
@@ -329,6 +332,7 @@
     else if (view === 'countries') renderCountries();
     else if (view === 'players') renderPlayers();
     else if (view === 'teams') renderTeams();
+    else if (view === 'vs') renderCompare(S.vs.kind, S.vs.a, S.vs.b);
     else if (view === 'team') renderTeamProfile(S.teamId);
     else if (view === 'player') renderPlayerProfile(S.playerName);
     else if (view === 'analytics') renderAnalytics();
@@ -463,40 +467,183 @@
   const baseCrumbs = () => [{ label: 'Главная', href: '#/' }, { label: GAME_NAME[S.game], href: urlHome() }, { label: 'Сезон ' + S.season, href: urlHome() }];
 
   /* ---------------- ГЛАВНАЯ ---------------- */
+  /* ---------------- ДАШБОРД СЕЗОНА (главная) ---------------- */
+  const crestMini = (team) => {
+    const src = logoFor(team);
+    return src
+      ? `<img class="race__crest" src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">`
+      : '<span class="race__crest race__crest--ph"></span>';
+  };
+
+  const numOf = (v) => {
+    const n = parseFloat(String(v == null ? '' : v).replace(',', '.'));
+    return Number.isFinite(n) ? n : 0;
+  };
+
+  function colIndex(t, keys) {
+    for (const k of keys) {
+      const i = t.c.findIndex((c) => c[0] === k);
+      if (i >= 0) return i;
+    }
+    return -1;
+  }
+
+  // сколько туров группового этапа сыграно, сколько всего, сколько голов
+  function seasonProgress(g, s) {
+    const groups = tablesIn(g, s, 'Группы').filter((t) => t.r.length);
+    if (!groups.length) return null;
+    let played = 0;
+    let teams = 0;
+    let size = 0;
+    let goals = 0;
+    for (const t of groups) {
+      const iW = colIndex(t, ['wins']);
+      const iD = colIndex(t, ['draws']);
+      const iL = colIndex(t, ['losses']);
+      const iGF = colIndex(t, ['goalsFor']);
+      teams += t.r.length;
+      size = Math.max(size, t.r.length);
+      for (const r of t.r) {
+        played = Math.max(played, numOf(r[iW]) + numOf(r[iD]) + numOf(r[iL]));
+        goals += numOf(r[iGF]);
+      }
+    }
+    // в группе из 8 клубов каждый играет по одному матчу с каждым — 7 туров
+    const roundsTotal = Math.max(size - 1, played, 1);
+    return { played, roundsTotal, teams, groups: groups.length, goals };
+  }
+
+  // гонка за титул: рейтинг сезона, если он есть, иначе собираем из групп
+  function titleRace(g, s, limit) {
+    const out = [];
+    const rating = tablesIn(g, s, 'Рейтинг').filter((t) => t.r.length)[0];
+    if (rating) {
+      const iTeam = colIndex(rating, ['team']);
+      const iCountry = colIndex(rating, ['country']);
+      const iGroup = colIndex(rating, ['group']);
+      const iPts = colIndex(rating, ['groupPoints', 'points']);
+      const iGd = colIndex(rating, ['goalsDiff', 'goalDiff']);
+      const iGf = colIndex(rating, ['goalsFor']);
+      const iW = colIndex(rating, ['wins']);
+      const iD = colIndex(rating, ['draws']);
+      const iL = colIndex(rating, ['losses']);
+      const iPos = colIndex(rating, ['position']);
+      for (const r of rating.r) {
+        out.push({
+          team: r[iTeam], country: iCountry >= 0 ? r[iCountry] : '',
+          group: iGroup >= 0 ? String(r[iGroup] || '') : '',
+          pts: numOf(r[iPts]), gd: numOf(r[iGd]), gf: numOf(r[iGf]),
+          played: numOf(r[iW]) + numOf(r[iD]) + numOf(r[iL]),
+          place: iPos >= 0 ? numOf(r[iPos]) : 0,
+        });
+      }
+    } else {
+      for (const t of tablesIn(g, s, 'Группы').filter((x) => x.r.length)) {
+        const iTeam = colIndex(t, ['team']);
+        const iCountry = colIndex(t, ['country']);
+        const iW = colIndex(t, ['wins']);
+        const iD = colIndex(t, ['draws']);
+        const iL = colIndex(t, ['losses']);
+        const iPts = colIndex(t, ['points']);
+        const iGd = colIndex(t, ['goalDiff', 'goalsDiff']);
+        const iGf = colIndex(t, ['goalsFor']);
+        const group = String(t.n || '').replace(/^Группа\s*/i, '').trim();
+        for (const r of t.r) {
+          out.push({
+            team: r[iTeam], country: iCountry >= 0 ? r[iCountry] : '', group,
+            pts: numOf(r[iPts]), gd: numOf(r[iGd]), gf: numOf(r[iGf]),
+            played: numOf(r[iW]) + numOf(r[iD]) + numOf(r[iL]), place: 0,
+          });
+        }
+      }
+    }
+    out.sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf);
+    return limit ? out.slice(0, limit) : out;
+  }
+
+  // чемпион предыдущего сезона — для «прошлый титул» на дашборде
+  function previousChampion(g, s) {
+    const prev = (S.data.seasons || []).map(Number).filter((x) => x < Number(s)).sort((a, b) => b - a)[0];
+    if (!prev) return null;
+    const playoff = tablesIn(g, prev, 'Плей-офф')[0];
+    if (playoff && playoff.r.length) {
+      const iRound = colIndex(playoff, ['round']);
+      const iWin = colIndex(playoff, ['winner']);
+      const iT1 = colIndex(playoff, ['team1']);
+      const iT2 = colIndex(playoff, ['team2']);
+      const iS1 = colIndex(playoff, ['score1']);
+      const iS2 = colIndex(playoff, ['score2']);
+      const finals = playoff.r.filter((r) => /финал/i.test(String(r[iRound] || '')) && r[iWin]);
+      if (finals.length) {
+        const f = finals[finals.length - 1];
+        return {
+          season: prev, team: f[iWin],
+          score: iS1 >= 0 && iS2 >= 0 ? `${f[iS1]}:${f[iS2]}` : '',
+          against: iT1 >= 0 && iT2 >= 0
+            ? (String(f[iWin]) === String(f[iT1]) ? f[iT2] : f[iT1]) : '',
+        };
+      }
+    }
+    const ch = findChampion(g, prev);
+    return ch ? { season: prev, team: ch.team, score: '', against: '' } : null;
+  }
+
   function renderHome() {
-    const d = S.data, g = S.game, s = S.season;
+    const d = S.data;
+    const g = S.game;
+    const s = S.season;
     const se = seasonData(g, s);
     const secs = (se ? se.sectionList : []).filter((x) => x.rows > 0);
     const rows = se ? se.rows : 0;
     const tables = se ? se.tables.length : 0;
+    const isFc = g === 'fc27';
 
     const champ = findChampion(g, s);
+    const progress = isFc ? seasonProgress(g, s) : null;
+    const race = isFc ? titleRace(g, s, 6) : [];
+    const prevChamp = isFc ? previousChampion(g, s) : null;
+    const playoffTable = isFc ? tablesIn(g, s, 'Плей-офф').filter((t) => t.r.length)[0] : null;
+
     const cards = [];
-    if (champ) cards.push(championCard(champ));
+    if (champ && !isFc) cards.push(championCard(champ));
     for (const c of topCards(g, s)) cards.push(c);
     if (g === 'nba2k27') for (const c of standingsCards(g, s)) cards.push(c);
 
-    const arts = mergedArticles(newsTables(g, s), '').slice(0, 3); // свежие материалы — первыми
-    const recent = recentTables(g, s, 6);
+    const arts = mergedArticles(newsTables(g, s), '').slice(0, 3);
+
+    const lead = race[0];
+    const pct = progress ? Math.min(100, Math.round((progress.played / progress.roundsTotal) * 100)) : 0;
+    const state = champ ? 'завершён' : (progress && progress.played ? 'идёт' : 'стартует');
 
     app.innerHTML = `
       ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[g] }])}
-      <section class="hero">
-        <div class="eyebrow" style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700">Открытая статистика · без регистрации</div>
-        <h1>${GAME_NAME[g]} — сезон ${s}</h1>
-        <p>Все таблицы, группы и плей-офф, бомбардиры, чемпионаты, ростеры и награды. Данные открыты: читайте на сайте, выгружайте в CSV или забирайте полный JSON.</p>
-        <div class="hero__row">
-          <a class="btn btn--primary" href="#/tables">${icon('table')} Все таблицы</a>
-          <a class="btn" href="#/common">${icon('layers')} Сводные таблицы</a>
-          <a class="btn" href="#/data">${icon('download')} Скачать данные</a>
-          <a class="btn" href="#/analytics">${icon('chart')} Аналитика сезона</a>
-          <a class="btn" href="#/awards" style="border-color:rgba(245,196,81,.45);color:#f5c451">${icon('crown')} Церемония наград</a>
+
+      <section class="dash">
+        <div class="dash__kicker">${esc(GAME_NAME[g])}${isFc ? ' · Суперлига' : ''} · сезон ${s}</div>
+        <h1 class="dash__title">Сезон ${s} <span class="dash__state dash__state--${state === 'завершён' ? 'done' : 'live'}">${state}</span></h1>
+
+        ${progress ? `<div class="dash__prog">
+          <div class="dash__bar"><span style="width:${pct}%"></span></div>
+          <div class="dash__progrow">
+            <span>Групповой этап: <b>${progress.played}</b> из ${progress.roundsTotal} ${plural(progress.roundsTotal, 'тура', 'туров', 'туров')}</span>
+            <span>${progress.teams} ${plural(progress.teams, 'клуб', 'клуба', 'клубов')} · ${progress.groups} ${plural(progress.groups, 'группа', 'группы', 'групп')}</span>
+          </div>
+        </div>` : ''}
+
+        <div class="dash__metrics">
+          ${progress ? `<div class="dash__m"><b>${progress.goals.toLocaleString('ru-RU')}</b><span>голов в группах</span></div>` : ''}
+          <div class="dash__m"><b>${tables}</b><span>таблиц по сезону</span></div>
+          <div class="dash__m"><b>${rows.toLocaleString('ru-RU')}</b><span>строк данных</span></div>
+          <div class="dash__m"><b>${secs.length}</b><span>разделов</span></div>
         </div>
-        <div class="hero__stats">
-          <div class="hero__stat"><b>${tables}</b><span>таблиц</span></div>
-          <div class="hero__stat"><b>${rows.toLocaleString('ru-RU')}</b><span>строк данных</span></div>
-          <div class="hero__stat"><b>${secs.length}</b><span>разделов</span></div>
-          <div class="hero__stat"><b>${d.stats.rows.toLocaleString('ru-RU')}</b><span>строк всего</span></div>
+
+        <div class="dash__actions">
+          <a class="btn btn--primary" href="#/tables">${icon('table')} Все таблицы</a>
+          ${isFc ? `<a class="btn" href="${urlSection('Плей-офф')}">${icon('trophy')} Сетка плей-офф</a>` : ''}
+          <a class="btn" href="#/teams">${icon('users')} Команды</a>
+          <a class="btn" href="#/players">${icon('user')} Игроки</a>
+          <a class="btn" href="#/data">${icon('download')} Данные</a>
+          <a class="btn" href="#/awards" style="border-color:rgba(245,196,81,.45);color:#f5c451">${icon('crown')} Награды</a>
         </div>
       </section>
 
@@ -505,26 +652,51 @@
           <span class="hint">Выберите другой сезон в панели слева — например, ${d.seasons.filter((x) => seasonRows(g, x) > 0).join(' или ') || 'другую игру'}.</span>
         </div></div>` : ''}
 
-      ${cards.length ? `<div class="cards-grid" style="margin-bottom:18px">${cards.join('')}</div>` : ''}
+      <div class="dashgrid">
+        ${race.length ? `<div class="card dashcard">
+          <div class="card__head"><span class="card__ic">${icon('crown')}</span><h2>Гонка за титул</h2>
+            <a class="card__more" href="${urlSection('Рейтинг')}">весь рейтинг →</a></div>
+          <div class="card__body">
+            ${race.map((x, i) => `<div class="race">
+              <span class="race__n${i === 0 ? ' is-lead' : ''}">${i + 1}</span>
+              ${crestMini(x.team)}
+              <span class="race__name">${esc(teamDisplay(stripColor(x.team)))}${x.group ? `<span class="race__g">гр. ${esc(x.group)}</span>` : ''}</span>
+              <span class="race__gd">${x.gd > 0 ? '+' : ''}${x.gd}</span>
+              <span class="race__pts">${x.pts}</span>
+            </div>`).join('')}
+            ${lead ? `<p class="hint" style="margin:10px 0 0">Лидер — ${esc(teamDisplay(stripColor(lead.team)))}: ${lead.pts} ${plural(lead.pts, 'очко', 'очка', 'очков')}${lead.gd ? ', разница ' + (lead.gd > 0 ? '+' : '') + lead.gd : ''}.</p>` : ''}
+          </div>
+        </div>` : ''}
+
+        ${isFc && (champ || prevChamp) ? `<div class="card dashcard dashcard--champ">
+          <div class="card__head"><span class="card__ic">${icon('trophy')}</span><h2>${champ ? 'Чемпион сезона' : 'Прошлый титул'}</h2>
+            <a class="card__more" href="${urlSection('Плей-офф', g, champ ? s : prevChamp.season)}">сетка ${champ ? s : prevChamp.season} →</a></div>
+          <div class="card__body">
+            ${(() => {
+              const c = champ ? { season: s, team: champ.team, score: '', against: '' } : prevChamp;
+              const name = stripColor(c.team);
+              return `<div class="champmini">
+              <span class="champmini__crest">${logoFor(c.team) ? `<img src="${esc(logoFor(c.team))}" alt="" loading="lazy">` : ''}</span>
+              <span class="champmini__txt">
+                <span class="champmini__k">Чемпион Суперлиги ${c.season}</span>
+                <span class="champmini__t">${esc(teamDisplay(name))}</span>
+                ${c.against ? `<span class="champmini__s">Финал${c.score ? ' ' + esc(c.score) : ''} против ${esc(teamDisplay(stripColor(c.against)))}</span>` : ''}
+              </span>
+            </div>`;
+            })()}
+            ${playoffTable ? `<p class="hint" style="margin:12px 0 0">Плей-офф ${s} разыгран — в сетке виден весь путь к финалу.</p>` : `<p class="hint" style="margin:12px 0 0">Плей-офф ${s} стартует после группового этапа: сейчас ${progress ? progress.played : 0} из ${progress ? progress.roundsTotal : 0} туров.</p>`}
+          </div>
+        </div>` : ''}
+      </div>
+
+      ${cards.length ? `<div class="cards-grid" style="margin:18px 0">${cards.join('')}</div>` : ''}
 
       ${arts.length ? `<div class="card" style="margin-bottom:18px">
-        <div class="card__head"><span class="card__ic">${icon('news')}</span><h2>Новости сезона ${s}</h2>
+        <div class="card__head"><span class="card__ic">${icon('news')}</span><h2>Свежие обзоры и материалы</h2>
           <a class="card__more" href="${urlSection(arts[0].table.sec, g, s)}">все материалы →</a></div>
         <div class="card__body"><div class="newsgrid newsgrid--3">
           ${arts.map((a) => window.SSNews.cardHTML(a)).join('')}
         </div></div>
-      </div>` : ''}
-
-      ${recent.length ? `<div class="card">
-        <div class="card__head"><span class="card__ic">${icon('clock')}</span><h2>Свежие обновления</h2>
-          <a class="card__more" href="#/tables">каталог →</a></div>
-        <div class="updates">
-          ${recent.map((t) => `<a class="upd" href="${urlTable(t.i)}">
-            <span style="min-width:0"><span class="upd__name" style="display:block">${esc(t.n)}</span>
-            <span class="upd__sec">${esc(viewSec(t))}</span></span>
-            <span class="upd__date">${esc(t.u || '')}</span>
-          </a>`).join('')}
-        </div>
       </div>` : ''}
     `;
   }
@@ -1891,6 +2063,7 @@
         </div>
         <div class="profilehero__actions">
           <a class="btn btn--sm" href="#/tables?q=${encodeURIComponent(team.name)}">${icon('table')} Таблицы</a>
+          <a class="btn btn--sm" href="${vsUrl('team', team.id)}">${icon('chart')} Сравнить</a>
         </div>
       </div>
 
@@ -2010,6 +2183,8 @@
         <a class="btn" href="#/players">← Все игроки</a></div></div>`;
       return;
     }
+    const statless = !!player.squad && !(player.tables || []).length;
+    const nums = (v) => (statless ? '—' : numRu(v));
     const totals = player.totals || {};
     const seasons = Object.keys(player.bySeason || {}).map(Number).sort((a, b) => b - a);
     const clubs = player.clubs || [];
@@ -2026,20 +2201,29 @@
           <div class="pagehead__meta">
             ${clubs.length ? clubs.map((c) => `<span class="tag tag--accent" data-team="${esc(c.id)}" role="link" tabindex="0" title="${(c.seasons || []).join(', ')}">${esc(teamDisplay(c.name))}${(c.seasons || []).length ? ' · ' + c.seasons.join(', ') : ''}</span>`).join('') : ''}
             ${(player.seasons || []).map((s) => `<span class="tag">${s}</span>`).join('')}
+            ${statless ? `<span class="tag tag--accent">в составе клуба</span>` : ''}
             ${wiki.position ? `<span class="tag">${esc(wiki.position)}</span>` : ''}
             ${wiki.citizenship ? `<span class="tag">${esc(wiki.citizenship)}</span>` : ''}
             ${wiki.birth ? `<span class="tag">${icon('calendar')} ${esc(wiki.birth)}</span>` : ''}
           </div>
         </div>
+        <div class="profilehero__actions">
+          <a class="btn btn--sm" href="${vsUrl('player', player.name)}">${icon('chart')} Сравнить</a>
+        </div>
       </div>
 
+      ${statless ? `<div class="notice">${icon('users')}
+        <div><b>Профиль из состава клуба.</b> Игрок пока не появлялся в таблицах Суперлиги — собраны позиция, клуб и справка.
+        Статистика подтянется автоматически, как только он попадёт в турнирные таблицы.
+        <a href="#/vs/player">Сравнить с другим игроком →</a></div></div>` : ''}
+
       <div class="grid2">
-        <div class="card"><div class="card__head"><span class="card__ic">${icon('chart')}</span><h2>Итоги по Суперлиге</h2></div>
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('chart')}</span><h2>${statless ? 'Статистика' : 'Итоги по Суперлиге'}</h2></div>
           <div class="card__body">
-            ${kvRow('Голы', numRu(totals.goals))}
-            ${kvRow('Передачи', numRu(totals.assists))}
-            ${kvRow('Сухие матчи', numRu(totals.cleanSheets))}
-            ${kvRow('Матчи', numRu(totals.matches))}
+            ${kvRow('Голы', nums(totals.goals))}
+            ${kvRow('Передачи', nums(totals.assists))}
+            ${kvRow('Сухие матчи', nums(totals.cleanSheets))}
+            ${kvRow('Матчи', nums(totals.matches))}
             ${kvRow('Средняя оценка', totals.avgRating ? String(totals.avgRating) : '—')}
           </div>
         </div>
@@ -2052,7 +2236,7 @@
         </div>
       </div>
 
-      ${clubs.length ? `<div class="card" style="margin-top:12px"><div class="card__head"><span class="card__ic">${icon('trophy')}</span><h2>Клубы в Суперлиге</h2></div>
+      ${clubs.length ? `<div class="card" style="margin-top:12px"><div class="card__head"><span class="card__ic">${icon('trophy')}</span><h2>${statless ? 'Клуб в базе' : 'Клубы в Суперлиге'}</h2></div>
         <div class="card__body">${clubs.map((c) => `<div class="relrow">${miniTeam(c.name, c.id, (c.seasons || []).length ? 'сезоны ' + c.seasons.join(', ') : '')}</div>`).join('')}</div></div>` : ''}
 
       ${seasons.length ? `<div class="card" style="margin-top:12px"><div class="card__head"><span class="card__ic">${icon('calendar')}</span><h2>По сезонам</h2></div>
@@ -2353,7 +2537,9 @@
         <div>
           <h1>Игроки</h1>
           <div class="pagehead__sub">Сводка по всем таблицам: команда, сезон, показатели и ссылки на записи.</div>
-          <div class="pagehead__meta"><span class="tag tag--accent">${all.length} ${plural(all.length, 'игрок', 'игрока', 'игроков')}</span><span class="tag">${GAME_NAME[S.players.game]}</span></div>
+          <div class="pagehead__meta"><span class="tag tag--accent">${all.length} ${plural(all.length, 'игрок', 'игрока', 'игроков')} в таблицах</span>
+            <span class="tag">${GAME_NAME[S.players.game]}</span>
+            ${Object.values(profiles().players || {}).length ? `<span class="tag">${Object.values(profiles().players || {}).length} ${plural(Object.values(profiles().players || {}).length, 'профиль', 'профиля', 'профилей')} всего</span>` : ''}</div>
         </div>
       </div>
 
@@ -2394,6 +2580,34 @@
           </div>
         </details>`).join('')}
       </div>` : `<div class="card"><div class="empty"><strong>Игроки не найдены</strong><span class="hint">Попробуйте другую игру или запрос.</span></div></div>`}
+
+      ${S.players.game === 'fc27' ? (() => {
+        const withStats = new Set(all.map((x) => x.name));
+        const extra = Object.values(profiles().players || {})
+          .filter((x) => x.squad && !withStats.has(x.name))
+          .filter((x) => !q || x.name.toLowerCase().includes(q) || ((x.clubs || [])[0] || {}).name && ((x.clubs || [])[0].name || '').toLowerCase().includes(q))
+          .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+        if (!extra.length) return '';
+        const shown = extra.slice(0, 120);
+        return `<div class="card" style="margin-bottom:16px">
+          <div class="card__head"><span class="card__ic">${icon('users')}</span><h2>Игроки из составов клубов</h2>
+            <span class="card__more">${extra.length} ${plural(extra.length, 'профиль', 'профиля', 'профилей')} · без статистики Суперлиги</span></div>
+          <div class="card__body">
+            <div class="sqgrid">
+              ${shown.map((x) => {
+                const club = (x.clubs || [])[0] || {};
+                const pos = (x.wiki || {}).position || '';
+                return `<a class="sqcard" href="${urlPlayer(x.name)}">
+                  <span class="sqcard__face">${x.photo ? `<img src="${esc(x.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : esc(initials(x.name))}</span>
+                  <span class="sqcard__txt"><span class="sqcard__name">${esc(x.name)}</span>
+                  <span class="sqcard__meta">${esc(teamDisplay(stripColor(club.name || '')))}${pos ? ' · ' + esc(pos) : ''}</span></span>
+                </a>`;
+              }).join('')}
+            </div>
+            ${extra.length > shown.length ? `<p class="hint" style="margin:10px 0 0">Показаны первые ${shown.length} — уточните поиск, чтобы найти остальных.</p>` : ''}
+          </div>
+        </div>`;
+      })() : ''}
       <p class="hint" style="margin-top:14px">Показано ${Math.min(list.length, 240)} из ${list.length}. Сводка собирается из таблиц бомбардиров, ассистентов, вратарей, ростеров и наград.</p>
     `;
 
@@ -2753,82 +2967,584 @@
   const searchInput = $('#searchInput');
   const searchResults = $('#searchResults');
 
+  /* ---------------- СРАВНЕНИЕ КОМАНД И ИГРОКОВ ---------------- */
+  const vsUrl = (kind, a, b) => (b
+    ? `#/vs/${kind}/${encodeURIComponent(a)}/${encodeURIComponent(b)}`
+    : `#/vs/${kind}/${encodeURIComponent(a)}`);
+  const fmtNum = (v) => (Number.isFinite(Number(v)) ? Number(v).toLocaleString('ru-RU') : '—');
+  const bioCut = (txt) => {
+    const clean = String(txt || '').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!clean) return 'Нет справки из Википедии.';
+    const sentences = clean.match(/[^.!?]+[.!?]+/g) || [clean];
+    let out = '';
+    for (const x of sentences) {
+      if (out.length + x.length > 320) break;
+      out += x;
+    }
+    return (out || clean.slice(0, 300)).trim();
+  };
+
+  function vsBarRow(label, a, b, fmt) {
+    const av = Number(a) || 0;
+    const bv = Number(b) || 0;
+    const total = Math.abs(av) + Math.abs(bv);
+    const ap = total ? Math.round((Math.abs(av) / total) * 100) : 50;
+    const f = fmt || fmtNum;
+    return `<div class="vsrow">
+      <span class="vsrow__a${av > bv ? ' is-better' : ''}">${f(a)}</span>
+      <span class="vsrow__mid">
+        <span class="vsrow__label">${esc(label)}</span>
+        <span class="vsrow__bar"><i style="width:${ap}%"></i><b style="width:${100 - ap}%"></b></span>
+      </span>
+      <span class="vsrow__b${bv > av ? ' is-better' : ''}">${f(b)}</span>
+    </div>`;
+  }
+
+  function vsChooser(kind, a, b) {
+    const P = profiles();
+    const isTeam = kind !== 'player';
+    const options = isTeam
+      ? Object.values(P.teams || {}).filter((t) => (t.seasons || []).length)
+        .sort((x, y) => teamDisplay(x.name).localeCompare(teamDisplay(y.name), 'ru'))
+        .map((t) => ({ v: t.id, label: `${teamDisplay(t.name)}${t.country ? ' — ' + t.country : ''}` }))
+      : Object.keys(P.players || {}).sort((x, y) => x.localeCompare(y, 'ru'))
+        .map((n) => ({ v: n, label: n }));
+    const opts = (sel) => options.map((o) => `<option value="${esc(o.v)}"${String(sel) === String(o.v) ? ' selected' : ''}>${esc(o.label)}</option>`).join('');
+
+    app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Сравнение' }])}
+      <div class="pagehead">
+        <div>
+          <h1>Сравнение</h1>
+          <div class="pagehead__sub">Поставьте рядом двух соперников: итоги, личные встречи и общие игроки — для клубов; сезоны, голы, оценки и награды — для игроков.</div>
+        </div>
+      </div>
+      <div class="vstabs">
+        <a class="schip ${isTeam ? 'is-on' : ''}" href="#/vs/team">Команды</a>
+        <a class="schip ${!isTeam ? 'is-on' : ''}" href="#/vs/player">Игроки</a>
+      </div>
+      <div class="card"><div class="card__body" style="padding:18px">
+        <div class="vspick">
+          <label class="vspick__field">Первая сторона
+            <select id="vsA">${opts(a || (options[0] && options[0].v))}</select>
+          </label>
+          <span class="vspick__vs">vs</span>
+          <label class="vspick__field">Вторая сторона
+            <select id="vsB">${opts(b || (options[1] && options[1].v))}</select>
+          </label>
+          <button class="btn btn--primary" type="button" id="vsGo">Сравнить →</button>
+        </div>
+        ${!options.length ? '<p class="hint">Профили ещё не собраны.</p>' : ''}
+      </div></div>
+      <div class="card" style="margin-top:14px"><div class="card__body" style="padding:18px">
+        <p class="hint" style="margin:0">Подсказка: сравнивать можно и из профилей — там есть кнопка «Сравнить».</p>
+      </div></div>`;
+
+    const go = () => {
+      const a1 = $('#vsA').value;
+      const b1 = $('#vsB').value;
+      if (a1 === b1) { return; }
+      location.hash = vsUrl(isTeam ? 'team' : 'player', a1, b1);
+    };
+    $('#vsGo').addEventListener('click', go);
+    $('#vsA').addEventListener('change', () => { if ($('#vsA').value === $('#vsB').value) $('#vsB').selectedIndex = ($('#vsA').selectedIndex + 1) % options.length; });
+  }
+
+  function vsMissing(what) {
+    app.innerHTML = `${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Сравнение', href: '#/vs' }, { label: 'Не найдено' }])}
+      <div class="card"><div class="empty"><strong>${esc(what)} не найден</strong>
+        <a class="btn" href="#/vs">← Выбрать другого</a></div></div>`;
+  }
+
+  function compareTeams(aId, bId) {
+    const P = profiles();
+    const A = (P.teams || {})[aId];
+    const B = (P.teams || {})[bId];
+    if (!A || !B) return vsMissing('Клуб');
+
+    const tA = A.totals || {};
+    const tB = B.totals || {};
+    const plA = (A.playoff || []).length;
+    const plB = (B.playoff || []).length;
+
+    // личные встречи
+    const h2hA = (A.h2h || []).find((x) => x.opponentId === bId);
+    const h2hB = (B.h2h || []).find((x) => x.opponentId === aId);
+    const meet = h2hA || h2hB || null;
+    const meets = meet ? Number(meet.meets) || 0 : 0;
+    const wA = meet ? Number(meet.wins) || 0 : 0;
+    const dA = meet ? Number(meet.draws) || 0 : 0;
+    const lA = meet ? Number(meet.losses) || 0 : 0;
+
+    // серии плей-офф друг против друга
+    const seriesA = (A.playoff || []).filter((x) => x.opponentId === bId);
+    const seriesB = (B.playoff || []).filter((x) => x.opponentId === aId);
+
+    // общие игроки
+    const common = Object.values(P.players || {}).filter((p) => {
+      const clubs = (p.clubs || []).map((c) => c.id);
+      return clubs.indexOf(aId) >= 0 && clubs.indexOf(bId) >= 0;
+    });
+
+    const crest = (t) => (crestFor(t) ? `<img src="${esc(crestFor(t))}" alt="" loading="lazy" onerror="this.remove()">` : '');
+    const nameA = teamDisplay(stripColor(A.name));
+    const nameB = teamDisplay(stripColor(B.name));
+
+    app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Сравнение', href: '#/vs' }, { label: `${nameA} — ${nameB}` }])}
+      <h1 class="sr-only">Сравнение клубов: ${esc(nameA)} и ${esc(nameB)}</h1>
+      <div class="vshero">
+        <a class="vshero__side" href="${urlTeam(aId)}">
+          <span class="vshero__crest">${crest(A)}</span>
+          <span class="vshero__name">${esc(nameA)}</span>
+          <span class="vshero__sub">${esc(A.country || '')}</span>
+        </a>
+        <span class="vshero__vs">vs</span>
+        <a class="vshero__side vshero__side--r" href="${urlTeam(bId)}">
+          <span class="vshero__crest">${crest(B)}</span>
+          <span class="vshero__name">${esc(nameB)}</span>
+          <span class="vshero__sub">${esc(B.country || '')}</span>
+        </a>
+      </div>
+
+      <div class="vsgrid">
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('chart')}</span><h2>Итоги за все сезоны</h2></div>
+          <div class="card__body vsrows">
+            ${vsBarRow('Сезонов в Суперлиге', tA.seasons, tB.seasons)}
+            ${vsBarRow('Матчей', tA.matches, tB.matches)}
+            ${vsBarRow('Победы', tA.wins, tB.wins)}
+            ${vsBarRow('Ничьи', tA.draws, tB.draws)}
+            ${vsBarRow('Поражения', tA.losses, tB.losses)}
+            ${vsBarRow('Забито', tA.goalsFor, tB.goalsFor)}
+            ${vsBarRow('Пропущено', tA.goalsAgainst, tB.goalsAgainst)}
+            ${vsBarRow('Очков в группах', tA.groupPoints, tB.groupPoints)}
+            ${vsBarRow('Титулы', tA.titles, tB.titles)}
+            ${vsBarRow('Серий в плей-офф', plA, plB)}
+          </div>
+        </div>
+
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('flag')}</span><h2>Личные встречи</h2></div>
+          <div class="card__body">
+            ${meets ? `<div class="h2hsum">
+              <div class="h2hsum__rec"><b>${wA}</b><span>${plural(wA, 'победа', 'победы', 'побед')}</span></div>
+              <div class="h2hsum__rec"><b>${dA}</b><span>${plural(dA, 'ничья', 'ничьи', 'ничьих')}</span></div>
+              <div class="h2hsum__rec"><b>${lA}</b><span>${plural(lA, 'поражение', 'поражения', 'поражений')}</span></div>
+              <p class="hint" style="margin:8px 0 0">По голам ${esc(nameA)} ${fmtNum(meet.goalsFor)} : ${fmtNum(meet.goalsAgainst)} ${esc(nameB)}. Последняя встреча — сезон ${esc(meet.last || '—')}.</p>
+            </div>` : '<p class="hint" style="margin:0">В данных Суперлиги прямых встреч не было.</p>'}
+            ${seriesA.length || seriesB.length ? `<div class="divider"></div>
+              <div class="kvlist">
+                ${seriesA.map((x) => `<div class="kv"><span>${esc(x.season)} · ${esc(x.round)}</span><b>${esc(x.score)} ${x.result === 'win' ? '✔' : '✘'}</b></div>`).join('')}
+              </div>` : ''}
+          </div>
+        </div>
+
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('users')}</span><h2>Общие игроки</h2>
+          <span class="card__more">${common.length}</span></div>
+          <div class="card__body">
+            ${common.length ? common.map((p) => `<a class="vsplayer" href="${urlPlayer(p.name)}">
+                ${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy">` : `<span class="vsplayer__ph">${esc(initials(p.name))}</span>`}
+                <span class="vsplayer__name">${esc(p.name)}</span>
+                <span class="vsplayer__meta">${p.totals && p.totals.goals ? p.totals.goals + ' гол.' : ''}${(p.seasons || []).length ? ' · ' + p.seasons.join(', ') : ''}</span>
+              </a>`).join('') : '<p class="hint" style="margin:0">Общих игроков в базе нет — она пока охватывает тех, кто попал в топ-таблицы.</p>'}
+          </div>
+        </div>
+
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('crown')}</span><h2>Дерби и соперники</h2></div>
+          <div class="card__body">
+            ${(A.derbies || []).some((d) => d.id === bId) || (B.derbies || []).some((d) => d.id === aId)
+              ? `<p class="hint" style="margin:0 0 8px">Это принципиальные соперники: ${esc(((A.derbies || []).find((d) => d.id === bId) || (B.derbies || []).find((d) => d.id === aId) || {}).note || 'дерби')}.</p>`
+              : '<p class="hint" style="margin:0 0 8px">Кураторских дерби между клубами нет.</p>'}
+            ${(A.rivals || []).length ? `<div class="chips">${(A.rivals || []).slice(0, 4).map((r) => `<span class="tag">${esc(teamDisplay(stripColor(r.name)))}</span>`).join('')}</div>` : ''}
+            <div class="divider"></div>
+            <div class="chips">
+              <a class="btn btn--sm" href="${vsUrl('team', bId, aId)}">Поменять местами</a>
+              <a class="btn btn--sm" href="#/vs/team">Другое сравнение</a>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function comparePlayers(aName, bName) {
+    const P = profiles().players || {};
+    const A = P[aName];
+    const B = P[bName];
+    if (!A || !B) return vsMissing('Игрок');
+
+    const tA = A.totals || {};
+    const tB = B.totals || {};
+    const clubA = (A.clubs || [])[0];
+    const clubB = (B.clubs || [])[0];
+    const seasons = [...new Set([...(A.seasons || []), ...(B.seasons || [])])].sort();
+
+    const face = (p) => (p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="vshero__ph">${esc(initials(p.name))}</span>`);
+
+    app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Сравнение', href: '#/vs' }, { label: `${A.name} — ${B.name}` }])}
+      <h1 class="sr-only">Сравнение игроков: ${esc(A.name)} и ${esc(B.name)}</h1>
+      <div class="vshero">
+        <a class="vshero__side" href="${urlPlayer(A.name)}">
+          <span class="vshero__face">${face(A)}</span>
+          <span class="vshero__name">${esc(A.name)}</span>
+          <span class="vshero__sub">${clubA ? esc(teamDisplay(stripColor(clubA.name))) : ''}${(A.wiki || {}).position ? ' · ' + esc(A.wiki.position) : ''}</span>
+        </a>
+        <span class="vshero__vs">vs</span>
+        <a class="vshero__side vshero__side--r" href="${urlPlayer(B.name)}">
+          <span class="vshero__face">${face(B)}</span>
+          <span class="vshero__name">${esc(B.name)}</span>
+          <span class="vshero__sub">${clubB ? esc(teamDisplay(stripColor(clubB.name))) : ''}${(B.wiki || {}).position ? ' · ' + esc(B.wiki.position) : ''}</span>
+        </a>
+      </div>
+
+      <div class="vsgrid">
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('chart')}</span><h2>Итоги по Суперлиге</h2></div>
+          <div class="card__body vsrows">
+            ${vsBarRow('Голы', tA.goals, tB.goals)}
+            ${vsBarRow('Передачи', tA.assists, tB.assists)}
+            ${vsBarRow('Сухие матчи', tA.cleanSheets, tB.cleanSheets)}
+            ${vsBarRow('Матчи', tA.matches, tB.matches)}
+            ${vsBarRow('Средняя оценка', tA.avgRating, tB.avgRating, (v) => (v ? Number(v).toFixed(2) : '—'))}
+            ${vsBarRow('Награды', (A.awards || []).length, (B.awards || []).length)}
+          </div>
+        </div>
+
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('calendar')}</span><h2>По сезонам</h2></div>
+          <div class="card__body">
+            <table class="vstable">
+              <thead><tr><th>Сезон</th><th class="num">${esc(A.name.split(' ')[0])}</th><th class="num">${esc(B.name.split(' ')[0])}</th></tr></thead>
+              <tbody>
+                ${seasons.map((s) => {
+                  const x = (A.bySeason || {})[s] || {};
+                  const y = (B.bySeason || {})[s] || {};
+                  const stats = (v) => [v.goals ? v.goals + ' г' : '', v.assists ? v.assists + ' п' : '', v.matches ? v.matches + ' м' : '', v.rating ? Number(v.rating).toFixed(1) : ''].filter(Boolean).join(' · ') || '—';
+                  return `<tr><td>${esc(s)}</td><td class="num">${stats(x)}</td><td class="num">${stats(y)}</td></tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+            <p class="hint" style="margin:10px 0 0">г — голы, п — передачи, м — матчи; последняя цифра — средняя оценка.</p>
+          </div>
+        </div>
+
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('crown')}</span><h2>Награды</h2></div>
+          <div class="card__body">
+            <div class="vsaw">
+              <div class="vsaw__h">${esc(A.name)}</div>
+              <div class="vsaw__h">${esc(B.name)}</div>
+              <div>${(A.awards || []).slice(0, 6).map((x) => `<div class="vsaw__row"><span>${esc(x.title)}</span><b>${esc(x.season || '')}</b></div>`).join('') || '<p class="hint" style="margin:0">—</p>'}</div>
+              <div>${(B.awards || []).slice(0, 6).map((x) => `<div class="vsaw__row"><span>${esc(x.title)}</span><b>${esc(x.season || '')}</b></div>`).join('') || '<p class="hint" style="margin:0">—</p>'}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('user')}</span><h2>Справка</h2></div>
+          <div class="card__body">
+            <div class="vsbio">
+              <div><b>${esc(A.name)}</b><p class="hint">${esc(bioCut((A.wiki || {}).extract))}</p></div>
+              <div><b>${esc(B.name)}</b><p class="hint">${esc(bioCut((B.wiki || {}).extract))}</p></div>
+            </div>
+            <div class="divider"></div>
+            <div class="chips">
+              <a class="btn btn--sm" href="${vsUrl('player', B.name, A.name)}">Поменять местами</a>
+              <a class="btn btn--sm" href="#/vs/player">Другое сравнение</a>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderCompare(kind, a, b) {
+    if (!kind) return vsChooser('team');
+    if (kind === 'team') {
+      if (!a || !b) return vsChooser('team', a, b);
+      return compareTeams(a, b);
+    }
+    if (kind === 'player') {
+      if (!a || !b) return vsChooser('player', a, b);
+      return comparePlayers(a, b);
+    }
+    return vsChooser('team');
+  }
+
+  /* ---------------- УМНЫЙ ПОИСК ---------------- */
+  const norm = (s) => String(s == null ? '' : s).toLowerCase()
+    .replace(/ё/g, 'е').replace(/[«»"'`]/g, '').replace(/\s+/g, ' ').trim();
+
+  let SEARCH_INDEX = null;
+  let SEARCH_FILTER = 'all';
+  let SEARCH_ACTIVE = -1;
+  const RECENT_KEY = 'ss-recent-searches';
+
+  const TYPE_META = {
+    team: { label: 'Команды', ic: 'users', weight: 9 },
+    player: { label: 'Игроки', ic: 'user', weight: 8 },
+    news: { label: 'Новости и обзоры', ic: 'news', weight: 6 },
+    section: { label: 'Разделы', ic: 'layers', weight: 5 },
+    table: { label: 'Таблицы', ic: 'table', weight: 3 },
+    row: { label: 'Строки данных', ic: 'search', weight: 1 },
+  };
+
+  function buildSearchIndex() {
+    if (SEARCH_INDEX) return SEARCH_INDEX;
+    const idx = [];
+    const P = profiles();
+
+    for (const id in (P.teams || {})) {
+      const t = P.teams[id];
+      if (!(t.seasons || []).length) continue;
+      const seasons = (t.seasons || []).length;
+      idx.push({
+        type: 'team', title: teamDisplay(t.name),
+        sub: [t.country, seasons + ' ' + plural(seasons, 'сезон', 'сезона', 'сезонов'),
+          t.totals && t.totals.titles ? '🏆 ' + t.totals.titles : ''].filter(Boolean).join(' · '),
+        url: urlTeam(id), img: t.logo || logoFor(t.name),
+        keys: [t.name, t.ru, teamDisplay(t.name), t.country].filter(Boolean),
+      });
+    }
+
+    for (const name in (P.players || {})) {
+      const p = P.players[name];
+      const club = p.clubs && p.clubs[0] ? teamDisplay(p.clubs[0].name) : '';
+      idx.push({
+        type: 'player', title: name,
+        sub: [club, (p.seasons || []).join(', ')].filter(Boolean).join(' · '),
+        url: urlPlayer(name), img: p.photo || '',
+        keys: [name],
+      });
+    }
+
+    const PAGES = [
+      { title: 'Сравнение клубов и игроков', sub: 'раздел · ставим двух соперников рядом', url: '#/vs', keys: ['сравнение', 'сравнить', 'vs', 'дуэль'] },
+      { title: 'Главная — дашборд сезона', sub: 'раздел · прогресс, гонка за титул, лидеры', url: '#/', keys: ['главная', 'дашборд', 'сезон'] },
+      { title: 'Все таблицы', sub: 'раздел · каталог 815 таблиц', url: '#/tables', keys: ['таблицы', 'каталог'] },
+      { title: 'Команды Суперлиги', sub: 'раздел · 106 клубов', url: '#/teams', keys: ['команды', 'клубы'] },
+      { title: 'Игроки', sub: 'раздел · статистика и профили', url: '#/players', keys: ['игроки', 'профили'] },
+      { title: 'Голы в видео', sub: 'раздел · клипы туров', url: '#/goals', keys: ['голы', 'видео', 'клипы'] },
+      { title: 'Награды', sub: 'раздел · церемонии сезонов', url: '#/awards', keys: ['награды', 'церемония', 'золотой мяч'] },
+      { title: 'Аналитика', sub: 'раздел · графики и срезы', url: '#/analytics', keys: ['аналитика', 'графики'] },
+      { title: 'Данные', sub: 'раздел · скачать датасет', url: '#/data', keys: ['данные', 'csv', 'json', 'скачать'] },
+    ];
+    for (const pg of PAGES) idx.push({ type: 'section', title: pg.title, sub: pg.sub, url: pg.url, keys: pg.keys });
+
+    const seenSec = new Set();
+    for (const t of S.data.tables) {
+      if (seenSec.has(t.sec)) continue;
+      seenSec.add(t.sec);
+      idx.push({
+        type: 'section', title: t.sec,
+        sub: 'раздел · ' + (GAME_NAME[t.g] || t.g),
+        url: urlSection(t.sec, t.g, t.s), keys: [t.sec],
+      });
+    }
+
+    for (const t of S.data.tables) {
+      const nm = viewName(t);
+      idx.push({
+        type: 'table', title: nm,
+        sub: [GAME_NAME[t.g] || t.g, t.s, t.sec, t.r.length + ' ' + plural(t.r.length, 'строка', 'строки', 'строк')].join(' · '),
+        url: urlTable(t.i), keys: [nm, t.sec],
+      });
+    }
+
+    if (window.SSNews) {
+      for (const s of S.data.seasons) {
+        const tables = newsTables('fc27', s).concat(newsTables('nba2k27', s));
+        for (const nt of tables) {
+          for (const a of window.SSNews.articlesOf(nt)) {
+            idx.push({
+              type: 'news', title: a.title,
+              sub: [a.stage, 'сезон ' + a.season, a.kind === 'match' ? 'обзор матча' : 'лонгрид'].filter(Boolean).join(' · '),
+              url: a.url, img: a.cover && a.cover.src,
+              keys: [a.title, a.home, a.away].filter(Boolean),
+            });
+          }
+        }
+      }
+    }
+
+    SEARCH_INDEX = idx.map((x) => Object.assign({}, x, { hay: norm(x.keys.join(' ')) }));
+    return SEARCH_INDEX;
+  }
+
+  function searchScore(item, tokens, raw) {
+    const title = norm(item.title);
+    let score = 0;
+    for (const tok of tokens) {
+      const at = item.hay.indexOf(tok);
+      if (at < 0) return 0;
+      score += 10;
+      const tat = title.indexOf(tok);
+      if (tat === 0) score += 26;
+      else if (tat > 0 && /[\s·\-—«(/,]/.test(title[tat - 1])) score += 16;
+      else if (tat > 0) score += 8;
+    }
+    if (title === raw) score += 44;
+    else if (title.indexOf(raw) === 0) score += 22;
+    score += (TYPE_META[item.type] || { weight: 1 }).weight;
+    return score;
+  }
+
+  function rowSearch(tokens, limit) {
+    const out = [];
+    outer:
+    for (const t of S.data.tables) {
+      if (!t.r.length) continue;
+      for (let ri = 0; ri < t.r.length; ri++) {
+        const row = t.r[ri];
+        const hay = norm(row.map((v) => (v == null ? '' : String(v))).join(' '));
+        if (!tokens.every((tok) => hay.indexOf(tok) >= 0)) continue;
+        const hitIdx = row.findIndex((v) => v != null && tokens.every((tok) => norm(v).indexOf(tok) >= 0));
+        const i = hitIdx >= 0 ? hitIdx : row.findIndex((v) => v != null && norm(v));
+        out.push({
+          type: 'row',
+          title: String(row[i] == null ? '' : row[i]),
+          sub: [t.n, GAME_NAME[t.g], t.s, row.slice(0, 4).filter((v) => v !== null && v !== '').map(String).join(' · ')].join(' · '),
+          url: window.SSNews && window.SSNews.isNewsTable(t)
+            ? '#/news/' + encodeURIComponent(t.i) + '/' + ri
+            : urlTable(t.i) + '?q=' + encodeURIComponent(String(row[i] == null ? '' : row[i])),
+          keys: [],
+        });
+        if (out.length >= limit) break outer;
+      }
+    }
+    return out;
+  }
+
+  const markTokens = (text, tokens) => {
+    let html = esc(String(text));
+    tokens.forEach((tok) => {
+      if (tok.length < 2) return;
+      const re = new RegExp('(' + tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig');
+      html = html.replace(re, '<span class="sres__mark">$1</span>');
+    });
+    return html;
+  };
+
+  const recentQueries = () => {
+    try { return JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); } catch (e) { return []; }
+  };
+  const pushRecent = (q) => {
+    const v = String(q || '').trim();
+    if (v.length < 2) return;
+    const list = recentQueries().filter((x) => x.toLowerCase() !== v.toLowerCase());
+    list.unshift(v);
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 6))); } catch (e) { /* приватный режим */ }
+  };
+
+  function searchIconHTML(item) {
+    if (item.img) {
+      const round = item.type === 'player';
+      return `<img src="${esc(item.img)}" alt="" loading="lazy" style="width:18px;height:18px;object-fit:contain${round ? ';border-radius:50%' : ''}">`;
+    }
+    return icon((TYPE_META[item.type] || {}).ic || 'search');
+  }
+
+  function resultHTML(item, tokens) {
+    return `<a class="sres" href="${item.url}" data-close-res>
+      <span class="sres__ic">${searchIconHTML(item)}</span>
+      <span class="sres__body">
+        <span class="sres__title">${markTokens(item.title, tokens)}</span>
+        <span class="sres__sub">${esc(item.sub || '')}</span>
+      </span></a>`;
+  }
+
+  function renderRecents() {
+    const list = recentQueries();
+    if (!list.length) {
+      searchResults.innerHTML = `<div class="empty" style="padding:22px 18px">Начните вводить название — поиск идёт по командам, игрокам, новостям, разделам и таблицам.</div>`;
+      return;
+    }
+    searchResults.innerHTML = `<div class="sresgroup">Недавние запросы</div>
+      <div class="srecent">${list.map((q) => `<button type="button" data-recent="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+      <div class="empty" style="padding:6px 18px 18px">Клавиши <kbd>↑</kbd> <kbd>↓</kbd> — выбор, <kbd>Enter</kbd> — открыть.</div>`;
+    searchResults.querySelectorAll('[data-recent]').forEach((btn) => {
+      btn.addEventListener('click', () => { searchInput.value = btn.dataset.recent; doSearch(btn.dataset.recent); searchInput.focus(); });
+    });
+  }
+
+  function bindResults() {
+    searchResults.querySelectorAll('[data-close-res]').forEach((a) => {
+      a.addEventListener('click', () => { pushRecent(searchInput.value); closeSearch(); });
+    });
+  }
+
+  function doSearch(q) {
+    const raw = norm(q);
+    SEARCH_ACTIVE = -1;
+    if (raw.length < 2) { renderRecents(); return; }
+    const tokens = raw.split(' ').filter(Boolean);
+    const idx = buildSearchIndex();
+    const hits = idx
+      .map((item) => ({ item, s: searchScore(item, tokens, raw) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s);
+    const byType = {};
+    hits.forEach(({ item, s }) => {
+      if (SEARCH_FILTER !== 'all' && item.type !== SEARCH_FILTER) return;
+      (byType[item.type] = byType[item.type] || []).push({ item, s });
+    });
+    // группы идут по силе лучшего совпадения: точное имя раздела выше случайной новости
+    const order = Object.keys(byType).sort((a, b) => {
+      const bestA = byType[a][0] ? byType[a][0].s : 0;
+      const bestB = byType[b][0] ? byType[b][0].s : 0;
+      return bestB - bestA;
+    });
+    const take = { team: 6, player: 8, news: 6, section: 4, table: 6 };
+    let html = '';
+    let total = 0;
+    order.forEach((type) => {
+      const list = (byType[type] || []).slice(0, take[type] || 5);
+      if (!list.length) return;
+      total += list.length;
+      const all = (byType[type] || []).length;
+      html += `<div class="sresgroup">${(TYPE_META[type] || {}).label || type}<span class="sresgroup__n">${all}</span></div>
+        ${list.map(({ item }) => resultHTML(item, tokens)).join('')}`;
+    });
+    if (SEARCH_FILTER === 'all') {
+      const rows = rowSearch(tokens, 8);
+      if (rows.length) {
+        total += rows.length;
+        html += `<div class="sresgroup">${TYPE_META.row.label}<span class="sresgroup__n">${rows.length}</span></div>
+          ${rows.map((item) => resultHTML(item, tokens)).join('')}`;
+      }
+    }
+    searchResults.innerHTML = total ? html
+      : `<div class="empty" style="padding:24px 18px">Ничего не найдено по запросу «${esc(q)}».</div>`;
+    bindResults();
+  }
+
+  function moveActive(step) {
+    const items = [...searchResults.querySelectorAll('.sres')];
+    if (!items.length) return;
+    SEARCH_ACTIVE = (SEARCH_ACTIVE + step + items.length) % items.length;
+    items.forEach((el, i) => el.classList.toggle('sres--active', i === SEARCH_ACTIVE));
+    const cur = items[SEARCH_ACTIVE];
+    if (cur) cur.scrollIntoView({ block: 'nearest' });
+  }
+
   function openSearch(preset) {
     modal.hidden = false;
     searchInput.value = preset || '';
     doSearch(preset || '');
     setTimeout(() => searchInput.focus(), 30);
   }
+
   const closeSearch = () => { modal.hidden = true; };
 
-  function doSearch(q) {
-    const query = q.trim().toLowerCase();
-    if (query.length < 2) {
-      searchResults.innerHTML = `<div class="empty" style="padding:24px">Введите минимум 2 символа — поиск идёт по таблицам, разделам и всем строкам данных.</div>`;
-      return;
-    }
-    const tables = S.data.tables.filter((t) => (t.n + ' ' + t.sec).toLowerCase().includes(query)).slice(0, 8);
-    const secs = [...new Set(S.data.tables.filter((t) => t.sec.toLowerCase().includes(query)).map((t) => t.g + '|' + t.s + '|' + t.sec))].slice(0, 6);
-    const rows = [];
-    outer:
-    for (const t of S.data.tables) {
-      if (!t.r.length) continue;
-      for (let ri = 0; ri < t.r.length; ri++) {
-        const row = t.r[ri];
-        let hit = -1;
-        for (let i = 0; i < row.length; i++) {
-          const v = row[i];
-          if (v !== null && v !== undefined && String(v).toLowerCase().includes(query)) { hit = i; break; }
-        }
-        if (hit >= 0) { rows.push({ t, row, hit, ri }); if (rows.length >= 40) break outer; }
-      }
-    }
-    const foundTeams = Object.values(profiles().teams || {})
-      .filter((t) => (t.seasons || []).length)
-      .filter((t) => `${t.name} ${teamDisplay(t.name)} ${t.country}`.toLowerCase().includes(query)).slice(0, 5);
-    const foundPlayers = Object.values(profiles().players || {})
-      .filter((p) => p.name.toLowerCase().includes(query)).slice(0, 5);
-
-    const mark = (s) => esc(String(s)).replace(new RegExp('(' + query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<span class="sres__mark">$1</span>');
-
-    searchResults.innerHTML = `
-      ${foundTeams.length ? `<div class="sresgroup">Команды</div>${foundTeams.map((t) => `
-        <a class="sres" href="${urlTeam(t.id)}" data-close-res>
-          <span class="sres__ic">${crestFor(t) ? `<img src="${esc(crestFor(t))}" alt="" style="width:18px;height:18px;object-fit:contain">` : icon('users')}</span>
-          <span class="sres__body"><span class="sres__title">${mark(teamDisplay(t.name))}</span>
-          <span class="sres__sub">${esc(t.country || '')} · ${t.totals.seasons} ${plural(t.totals.seasons, 'сезон', 'сезона', 'сезонов')}${t.totals.titles ? ' · 🏆 ' + t.totals.titles : ''}</span></span>
-        </a>`).join('')}` : ''}
-      ${foundPlayers.length ? `<div class="sresgroup">Игроки</div>${foundPlayers.map((p) => `
-        <a class="sres" href="${urlPlayer(p.name)}" data-close-res>
-          <span class="sres__ic">${photoOf(p.name) ? `<img src="${esc(photoOf(p.name))}" alt="" style="width:18px;height:18px;border-radius:50%;object-fit:cover">` : icon('user')}</span>
-          <span class="sres__body"><span class="sres__title">${mark(p.name)}</span>
-          <span class="sres__sub">${p.clubs && p.clubs.length ? esc(teamDisplay(p.clubs[0].name)) : 'клуб не указан'} · ${(p.seasons || []).join(', ')}</span></span>
-        </a>`).join('')}` : ''}
-      ${secs.length ? `<div class="sresgroup">Разделы</div>${secs.map((k) => {
-        const [g, s, sec] = k.split('|');
-        return `<a class="sres" href="#/g/${g}/${s}/${encodeURIComponent(sec)}" data-close-res>
-          <span class="sres__ic">${icon('layers')}</span>
-          <span class="sres__body"><span class="sres__title">${mark(sec)}</span>
-          <span class="sres__sub">${GAME_NAME[g]} · сезон ${s}</span></span></a>`;
-      }).join('')}` : ''}
-      ${tables.length ? `<div class="sresgroup">Таблицы</div>${tables.map((t) => `
-        <a class="sres" href="${urlTable(t.i)}" data-close-res>
-          <span class="sres__ic">${icon('table')}</span>
-          <span class="sres__body"><span class="sres__title">${mark(t.n)}</span>
-          <span class="sres__sub">${GAME_NAME[t.g]} · ${t.s} · ${esc(t.sec)} · ${t.r.length} строк</span></span>
-        </a>`).join('')}` : ''}
-      ${rows.length ? `<div class="sresgroup">Строки данных (${rows.length}${rows.length >= 40 ? '+' : ''})</div>${rows.map(({ t, row, hit, ri }) => `
-        <a class="sres" href="${window.SSNews && window.SSNews.isNewsTable(t) ? '#/news/' + encodeURIComponent(t.i) + '/' + ri : urlTable(t.i) + '?q=' + encodeURIComponent(String(row[hit]))}" data-close-res>
-          <span class="sres__ic">${icon('search')}</span>
-          <span class="sres__body"><span class="sres__title">${mark(row[hit])}</span>
-          <span class="sres__sub">${esc(t.n)} · ${GAME_NAME[t.g]} ${t.s} · ${row.slice(0, 4).filter((v) => v !== null && v !== '').map((v) => esc(String(v))).join(' · ')}</span></span>
-        </a>`).join('')}` : ''}
-      ${!tables.length && !rows.length && !secs.length && !foundTeams.length && !foundPlayers.length ? `<div class="empty">Ничего не найдено по запросу «${esc(q)}».</div>` : ''}
-    `;
-    searchResults.querySelectorAll('[data-close-res]').forEach((a) => a.addEventListener('click', () => closeSearch()));
-  }
-
   $('#searchOpen').addEventListener('click', () => openSearch());
+  $$('#searchFilters .schip').forEach((chip) => chip.addEventListener('click', () => {
+    SEARCH_FILTER = chip.dataset.filter;
+    $$('#searchFilters .schip').forEach((c) => c.classList.toggle('is-on', c === chip));
+    doSearch(searchInput.value);
+    searchInput.focus();
+  }));
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); moveActive(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); moveActive(-1); }
+    else if (e.key === 'Enter') {
+      const cur = searchResults.querySelector('.sres--active') || searchResults.querySelector('.sres');
+      if (cur) { pushRecent(searchInput.value); cur.click(); }
+    }
+  });
   $('#searchHints').addEventListener('click', (e) => {
     const b = e.target.closest('[data-q]');
     if (b) { searchInput.value = b.dataset.q; doSearch(b.dataset.q); }
@@ -2841,7 +3557,9 @@
     stId = setTimeout(() => doSearch(v), 150);
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); openSearch(); }
+    const typing = /input|textarea|select/i.test(document.activeElement.tagName);
+    if (e.key === '/' && !typing) { e.preventDefault(); openSearch(); }
+    if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); openSearch(); }
     if (e.key === 'Escape' && !modal.hidden) closeSearch();
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
   });

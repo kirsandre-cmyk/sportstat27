@@ -1,0 +1,2803 @@
+{
+"generated":"2026-12-17",
+"clubs":{
+"t-fc-barcelona":[
+{
+"name":"Родри",
+"pos":"опорный полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Rodri%20France%20v%20Spain%207.24.26-096.jpg",
+"qid":"Q20994118",
+"photo":"assets/players/rodri.jpg"
+},
+{
+"name":"Войцех Щенсный",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Wojciech%20Szcz%C4%99sny.png",
+"qid":"Q188997",
+"photo":"assets/players/voytsekh-schensnyy.jpg"
+},
+{
+"name":"Педри",
+"pos":"centerhalf",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Pedri%20France%20v%20Spain%207.24.26-245.jpg",
+"qid":"Q66606355",
+"photo":"assets/players/pedri.jpg"
+},
+{
+"name":"Марк Андре тер Штеген",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Marc-Andre%20Ter%20Stegen%20ACCI%20FCBARCELONA%20Turisme%20Catalunya%20gira%20pretemporada%20CATPRESS.jpg",
+"qid":"Q160472",
+"photo":"assets/players/mark-andre-ter-shtegen.jpg"
+}
+],
+"t-liverpool":[
+{
+"name":"Алисон Бекер",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Alisson%20Becker%20Brazil%20V%20Morocco%2013%20June%202026-117%20%28cropped%29.jpg",
+"qid":"Q18237361",
+"photo":"assets/players/alison-beker.jpg"
+},
+{
+"name":"Вирджил ван Дейк",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/20160604%20AUT%20NED%208876%20%28cropped%29.jpg",
+"qid":"Q133903",
+"photo":"assets/players/virdzhil-van-deyk.jpg"
+},
+{
+"name":"Алексис Макаллистер",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Alexis%20Mac%20Allister%20Argentina%20v%20Spain%2019%20July%202026-162%20%28cropped%29.jpg",
+"qid":"Q33297140",
+"photo":"assets/players/aleksis-makallister.jpg"
+},
+{
+"name":"Флориан Вирц",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Florian%20Wirtz%20Ecuador%20v%20Germany%2025%20June%202026-181%20%28cropped%29.jpg",
+"qid":"Q94699949",
+"photo":"assets/players/florian-virts.jpg"
+}
+],
+"t-lombardia-fc":[
+{
+"name":"Генрих Мхитарян",
+"pos":"",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Henrikh%20Mkhitaryan%202017.jpg",
+"qid":"Q196219",
+"photo":"assets/players/genrikh-mkhitaryan.jpg"
+},
+{
+"name":"Лаутаро Мартинес",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Lautaro%20Martinez%20Argentina%20v%20Spain%2019%20July%202026-049%20%28cropped%29.jpg",
+"qid":"Q21484126",
+"photo":"assets/players/lautaro-martines.jpg"
+},
+{
+"name":"Бенжамен Павар",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Benjamin%20Pavard%2020180709.jpg",
+"qid":"Q19599124",
+"photo":"assets/players/benzhamen-pavar.jpg"
+},
+{
+"name":"Джон Стоунз",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/John%20Stones%20England%20v%20Ghana%2023%20June%202026-038.jpg",
+"qid":"Q2025900",
+"photo":"assets/players/dzhon-stounz.jpg"
+}
+],
+"t-fc-bayern-munchen":[
+{
+"name":"Мануэль Нойер",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Manuel%20Neuer%20Ecuador%20v%20Germany%2025%20June%202026-148.jpg",
+"qid":"Q107365",
+"photo":"assets/players/manuel-noyer.jpg"
+},
+{
+"name":"Джамал Мусиала",
+"pos":"атакующий полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Jamal%20Musiala%20Ecuador%20v%20Germany%2025%20June%202026-174%20%28cropped%29.jpg",
+"qid":"Q96072055",
+"photo":"assets/players/dzhamal-musiala.jpg"
+},
+{
+"name":"Луис Фернандо Диас",
+"pos":"левый вингер",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/FC%20RB%20Salzburg%20gegen%20FC%20Bayern%20M%C3%BCnchen%20%282026-01-06%20Testspiel%29%2040%20%28Luiz%20D%C3%ADaz%29.jpg",
+"qid":"Q28531111",
+"photo":"assets/players/luis-fernando-dias.jpg"
+},
+{
+"name":"Алфонсо Дейвис",
+"pos":"крайний защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Alphonso%20Davies%20Canada%20v%20Qatar%2018%20June%202026-007%20%28cropped%29.jpg",
+"qid":"Q23540953",
+"photo":"assets/players/alfonso-deyvis.jpg"
+}
+],
+"t-rb-leipzig":[
+{
+"name":"Джастин Клюйверт",
+"pos":"вингер",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Justin%20Kluivert%202023.jpg",
+"qid":"Q26934107",
+"photo":"assets/players/dzhastin-klyuyvert.jpg"
+},
+{
+"name":"Кристофер Нкунку",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/2022-07-30%20Fu%C3%9Fball%2C%20M%C3%A4nner%2C%20DFL-Supercup%2C%20RB%20Leipzig%20-%20FC%20Bayern%20M%C3%BCnchen%201DX%203321%20by%20Stepro%20%28cropped%29.jpg",
+"qid":"Q21693199",
+"photo":"assets/players/kristofer-nkunku.jpg"
+},
+{
+"name":"Элиф Элмас",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Elif%20Elmas%202021.jpg",
+"qid":"Q25409292",
+"photo":"assets/players/elif-elmas.jpg"
+},
+{
+"name":"Кристоф Баумгартнер",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Austria%20national%20under-21%20football%20team%20-%20Teamcamp%20October%202019%20%2860%29.jpg",
+"qid":"Q55999670",
+"photo":"assets/players/kristof-baumgartner.jpg"
+}
+],
+"t-leverkusen":[
+{
+"name":"Лукас Васкес",
+"pos":"фланговый полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Lucas-V%C3%A1zquez-2025-2.jpg",
+"qid":"Q5981954",
+"photo":"assets/players/lukas-vaskes.jpg"
+},
+{
+"name":"Патрик Шик",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Patrik%20Schick%2020180601%20AUSCZE%203910%20%28cropped%29.jpg",
+"qid":"Q16910257",
+"photo":"assets/players/patrik-shik.jpg"
+},
+{
+"name":"Йонас Хофман",
+"pos":"фланговый полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/2022128153308%202022-05-08%20Fussball%20Eintracht%20Frankfurt%20vs%20Borussia%20M%C3%B6nchengladbach%20-%20Sven%20-%201D%20X%20MK%20II%20-%200729%20-%20B70I6840%20%28cropped%29%20%28cropped%29.jpg",
+"qid":"Q822781",
+"photo":"assets/players/yonas-khofman.jpg"
+},
+{
+"name":"Надим Амири",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Nadiem%20Amiri%20Ecuador%20v%20Germany%2025%20June%202026-158.jpg",
+"qid":"Q19274473",
+"photo":"assets/players/nadim-amiri.jpg"
+}
+],
+"t-olympiacos-fc":[
+{
+"name":"Ремо Фройлер",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/RemoFreuler.jpg",
+"qid":"Q16595441",
+"photo":"assets/players/remo-froyler.jpg"
+},
+{
+"name":"Желсон Мартинш",
+"pos":"фланговый полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Russia-Portugal%20CC2017%20%2814%29%20%28cropped%29.jpg",
+"qid":"Q17560793",
+"photo":"assets/players/zhelson-martinsh.jpg"
+},
+{
+"name":"Роман Олегович Яремчук",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Roman%20Yaremchuk%202021.jpg",
+"qid":"Q16724213",
+"photo":"assets/players/roman-olegovich-yaremchuk.jpg"
+},
+{
+"name":"Леон Бейли",
+"pos":"фланговый полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Leon%20Bailey%20bei%20der%20Saisoneroeffnung%20August%202018.jpg",
+"qid":"Q20890178",
+"photo":"assets/players/leon-beyli.jpg"
+}
+],
+"t-man-utd":[
+{
+"name":"Джейсон Стейтем",
+"pos":"",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Jason%20Statham%202018.jpg",
+"qid":"Q169963",
+"photo":"assets/players/dzheyson-steytem.jpg"
+},
+{
+"name":"Маркус Рашфорд",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Marcus%20Rashford%20England%20v%20Panama%2027%20June%2026-047.jpg",
+"qid":"Q22951255",
+"photo":"assets/players/markus-rashford.jpg"
+},
+{
+"name":"Гарри Магуайр",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Harry%20Maguire%202023%20%28cropped%29.jpg",
+"qid":"Q165772",
+"photo":"assets/players/garri-maguayr.jpg"
+},
+{
+"name":"Люк Шоу",
+"pos":"крайний защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Luke%20Shaw%2C%20Manchester%20United%20v%20Newcastle%20United%2C%2011%20September%202021%20%2844%29%20%28cropped%29.jpg",
+"qid":"Q93563",
+"photo":"assets/players/lyuk-shou.jpg"
+}
+],
+"t-arsenal":[
+{
+"name":"Букайо Сака",
+"pos":"вингер",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Bukayo%20Saka%20England%20v%20Ghana%2023%20June%202026-057%20%28cropped%29.jpg",
+"qid":"Q59306386",
+"photo":"assets/players/bukayo-saka.jpg"
+},
+{
+"name":"Кай Хаверц",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Kai%20Havertz%20Ecuador%20v%20Germany%2025%20June%202026-118.jpg",
+"qid":"Q27310755",
+"photo":"assets/players/kay-khaverts.jpg"
+},
+{
+"name":"Деклан Райс",
+"pos":"опорный полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Declan%20Rice%20England%20v%20Ghana%2023%20June%202026-150%20%28cropped%29.jpg",
+"qid":"Q30007142",
+"photo":"assets/players/deklan-rays.jpg"
+},
+{
+"name":"Мартин Эдегор",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Martin%20Odegaard%20Morocco%20v%20Norway%207%20June%202026-56%20%28cropped%29.jpg",
+"qid":"Q16902219",
+"photo":"assets/players/martin-edegor.jpg"
+}
+],
+"t-atletico-de-madrid":[
+{
+"name":"Коке",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Koke%202019.jpg",
+"qid":"Q276091",
+"photo":"assets/players/koke.jpg"
+},
+{
+"name":"Адемола Лукман",
+"pos":"вингер",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/2019-10-23%20Fu%C3%9Fball%2C%20M%C3%A4nner%2C%20UEFA%20Champions%20League%2C%20RB%20Leipzig%20-%20FC%20Zenit%20St.%20Petersburg%201DX%202586%20by%20Stepro.jpg",
+"qid":"Q21484766",
+"photo":"assets/players/ademola-lukman.jpg"
+},
+{
+"name":"Александер Сёрлот",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Alexander%20Sorloth%20France%20v%20Norway%2026%20June%2026-048.jpg",
+"qid":"Q13784739",
+"photo":"assets/players/aleksander-serlot.jpg"
+},
+{
+"name":"Тома Лемар",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Thomas%20Lemar.jpg",
+"qid":"Q15081905",
+"photo":"assets/players/toma-lemar.jpg"
+}
+],
+"t-ol":[
+{
+"name":"Корентен Толиссо",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Tolisso%20asse%20ol%202425.png",
+"qid":"Q15406583",
+"photo":"assets/players/korenten-tolisso.jpg"
+},
+{
+"name":"Николас Тальяфико",
+"pos":"крайний защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Nicolas%20Tagliafico%20Argentina%20v%20Spain%2019%20July%202026-165.jpg",
+"qid":"Q3876530",
+"photo":"assets/players/nikolas-talyafiko.jpg"
+},
+{
+"name":"Кэйто Накамура",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/FC%20Red%20Bull%20Salzburg%20gegen%20Linzer%20ASK%20%282022-10-01%29a%2002.jpg",
+"qid":"Q45819496",
+"photo":"assets/players/keyto-nakamura.jpg"
+},
+{
+"name":"Эжени Ле Соммер",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Eug%C3%A9nie%20Le%20Sommer%20Coupe%202018%20cropped.jpg",
+"qid":"Q465343",
+"photo":"assets/players/ezheni-le-sommer.jpg"
+}
+],
+"t-fc-porto":[
+{
+"name":"Крис Смоллинг",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/CSKA-MU%202017%20%2815%29.jpg",
+"qid":"Q29491",
+"photo":"assets/players/kris-smolling.jpg"
+},
+{
+"name":"Андре Силва",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Andr%C3%A9%20Silva%202021.jpg",
+"qid":"Q15113616",
+"photo":"assets/players/andre-silva.jpg"
+},
+{
+"name":"Ян Беднарек",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Jan%20Bednarek%202018.jpg",
+"qid":"Q16212492",
+"photo":"assets/players/yan-bednarek.jpg"
+},
+{
+"name":"Рикардо Альварес",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Ricardo%20Gabriel%20%C3%81lvarez%202011.jpg",
+"qid":"Q333793",
+"photo":"assets/players/rikardo-alvares.jpg"
+}
+],
+"t-afc-bournemouth":[
+{
+"name":"Фрейзер Форстер",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Fraser%20Forster%2009052026%20%281%29.jpg",
+"qid":"Q348813",
+"photo":"assets/players/freyzer-forster.jpg"
+},
+{
+"name":"Тайлер Адамс",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Tyler%20Adams%20Belgium%20v%20USA%206%20July%202026-202.jpg",
+"qid":"Q19871581",
+"photo":"assets/players/tayler-adams.jpg"
+},
+{
+"name":"Райан Мейсон",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Mason%202015.jpg",
+"qid":"Q4459692",
+"photo":"assets/players/rayan-meyson.jpg"
+},
+{
+"name":"Даррен Рэндолф",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/FIFA%20WC-qualification%202014%20-%20Austria%20vs%20Ireland%202013-09-10%20-%20Darren%20Randolph%2001.JPG",
+"qid":"Q3016542",
+"photo":"assets/players/darren-rendolf.jpg"
+}
+],
+"t-manchester-city":[
+{
+"name":"Эрлинг Холанн",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Erling%20Braut%20Haaland%20Norway.jpg",
+"qid":"Q28967995",
+"photo":"assets/players/erling-kholann.jpg"
+},
+{
+"name":"Джанлуиджи Доннарумма",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Norway%20Italy%20-%20June%202025%20B%2033%20-%20Gianluigi%20Donnarumma%20%28close-up%29.jpg",
+"qid":"Q20830808",
+"photo":"assets/players/dzhanluidzhi-donnarumma.jpg"
+},
+{
+"name":"Фил Фоден",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/2023-10-04%20Fu%C3%9Fball%2C%20M%C3%A4nner%2C%20UEFA%20Champions%20League%2C%20RB%20Leipzig%20-%20Manchester%20City%20FC%201DX%202613%2C%20Phil%20Foden.jpg",
+"qid":"Q30729096",
+"photo":"assets/players/fil-foden.jpg"
+},
+{
+"name":"Матео Ковачич",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Mateo%20Kovacic%20Croatia%20v%20Portugal%202%20July%202026-132.jpg",
+"qid":"Q701297",
+"photo":"assets/players/mateo-kovachich.jpg"
+}
+],
+"t-frankfurt":[
+{
+"name":"Марио Гётце",
+"pos":"фланговый полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Mario%20G%C3%B6tze%2C%20Germany%20national%20football%20team%20%2807%29.jpg",
+"qid":"Q104454",
+"photo":"assets/players/mario-gettse.jpg"
+},
+{
+"name":"Рицу Доан",
+"pos":"вингер",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Ritsu%20Doan%2020191301%20%28cropped%29.jpg",
+"qid":"Q20630956",
+"photo":"assets/players/ritsu-doan.jpg"
+},
+{
+"name":"Робин Кох",
+"pos":"защитник",
+"img":"",
+"qid":"Q27077869"
+},
+{
+"name":"Артюр Теате",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Arthur%20Theate%20USMNT%20v%20Belgium%20Mar%2028%202026-22%20%28cropped%29.jpg",
+"qid":"Q97724521",
+"photo":"assets/players/artyur-teate.jpg"
+}
+],
+"t-m-gladbach":[
+{
+"name":"Ко Итакура",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/K%C5%8D%20Itakura%20-%20%E6%9D%BF%E5%80%89%E5%A0%B0.jpg",
+"qid":"Q20038711",
+"photo":"assets/players/ko-itakura.jpg"
+},
+{
+"name":"Янник Вестергорд",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Jannik-Vestergaard-Training-Bremen%20%28cropped%29.jpg",
+"qid":"Q66358",
+"photo":"assets/players/yannik-vestergord.jpg"
+},
+{
+"name":"Удо Латтек",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Udo%20Lattek.jpg",
+"qid":"Q290870",
+"photo":"assets/players/udo-lattek.jpg"
+},
+{
+"name":"Флориан Нойхаус",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Florian%20Neuhaus%20Champions%20for%20Charity%202022%20%28cropped%29.jpg",
+"qid":"Q27651401",
+"photo":"assets/players/florian-noykhaus.jpg"
+}
+],
+"t-real-madrid":[
+{
+"name":"Тибо Куртуа",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Thibaut%20Courtois%20Belgium%20v%20USA%206%20July%202026-076%20%28cropped%29.jpg",
+"qid":"Q73360",
+"photo":"assets/players/tibo-kurtua.jpg"
+},
+{
+"name":"Хулио Иглесиас",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Julio%20Iglesias09.jpg",
+"qid":"Q122003",
+"photo":"assets/players/khulio-iglesias.jpg"
+},
+{
+"name":"Винисиус Жуниор",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Vin%C3%ADcius%20J%C3%BAnior%20Brazil%20V%20Morocco%2013%20June%202026-207%20%28cropped%29.jpg",
+"qid":"Q28973866",
+"photo":"assets/players/vinisius-zhunior.jpg"
+},
+{
+"name":"Джуд Беллингем",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Jude%20Bellingham%20England%20v%20Ghana%2023%20June%202026-061%20%28second%20cropped%29.jpg",
+"qid":"Q66241169",
+"photo":"assets/players/dzhud-bellingem.jpg"
+}
+],
+"t-vfb-stuttgart":[
+{
+"name":"Милош Дегенек",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Milos%20Degenek%20Australia%20v%20USA%2019%20June%202026-96%20%28cropped%29.jpg",
+"qid":"Q14309492",
+"photo":"assets/players/milosh-degenek.jpg"
+},
+{
+"name":"Адам Салаи",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Adam%20Szalai%202013-06-29.jpg",
+"qid":"Q249572",
+"photo":"assets/players/adam-salai.jpg"
+},
+{
+"name":"Хироки Ито",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Hiroki%20Ito%20VfB%20Stuttgart.jpg",
+"qid":"Q30933054",
+"photo":"assets/players/khiroki-ito.jpg"
+},
+{
+"name":"Бернар Лакомб",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Bernard%20Lacombe%20en%201977%20%28Olympique%20lyonnais%29.jpg",
+"qid":"Q4232",
+"photo":"assets/players/bernar-lakomb.jpg"
+}
+],
+"t-crystal-palace":[
+{
+"name":"Даити Камада",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/2022128173756%202022-05-08%20Fussball%20Eintracht%20Frankfurt%20vs%20Borussia%20M%C3%B6nchengladbach%20-%20Sven%20-%201D%20X%20MK%20II%20-%200725%20-%20AK8I7460%20%28Daichi%20Kamada%20cropped%29.jpg",
+"qid":"Q20039495",
+"photo":"assets/players/daiti-kamada.jpg"
+},
+{
+"name":"Такэхиро Томиясу",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Takehiro%20Tomiyasu%2C%202019%20AFC%20Asian%20Cup%201.jpg",
+"qid":"Q21286402",
+"photo":"assets/players/takekhiro-tomiyasu.jpg"
+},
+{
+"name":"Бен Чилуэлл",
+"pos":"крайний защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Ben%20Chilwell%202020.jpg",
+"qid":"Q21621029",
+"photo":"assets/players/ben-chiluell.jpg"
+},
+{
+"name":"Исмаила Сарр",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Ismaila%20Sarr%20France%20v%20Senegal%2016%20June%202026-425%20%28cropped%29.jpg",
+"qid":"Q26924482",
+"photo":"assets/players/ismaila-sarr.jpg"
+}
+],
+"t-milano-fc":[
+{
+"name":"Хакан Чалханоглу",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/AUT%20vs.%20TUR%202016-03-29%20%28342%29.jpg",
+"qid":"Q763465",
+"photo":"assets/players/khakan-chalkhanoglu.jpg"
+},
+{
+"name":"Мануэль Аканджи",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/2023-10-04%20Fu%C3%9Fball%2C%20M%C3%A4nner%2C%20UEFA%20Champions%20League%2C%20RB%20Leipzig%20-%20Manchester%20City%20FC%201DX%202792%20%28Manuel%20Akanji%29.jpg",
+"qid":"Q19938984",
+"photo":"assets/players/manuel-akandzhi.jpg"
+},
+{
+"name":"Николо Барелла",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Nicol%C3%B2%20Barella%20in%202021.jpg",
+"qid":"Q20090225",
+"photo":"assets/players/nikolo-barella.jpg"
+}
+],
+"t-feyenoord":[
+{
+"name":"Цуёси Ватанабэ",
+"pos":"защитник",
+"img":"",
+"qid":"Q56253139"
+},
+{
+"name":"Рис Нелсон",
+"pos":"фланговый полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/ReissNelson%20%28cropped%29%20%282%29.jpg",
+"qid":"Q35039261",
+"photo":"assets/players/ris-nelson.jpg"
+},
+{
+"name":"Тайрелл Маласиа",
+"pos":"крайний защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/FC%20Red%20Bull%20Salzburg%20gegen%20Feyenoord%20Rotterdam%20%28Testspiel%2012.%20Juli%202019%29%2012.jpg",
+"qid":"Q44845374",
+"photo":"assets/players/tayrell-malasia.jpg"
+},
+{
+"name":"Джеффри Брума",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Jeffrey%20Bruma%202012.jpg",
+"qid":"Q195682",
+"photo":"assets/players/dzheffri-bruma.jpg"
+}
+],
+"t-sl-benfica":[
+{
+"name":"Клеман Лангле",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Cl%C3%A9ment%20Lenglet%2C%20FC%20Salzburg%20vs.%20Atletico%20Madrid%20%282025-01-29%20UEFA%20Championsleague%29%2064%20%28cropped%29.jpg",
+"qid":"Q16236859",
+"photo":"assets/players/kleman-langle.jpg"
+},
+{
+"name":"Рафа Силва",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Rafa%20Silva%2020240803%20%28cropped%29%20wide.jpg",
+"qid":"Q15907851",
+"photo":"assets/players/rafa-silva.jpg"
+},
+{
+"name":"Жуан Пальинья",
+"pos":"опорный полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Joaopalhinha.jpg",
+"qid":"Q16236952",
+"photo":"assets/players/zhuan-palinya.jpg"
+},
+{
+"name":"Доди Лукебакио",
+"pos":"фланговый полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Dodi%20Lukebakio%20Belgium%20v%20USA%206%20July%202026-028.jpg",
+"qid":"Q21281344",
+"photo":"assets/players/dodi-lukebakio.jpg"
+}
+],
+"t-racing-club":[
+{
+"name":"Матиас Краневиттер",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Mat%C3%ADas%20Kranevitter%20Zenit.jpg",
+"qid":"Q3559484",
+"photo":"assets/players/matias-kranevitter.jpg"
+},
+{
+"name":"Херман Денис",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Germ%C3%A1n%20Denis%20-%20SSC%20Neapel%20%281%29.jpg",
+"qid":"Q359419",
+"photo":"assets/players/kherman-denis.jpg"
+},
+{
+"name":"Карлос Алькарас",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Charly%20Alcaraz%20%28cropped%29.jpg",
+"qid":"Q88130791",
+"photo":"assets/players/karlos-alkaras.jpg"
+},
+{
+"name":"Валентин Карбони",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Valentin%20Carboni%20%28cropped%29.jpg",
+"qid":"Q111346268",
+"photo":"assets/players/valentin-karboni.jpg"
+}
+],
+"t-az":[
+{
+"name":"Огузхан Озьякуп",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/O%C4%9Fuzhan%20%C3%96zyakup%2C%20AUT%20vs.%20TUR%202016-03-29%20%28316%29.jpg",
+"qid":"Q529162",
+"photo":"assets/players/oguzkhan-ozyakup.jpg"
+},
+{
+"name":"Йерун Зут",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/20160604%20AUT%20NED%208906.jpg",
+"qid":"Q721572",
+"photo":"assets/players/yerun-zut.jpg"
+},
+{
+"name":"Майрон Боаду",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/%D0%9C%D0%B0%D1%82%D1%87%20%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB%20-%20%D0%90%D0%97%202-0.%2015%20%D1%81%D0%B5%D0%BD%D1%82%D1%8F%D0%B1%D1%80%D1%8F%202020%20%D0%B3%D0%BE%D0%B4%D0%B0%20%E2%80%94%201137461%20%28Myron%20Boadu%29.jpg",
+"qid":"Q38223926",
+"photo":"assets/players/mayron-boadu.jpg"
+},
+{
+"name":"Овен Вейндал",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/GAE%20-%20Ajax%20-%2052787515232%20%28Owen%20Wijndal%29.jpg",
+"qid":"Q28753836",
+"photo":"assets/players/oven-veyndal.jpg"
+}
+],
+"t-spurs":[
+{
+"name":"Ришарлисон",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Richarlison%20%C3%A9%20homenageado%20na%20ALES%20%2810.July.2019%29%2008%20%28cropped%29.jpg",
+"qid":"Q20806743",
+"photo":"assets/players/risharlison.jpg"
+},
+{
+"name":"Эндрю Робертсон",
+"pos":"крайний защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Andy%20Robertson%20Scotland%20v%20Bolivia%206%20June%202026-43.jpg",
+"qid":"Q15915040",
+"photo":"assets/players/endryu-robertson.jpg"
+},
+{
+"name":"Родриго Бентанкур",
+"pos":"стоппер",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/20171114%20AUT%20URU%204518%20-%20Rodrigo%20Bentancur%20%28cropped%29%202.jpg",
+"qid":"Q18817134",
+"photo":"assets/players/rodrigo-bentankur.jpg"
+},
+{
+"name":"Хави Симонс",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/2023-10-04%20Fu%C3%9Fball%2C%20M%C3%A4nner%2C%20UEFA%20Champions%20League%2C%20RB%20Leipzig%20-%20Manchester%20City%20FC%201DX%202672%20%28Xavi%20Simons%29.jpg",
+"qid":"Q65925174",
+"photo":"assets/players/khavi-simons.jpg"
+}
+],
+"t-river-plate":[
+{
+"name":"Николас Отаменди",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Nicolas%20Otamendi%20Argentina%20v%20Egypt%207%20July%202026-030.jpg",
+"qid":"Q182063",
+"photo":"assets/players/nikolas-otamendi.jpg"
+},
+{
+"name":"Анхель Корреа",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/%C3%81ngel%20Correa.jpg",
+"qid":"Q10855654",
+"photo":"assets/players/ankhel-korrea.jpg"
+},
+{
+"name":"Гонсало Монтиэль",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Gonzalo%20Montiel%20Argentina%20v%20Spain%2019%20July%202026-265.jpg",
+"qid":"Q26255087",
+"photo":"assets/players/gonsalo-montiel.jpg"
+},
+{
+"name":"Тьяго Альмада",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Thiago%20Almada%20Argentina%20v%20Egypt%207%20July%202026-045.jpg",
+"qid":"Q57293140",
+"photo":"assets/players/tyago-almada.jpg"
+}
+],
+"t-om":[
+{
+"name":"Пьер-Эмиль Хёйбьерг",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/H%C3%B8jbjerg%20asse%20om%202425.png",
+"qid":"Q11059683",
+"photo":"assets/players/per-emil-kheyberg.jpg"
+},
+{
+"name":"Тимоти Веа",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Tim%20Weah%20Australia%20v%20USA%2019%20June%202026-75%20%28cropped%29.jpg",
+"qid":"Q31871265",
+"photo":"assets/players/timoti-vea.jpg"
+},
+{
+"name":"Эмерсон Палмери дос Сантос",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Chelsea%20vs.%20Arsenal%2C%2029%20May%202019%2028%20%28cropped%29.jpg",
+"qid":"Q5370912",
+"photo":"assets/players/emerson-palmeri-dos-santos.jpg"
+},
+{
+"name":"Найеф Агерд",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Nayef%20Aguerd%20vs%20Niger%2C%205%20Sept%202025.jpg",
+"qid":"Q28872567",
+"photo":"assets/players/nayef-agerd.jpg"
+}
+],
+"t-lask":[
+{
+"name":"Алессандро Шёпф",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/20140905%20U21%20AUT%20BIH%20AT08%201103.jpg",
+"qid":"Q16528455",
+"photo":"assets/players/alessandro-shepf.jpg"
+},
+{
+"name":"Андреас Ульмер",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/FC%20Admira%20Wacker%20M%C3%B6dling%20vs.%20FC%20Red%20Bull%20Salzburg%202018-04-15%20%28060%29.jpg",
+"qid":"Q501037",
+"photo":"assets/players/andreas-ulmer.jpg"
+},
+{
+"name":"Павао Перван",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/SC-ESV%20Parndorf%201919%20vs.%20LASK%20Linz%202014-06-02%20%28024%29.jpg",
+"qid":"Q2064532",
+"photo":"assets/players/pavao-pervan.jpg"
+},
+{
+"name":"Марин Любичич",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/FC%20Red%20Bull%20Salzburg%20gegen%20Linzer%20ASK%20%282022-10-01%29%2029%20%28cropped%29.jpg",
+"qid":"Q106096063",
+"photo":"assets/players/marin-lyubichich.jpg"
+}
+],
+"t-chelsea":[
+{
+"name":"Джордан Хендерсон",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Jordan%20Henderson%20England%20v%20Ghana%2023%20June%202026-029%20%28cropped%29.jpg",
+"qid":"Q273715",
+"photo":"assets/players/dzhordan-khenderson.jpg"
+},
+{
+"name":"Коул Палмер",
+"pos":"вингер",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Cole%20Palmer%202025%20FIFA%20Club%20World%20Cup%20Final.jpg",
+"qid":"Q99760796",
+"photo":"assets/players/koul-palmer.jpg"
+},
+{
+"name":"Дэнни Уэлбек",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Danny%20Welbeck%202018-06-13%201.jpg",
+"qid":"Q188457",
+"photo":"assets/players/denni-uelbek.jpg"
+},
+{
+"name":"Рис Джеймс",
+"pos":"крайний защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Reece%20James%20England%20v%20Ghana%2023%20June%202026-248%20%28cropped%29.jpg",
+"qid":"Q39076401",
+"photo":"assets/players/ris-dzheyms.jpg"
+}
+],
+"t-borussia-dortmund":[
+{
+"name":"Марсель Забитцер",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Marcel%20Sabitzer%202020%20%28cropped%29.jpg",
+"qid":"Q472300",
+"photo":"assets/players/marsel-zabittser.jpg"
+},
+{
+"name":"Джимми Гривз",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Jimmy%20Greaves%20%28cropped%29.jpg",
+"qid":"Q297271",
+"photo":"assets/players/dzhimmi-grivz.jpg"
+},
+{
+"name":"Нико Шлоттербек",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/2023-08-12%20TSV%20Schott%20Mainz%20gegen%20Borussia%20Dortmund%20%28DFB-Pokal%202023-24%29%20by%20Sandro%20Halank%E2%80%93069.jpg",
+"qid":"Q62015814",
+"photo":"assets/players/niko-shlotterbek.jpg"
+},
+{
+"name":"Юлиан Рюэрсон",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Julian%20Ryerson%20Morocco%20v%20Norway%207%20June%202026-200%20%28cropped%29.jpg",
+"qid":"Q28717698",
+"photo":"assets/players/yulian-ryuerson.jpg"
+}
+],
+"t-sc-freiburg":[
+{
+"name":"Маттиас Гинтер",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Matthias%20Ginter%202019.jpg",
+"qid":"Q129109",
+"photo":"assets/players/mattias-ginter.jpg"
+},
+{
+"name":"Кристиан Гюнтер",
+"pos":"крайний защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Christian%20G%C3%BCnter%20%282025%20-%201%29.jpg",
+"qid":"Q2668870",
+"photo":"assets/players/kristian-gyunter.jpg"
+},
+{
+"name":"Филипп Линхарт",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Austria%20national%20under-21%20football%20team%20-%20Teamcamp%20June%202017%20%28057%29.jpg",
+"qid":"Q20078774",
+"photo":"assets/players/filipp-linkhart.jpg"
+},
+{
+"name":"Нильс Петерсен",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Nils%20Petersen%202017.jpg",
+"qid":"Q159123",
+"photo":"assets/players/nils-petersen.jpg"
+}
+],
+"t-brentford":[
+{
+"name":"Каллум Уилсон",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Callum%20Wilson%202023.png",
+"qid":"Q5022998",
+"photo":"assets/players/kallum-uilson.jpg"
+},
+{
+"name":"Миккель Дамсгор",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Mikkel%20Damsgaard%2029112025%20%282%29%20%28cropped%29.jpg",
+"qid":"Q45034698",
+"photo":"assets/players/mikkel-damsgor.jpg"
+},
+{
+"name":"Игор Тиаго Насименто Родригес",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Igor%20Thiago%20Brazil%20V%20Morocco%2013%20June%202026-120%20%28cropped%29.jpg",
+"qid":"Q83639138",
+"photo":"assets/players/igor-tiago-nasimento-rodriges.jpg"
+},
+{
+"name":"Куивин Келлехер",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Liverpool%20FC%20gegen%201.%20FSV%20Mainz%2005%20%28Testspiel%2023.%20Juli%202021%29%2010.jpg",
+"qid":"Q64627435",
+"photo":"assets/players/kuivin-kellekher.jpg"
+}
+],
+"t-newcastle-utd":[
+{
+"name":"Фабиан Шер",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Fabian%20Sch%C3%A4r.jpg",
+"qid":"Q673691",
+"photo":"assets/players/fabian-sher.jpg"
+},
+{
+"name":"Эрон Рамздейл",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Aaron%20Ramsdale%202019%20%28cropped%29.png",
+"qid":"Q27967807",
+"photo":"assets/players/eron-ramzdeyl.jpg"
+},
+{
+"name":"Ник Поуп",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Nick%20Pope%2023-04-2016%201.jpg",
+"qid":"Q15999945",
+"photo":"assets/players/nik-poup.jpg"
+},
+{
+"name":"Дэн Берн",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Dan%20Burn%20England%20v%20Panama%2027%20June%2026-048.jpg",
+"qid":"Q5213217",
+"photo":"assets/players/den-bern.jpg"
+}
+],
+"t-west-ham-utd":[
+{
+"name":"Лукаш Фабьяньски",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/%C5%81ukasz%20Fabia%C5%84ski%2C%202021%20%28cropped%29.jpeg",
+"qid":"Q40596",
+"photo":"assets/players/lukash-fabyanski.jpg"
+},
+{
+"name":"Сол Кэмпбелл",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Sol%20Campbell2014.jpg",
+"qid":"Q214734",
+"photo":"assets/players/sol-kempbell.jpg"
+},
+{
+"name":"Александр Сонг Билонг",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Alexandre%20Song%202009.jpg",
+"qid":"Q189012",
+"photo":"assets/players/aleksandr-song-bilong.jpg"
+},
+{
+"name":"Никлас Фюллькруг",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/NiclasF%C3%BCllkrug%20%28cropped%29.jpg",
+"qid":"Q326159",
+"photo":"assets/players/niklas-fyullkrug.jpg"
+}
+],
+"t-aston-villa":[
+{
+"name":"Леон Горецка",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Leon%20Goretzka%20Ecuador%20v%20Germany%2025%20June%202026-159.jpg",
+"qid":"Q520721",
+"photo":"assets/players/leon-goretska.jpg"
+},
+{
+"name":"Росс Баркли",
+"pos":"атакующий полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Ross%20Barkley%20in%202019.jpg",
+"qid":"Q326240",
+"photo":"assets/players/ross-barkli.jpg"
+},
+{
+"name":"Виктор Линделёф",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Victor%20Lindelof%20France%20v%20Sweden%206.30.26-236%20%28cropped%29.jpg",
+"qid":"Q4125587",
+"photo":"assets/players/viktor-lindelef.jpg"
+},
+{
+"name":"Алехандро Гарначо",
+"pos":"фланговый полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Alejandro%20Garnacho%207%20August%202022%20%28cropped%29.jpg",
+"qid":"Q111366053",
+"photo":"assets/players/alekhandro-garnacho.jpg"
+}
+],
+"t-fulham":[
+{
+"name":"Бернд Лено",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/20180602%20FIFA%20Friendly%20Match%20Austria%20vs.%20Germany%20Bernd%20Leno%20850%200646.jpg",
+"qid":"Q309966",
+"photo":"assets/players/bernd-leno.jpg"
+},
+{
+"name":"Алекс Ивоби",
+"pos":"плеймейкер",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Alex%20Iwobi%202019.jpg",
+"qid":"Q21091691",
+"photo":"assets/players/aleks-ivobi.jpg"
+},
+{
+"name":"Тимоти Кастань",
+"pos":"крайний защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Timothy%20Castagne%20USMNT%20v%20Belgium%20Mar%2028%202026-17%20%28cropped%29.jpg",
+"qid":"Q18041089",
+"photo":"assets/players/timoti-kastan.jpg"
+},
+{
+"name":"Йоханн Берг Гудмундссон",
+"pos":"фланговый полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/J%C3%B3hann%20Gu%C3%B0mundsson.jpg",
+"qid":"Q170038",
+"photo":"assets/players/yokhann-berg-gudmundsson.jpg"
+}
+],
+"t-talleres":[
+{
+"name":"Дарио Цвитанич",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Dario-Cvitanich.jpg",
+"qid":"Q458087",
+"photo":"assets/players/dario-tsvitanich.jpg"
+},
+{
+"name":"Луис Амаранто Переа",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Luis%20Amaranto%20Perea%202026.png",
+"qid":"Q316631",
+"photo":"assets/players/luis-amaranto-perea.jpg"
+},
+{
+"name":"Майкл Сантос",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Michael%20Santos.jpg",
+"qid":"Q17622376",
+"photo":"assets/players/maykl-santos.jpg"
+},
+{
+"name":"Висенте Кантаторе",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Vicente%20Cantatore.png",
+"qid":"Q2876102",
+"photo":"assets/players/visente-kantatore.jpg"
+}
+],
+"t-fc-augsburg":[
+{
+"name":"Михаэль Грегорич",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Michael%20Gregoritsch%20U21%20Austria%20vs.%20Albania%202014-03-05%2001.jpg",
+"qid":"Q699094",
+"photo":"assets/players/mikhael-gregorich.jpg"
+},
+{
+"name":"Халил Алтынтоп",
+"pos":"фланговый полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Halil%20Altintop%20-%20FC%20Augsburg%20%28cropped%29.jpg",
+"qid":"Q156638",
+"photo":"assets/players/khalil-altyntop.jpg"
+},
+{
+"name":"Мариус Вольф",
+"pos":"вингер",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/2023-08-12%20TSV%20Schott%20Mainz%20gegen%20Borussia%20Dortmund%20%28DFB-Pokal%202023-24%29%20by%20Sandro%20Halank%E2%80%93065.jpg",
+"qid":"Q18342471",
+"photo":"assets/players/marius-volf.jpg"
+},
+{
+"name":"Паул Верхаг",
+"pos":"крайний защитник",
+"img":"",
+"qid":"Q932667"
+}
+],
+"t-rosenborg-bk":[
+{
+"name":"Хоульмар Эйоульфссон",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Holmar%20Orn%20Eyjolfsson%20U-21%20%28cropped%29.jpg",
+"qid":"Q939662",
+"photo":"assets/players/khoulmar-eyoulfsson.jpg"
+},
+{
+"name":"Пер Сильян Шельбред",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/2019%20Per%20Ciljan%20Skjelbred%20%28cropped%29.jpg",
+"qid":"Q266796",
+"photo":"assets/players/per-silyan-shelbred.jpg"
+},
+{
+"name":"Алекс Герсбах",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Testspiel%20RB%20Salzburg%20Rosenborg%20Trondheim%20%285.%20Februar%202017%29%2028.jpg",
+"qid":"Q17505105",
+"photo":"assets/players/aleks-gersbakh.jpg"
+},
+{
+"name":"Мике Йенсен",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Mike%20Jensen.JPG",
+"qid":"Q568850",
+"photo":"assets/players/mike-yensen.jpg"
+}
+],
+"t-sheffield-utd":[
+{
+"name":"Джордан Айю",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Jordan%20Ayew%20England%20v%20Ghana%2023%20June%202026-005.jpg",
+"qid":"Q367861",
+"photo":"assets/players/dzhordan-ayyu.jpg"
+},
+{
+"name":"Калвин Филлипс",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Kalvin%20Phillips%202022-11-21%201.jpg",
+"qid":"Q20641319",
+"photo":"assets/players/kalvin-fillips.jpg"
+},
+{
+"name":"Мэтт Доэрти",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Matt%20Doherty.png",
+"qid":"Q4167438",
+"photo":"assets/players/mett-doerti.jpg"
+},
+{
+"name":"Тахит Чонг",
+"pos":"вингер",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Tahith%20Chong%20%2838487929362%29.jpg",
+"qid":"Q24961840",
+"photo":"assets/players/takhit-chong.jpg"
+}
+],
+"t-tsg-hoffenheim":[
+{
+"name":"Андрей Крамарич",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Andrej%20Kramaric%20Croatia%20v%20Portugal%202%20July%202026-014.jpg",
+"qid":"Q502898",
+"photo":"assets/players/andrey-kramarich.jpg"
+},
+{
+"name":"Оливер Бауманн",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Oliver%20Baumann%20Ecuador%20v%20Germany%2025%20June%202026-066.jpg",
+"qid":"Q129116",
+"photo":"assets/players/oliver-baumann.jpg"
+},
+{
+"name":"Адам Гложек",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Adam%20Hlo%C5%BEek%2C%202022-07-31%2C%20Saisoner%C3%B6ffnung%20Bayer%2004%2C%20Leverkusen%20%282%29%20%28cropped%29.jpg",
+"qid":"Q59782306",
+"photo":"assets/players/adam-glozhek.jpg"
+},
+{
+"name":"Владимир Цоуфал",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Vladim%C3%ADr%20Coufal%2C%20CZE-KUW%202021-11-11.jpg",
+"qid":"Q15113326",
+"photo":"assets/players/vladimir-tsoufal.jpg"
+}
+],
+"t-boca-juniors":[
+{
+"name":"Эннер Валенсия",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Enner%20Valencia%20Cote%20D%27Ivoire%20v%20Ecuador%2014%20June%202026-95.jpg",
+"qid":"Q2843080",
+"photo":"assets/players/enner-valensiya.jpg"
+},
+{
+"name":"Леандро Паредес",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Leandro%20Paredes%20Argentina%20v%20Egypt%207%20July%202026-048.jpg",
+"qid":"Q630170",
+"photo":"assets/players/leandro-paredes.jpg"
+},
+{
+"name":"Вильфредо Кабальеро",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Wilfredo%20Caballero.jpg",
+"qid":"Q441986",
+"photo":"assets/players/vilfredo-kabalero.jpg"
+},
+{
+"name":"Маркос Акунья",
+"pos":"фланговый полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Argentina%20-%20Colombia%202022%20%2852%29%20%28cropped%29.jpg",
+"qid":"Q17462635",
+"photo":"assets/players/markos-akunya.jpg"
+}
+],
+"t-as-roma":[
+{
+"name":"Паоло Дибала",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/%D0%9C%D0%B0%D1%82%D1%87%20%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB%20-%20%C2%AB%D0%AE%D0%B2%D0%B5%D0%BD%D1%82%D1%83%D1%81%C2%BB%200-2.%2020%20%D0%BE%D0%BA%D1%82%D1%8F%D0%B1%D1%80%D1%8F%202020%20%D0%B3%D0%BE%D0%B4%D0%B0%20%E2%80%94%201153905%20%28cropped%29.jpg",
+"qid":"Q166317",
+"photo":"assets/players/paolo-dibala.jpg"
+},
+{
+"name":"Массимо Амброзини",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Massimo%20Ambrosini%20in%202008.jpg",
+"qid":"Q188564",
+"photo":"assets/players/massimo-ambrozini.jpg"
+},
+{
+"name":"Науэль Молина",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Nahuel%20Molina%20Argentina%20v%20Spain%2019%20July%202026-023.jpg",
+"qid":"Q22082590",
+"photo":"assets/players/nauel-molina.jpg"
+},
+{
+"name":"Дониелл Мален",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/DONYELL%20MALEN%20%E2%80%93%202023.08.12%20%2802%29.jpg",
+"qid":"Q24084301",
+"photo":"assets/players/doniell-malen.jpg"
+}
+],
+"t-psg":[
+{
+"name":"Ашраф Хакими",
+"pos":"крайний защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Achraf%20Hakimi%20Morocco%20v%20Norway%207%20June%202026-16.jpg",
+"qid":"Q26932598",
+"photo":"assets/players/ashraf-khakimi.jpg"
+},
+{
+"name":"Хвича Кварацхелия",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Kvaratskhelia%20asse%20psg%202425.png",
+"qid":"Q61780902",
+"photo":"assets/players/khvicha-kvaratskheliya.jpg"
+},
+{
+"name":"Дезире Дуэ",
+"pos":"вингер",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Desire%20Doue%20France%20v%20Norway%2026%20June%2026-032.jpg",
+"qid":"Q112170256",
+"photo":"assets/players/dezire-due.jpg"
+},
+{
+"name":"Люка Эрнандес",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Lucas%20Hernandez%20France%20v%20Senegal%2016%20June%202026-281.jpg",
+"qid":"Q18924954",
+"photo":"assets/players/lyuka-ernandes.jpg"
+}
+],
+"t-athletic-club":[
+{
+"name":"Нико Уильямс",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Nico%20Williams%20Argentina%20v%20Spain%2019%20July%202026-196%20%28cropped%29.jpg",
+"qid":"Q104414736",
+"photo":"assets/players/niko-uilyams.jpg"
+},
+{
+"name":"Эмерик Лапорт",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Aymeric%20Laporte%20France%20v%20Spain%207.24.26-033%20%28cropped%29.jpg",
+"qid":"Q3855340",
+"photo":"assets/players/emerik-laport.jpg"
+},
+{
+"name":"Даниэль Вивиан Морено",
+"pos":"центральный защитник",
+"img":"",
+"qid":"Q63368196"
+},
+{
+"name":"Юри Берчиче",
+"pos":"крайний защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Krasnodar-Real%20Sosiedad%20%2810%29.jpg",
+"qid":"Q4118260",
+"photo":"assets/players/yuri-berchiche.jpg"
+}
+],
+"t-galatasaray":[
+{
+"name":"Илкай Гюндоган",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/%C4%B0lkay%20G%C3%BCndo%C4%9Fan%20Galatasaray%2020261123%20%282%29%20%28cropped%29.JPG",
+"qid":"Q161089",
+"photo":"assets/players/ilkay-gyundogan.jpg"
+},
+{
+"name":"Лерой Сане",
+"pos":"вингер",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Leroy%20San%C3%A9%20Galatasaray%2020261123%20%283%29%20%28cropped%29.JPG",
+"qid":"Q16499882",
+"photo":"assets/players/leroy-sane.jpg"
+},
+{
+"name":"Виктор Осимхен",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Victor-osimhen-nigeria-2024-3-4.jpg",
+"qid":"Q25253293",
+"photo":"assets/players/viktor-osimkhen.jpg"
+},
+{
+"name":"Рафаэл Леан",
+"pos":"вингер",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Rafael%20Leao%20Croatia%20v%20Portugal%202%20July%202026-187%20%28cropped%29.jpg",
+"qid":"Q30055335",
+"photo":"assets/players/rafael-lean.jpg"
+}
+],
+"t-ssc-napoli":[
+{
+"name":"Кевин Де Брёйне",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Kevin%20De%20Bruyne%20USMNT%20v%20Belgium%20Mar%2028%202026-64%20%28cropped%29.jpg",
+"qid":"Q357984",
+"photo":"assets/players/kevin-de-breyne.jpg"
+},
+{
+"name":"Скотт Мактоминей",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Scott%20McTominay%20Scotland%20v%20Bolivia%206%20June%202026-41.jpg",
+"qid":"Q29624459",
+"photo":"assets/players/skott-maktominey.jpg"
+},
+{
+"name":"Ди Лоренцо, Джованни",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Norway%20Italy%20-%20June%202025%20A%2020%20-%20Giovanni%20Di%20Lorenzo.jpg",
+"qid":"Q14831282",
+"photo":"assets/players/di-lorentso-dzhovanni.jpg"
+},
+{
+"name":"Леонардо Спинаццола",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Leonardo%20Spinazzola%2003.jpg",
+"qid":"Q6526099",
+"photo":"assets/players/leonardo-spinatstsola.jpg"
+}
+],
+"t-villarreal-cf":[
+{
+"name":"Жерар Морено Балагеро",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/UEFA%20EURO%20qualifiers%20Sweden%20vs%20Spain%2020191015%20138%20%28cropped%29.jpg",
+"qid":"Q5550103",
+"photo":"assets/players/zherar-moreno-balagero.jpg"
+},
+{
+"name":"Петер Гулачи",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/2020-03-10%20Fu%C3%9Fball%2C%20M%C3%A4nner%2C%20UEFA%20Champions%20League%20Achtelfinale%2C%20RB%20Leipzig%20-%20Tottenham%20Hotspur%201DX%203666%20by%20Stepro.jpg",
+"qid":"Q357507",
+"photo":"assets/players/peter-gulachi.jpg"
+},
+{
+"name":"Айосе Перес Гутьеррес",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Ayoze%20Perez%2020150710.jpg",
+"qid":"Q15427728",
+"photo":"assets/players/ayose-peres-guterres.jpg"
+},
+{
+"name":"Жорж Микаутадзе",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Mikautadze%20asse%20ol%202425.png",
+"qid":"Q78541955",
+"photo":"assets/players/zhorzh-mikautadze.jpg"
+}
+],
+"t-fenerbah-e":[
+{
+"name":"Марко Асенсио",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Marco%20Asensio%2010%20Fenerbah%C3%A7e%2020260805%20%284%29%20%28cropped%29.JPG",
+"qid":"Q16148978",
+"photo":"assets/players/marko-asensio.jpg"
+},
+{
+"name":"Эдерсон Сантана ди Мораес",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Ederson%20Moraes%2031%20Fenerbah%C3%A7e%2020260805%20%287%29%20%28cropped%29.JPG",
+"qid":"Q17074511",
+"photo":"assets/players/ederson-santana-di-moraes.jpg"
+},
+{
+"name":"Нелсон Семеду",
+"pos":"крайний защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Nelson%20Semedo%20Croatia%20v%20Portugal%202%20July%202026-227.jpg",
+"qid":"Q16235823",
+"photo":"assets/players/nelson-semedu.jpg"
+},
+{
+"name":"Натан Аке",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Nathan%20Ak%C3%A9%2015%20Fenerbah%C3%A7e%2020260805%20%288%29%20%28cropped%29.JPG",
+"qid":"Q1755683",
+"photo":"assets/players/natan-ake.jpg"
+}
+],
+"t-como-1907":[
+{
+"name":"Альваро Мората",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/%C3%81lvaro%20Morata.jpg",
+"qid":"Q48770",
+"photo":"assets/players/alvaro-morata.jpg"
+},
+{
+"name":"Мойзе Кин",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/FC%20Zenit%20Saint%20Petersburg%20vs.%20Juventus%2C%2020%20October%202021%2064%20-%20Moise%20Kean%20%28cropped%29.jpg",
+"qid":"Q27889974",
+"photo":"assets/players/moyze-kin.jpg"
+},
+{
+"name":"Роберт Санчес",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Robert%20S%C3%A1nchez%20FIFA%20Club%20World%20Cup%20final%20extraction.jpg",
+"qid":"Q56043276",
+"photo":"assets/players/robert-sanches.jpg"
+},
+{
+"name":"Ассане Диао",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Assane%20Diao%20France%20v%20Senegal%2016%20June%202026-241.jpg",
+"qid":"Q120509822",
+"photo":"assets/players/assane-diao.jpg"
+}
+],
+"t-sporting-cp":[
+{
+"name":"Педро Роча",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Pedro%20Rocha%20c1966b.jpg",
+"qid":"Q516417",
+"photo":"assets/players/pedro-rocha.jpg"
+},
+{
+"name":"Гонсалу Инасиу",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Gon%C3%A7alo%20In%C3%A1cio%20USMNT%20v%20Portugal%20Mar%2031%202026-42%20%28cropped%29.jpg",
+"qid":"Q99955331",
+"photo":"assets/players/gonsalu-inasiu.jpg"
+},
+{
+"name":"Янник Боласи",
+"pos":"фланговый полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Yannick%20Bolasie2.jpg",
+"qid":"Q4022527",
+"photo":"assets/players/yannik-bolasi.jpg"
+},
+{
+"name":"Зено Дебаст",
+"pos":"",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Zeno%20Debast%20Belgium%20v%20USA%206%20July%202026-039%20%28cropped%202%29.jpg",
+"qid":"Q106686485",
+"photo":"assets/players/zeno-debast.jpg"
+}
+],
+"t-juventus-fc":[
+{
+"name":"Аркадиуш Милик",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Arkadiusz%20Milik%202016%20%28cropped%29.jpg",
+"qid":"Q137231",
+"photo":"assets/players/arkadiush-milik.jpg"
+},
+{
+"name":"Мануэль Локателли",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/MANUEL%20LOCATELLI%20-%20ZENIT%20vs%20JUVENTUS.jpg",
+"qid":"Q23899393",
+"photo":"assets/players/manuel-lokatelli.jpg"
+},
+{
+"name":"Норберто Мурара Нето",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Norberto%20Murara%20Neto%202019.jpg",
+"qid":"Q62657",
+"photo":"assets/players/norberto-murara-neto.jpg"
+},
+{
+"name":"Рандаль Коло Муани",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Randal%20Kolo%20Muani%202020.jpg",
+"qid":"Q59655998",
+"photo":"assets/players/randal-kolo-muani.jpg"
+}
+],
+"t-as-monaco":[
+{
+"name":"Ансу Фати",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/%D0%9C%D0%B0%D1%82%D1%87%20%C2%AB%D0%94%D0%B8%D0%BD%D0%B0%D0%BC%D0%BE%C2%BB%20-%20%C2%AB%D0%91%D0%B0%D1%80%D1%81%D0%B5%D0%BB%D0%BE%D0%BD%D0%B0%C2%BB%200-1.%202%20%D0%BB%D0%B8%D1%81%D1%82%D0%BE%D0%BF%D0%B0%D0%B4%D0%B0%202021%20%D1%80%D0%BE%D0%BA%D1%83%20%E2%80%94%201289339%20%28cropped%29.jpg",
+"qid":"Q66743376",
+"photo":"assets/players/ansu-fati.jpg"
+},
+{
+"name":"Денис Закария",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Zakaria%20asse%20asm%202425.png",
+"qid":"Q21066260",
+"photo":"assets/players/denis-zakariya.jpg"
+},
+{
+"name":"Александр Сергеевич Головин",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Aleksandr%20Golovin.jpg",
+"qid":"Q15065431",
+"photo":"assets/players/aleksandr-sergeevich-golovin.jpg"
+},
+{
+"name":"Тило Керер",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/2019-06-11%20Fu%C3%9Fball%2C%20M%C3%A4nner%2C%20L%C3%A4nderspiel%2C%20Deutschland-Estland%20StP%202073%20LR10%20by%20Stepro.jpg",
+"qid":"Q20823439",
+"photo":"assets/players/tilo-kerer.jpg"
+}
+],
+"t-stade-rennais-fc":[
+{
+"name":"Муса Аль-Тамари",
+"pos":"фланговый полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Al%20taamari%20asse%20mhsc%202425.png",
+"qid":"Q27909473",
+"photo":"assets/players/musa-al-tamari.jpg"
+},
+{
+"name":"Брис Самба",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Brice%20Samba%20France%20v%20Senegal%2016%20June%202026-280%20%28cropped%29.jpg",
+"qid":"Q15627817",
+"photo":"assets/players/bris-samba.jpg"
+},
+{
+"name":"Булай Диа",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Boulaye%20Dia%20Reims.jpg",
+"qid":"Q57603663",
+"photo":"assets/players/bulay-dia.jpg"
+},
+{
+"name":"Пшемыслав Франковский",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Przemys%C5%82aw%20Frankowski%20ASSE%20rcl%202425%20%28cropped%29.jpg",
+"qid":"Q15043990",
+"photo":"assets/players/pshemyslav-frankovskiy.jpg"
+}
+],
+"t-acf-fiorentina":[
+{
+"name":"Давид де Хеа",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/David%20de%20Gea%202017.jpg",
+"qid":"Q150268",
+"photo":"assets/players/david-de-khea.jpg"
+},
+{
+"name":"Давиде Астори",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/20150616%20-%20Portugal%20-%20Italie%20-%20Gen%C3%A8ve%20-%20Davide%20Astori%20%28cropped%29.jpg",
+"qid":"Q456164",
+"photo":"assets/players/davide-astori.jpg"
+},
+{
+"name":"Робин Госенс",
+"pos":"крайний защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Robin%20Gosens%2001%20%28cropped%29.jpg",
+"qid":"Q15644548",
+"photo":"assets/players/robin-gosens.jpg"
+},
+{
+"name":"Джованни Симеоне",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Giovanni%20Simeone%202016-17.jpg",
+"qid":"Q6439494",
+"photo":"assets/players/dzhovanni-simeone.jpg"
+}
+],
+"t-rc-lens":[
+{
+"name":"Торган Азар",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/2023-08-12%20TSV%20Schott%20Mainz%20gegen%20Borussia%20Dortmund%20%28DFB-Pokal%202023-24%29%20by%20Sandro%20Halank%E2%80%93074.jpg",
+"qid":"Q714116",
+"photo":"assets/players/torgan-azar.jpg"
+},
+{
+"name":"Флорьян Товен",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/FRA-ARG%20%286%29.jpg",
+"qid":"Q27476",
+"photo":"assets/players/floryan-toven.jpg"
+},
+{
+"name":"Жан-Клер Тодибо",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Jean-Clair%20Todibo.jpg",
+"qid":"Q56223972",
+"photo":"assets/players/zhan-kler-todibo.jpg"
+},
+{
+"name":"Михал Скурась",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Lech%20Pozna%C5%84%20football%20team%202022-07-21%20Micha%C5%82%20Sk%C3%B3ra%C5%9B.jpg",
+"qid":"Q64167368",
+"photo":"assets/players/mikhal-skuras.jpg"
+}
+],
+"t-psv":[
+{
+"name":"Иван Перишич",
+"pos":"вингер",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Ivan%20Perisic%20Croatia%20v%20Portugal%202%20July%202026-033.jpg",
+"qid":"Q161054",
+"photo":"assets/players/ivan-perishich.jpg"
+},
+{
+"name":"Сержиньо Дест",
+"pos":"крайний защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Sergino%20Dest%20Australia%20v%20USA%2019%20June%202026-50.jpg",
+"qid":"Q57456989",
+"photo":"assets/players/serzhino-dest.jpg"
+},
+{
+"name":"Филип Костич",
+"pos":"left midfielder",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/2022128173937%202022-05-08%20Fussball%20Eintracht%20Frankfurt%20vs%20Borussia%20M%C3%B6nchengladbach%20-%20Sven%20-%201D%20X%20MK%20II%20-%202399%20-%20B70I8510%20%28Filip%20Kosti%C4%87%20cropped%29.jpg",
+"qid":"Q249198",
+"photo":"assets/players/filip-kostich.jpg"
+},
+{
+"name":"Азиз Бехич",
+"pos":"крайний защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Aziz%20Behich%20Australia%20v%20USA%2019%20June%202026-22.jpg",
+"qid":"Q2947963",
+"photo":"assets/players/aziz-bekhich.jpg"
+}
+],
+"t-celtic":[
+{
+"name":"Алекс Окслейд-Чемберлен",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Alex%20Oxlade-Chamberlain%20%28cropped%29.jpg",
+"qid":"Q194149",
+"photo":"assets/players/aleks-oksleyd-chemberlen.jpg"
+},
+{
+"name":"Сэм Джонстон",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Sam%20Johnstone%20%28cropped%29.jpg",
+"qid":"Q327227",
+"photo":"assets/players/sem-dzhonston.jpg"
+},
+{
+"name":"Алистэр Джонстон",
+"pos":"right-back",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Alistair%20Johnston%20Canada%20v%20Qatar%2018%20June%202026-038%20%28cropped%29.jpg",
+"qid":"Q81878309",
+"photo":"assets/players/alister-dzhonston.jpg"
+},
+{
+"name":"Одсонн Эдуар",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Odsonne%20Edouard%20%28recadr%C3%A9e%29%20%28cropped%29.jpg",
+"qid":"Q19963405",
+"photo":"assets/players/odsonn-eduar.jpg"
+}
+],
+"t-paris-fc":[
+{
+"name":"Кевин Трапп",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/2022128173648%202022-05-08%20Fussball%20Eintracht%20Frankfurt%20vs%20Borussia%20M%C3%B6nchengladbach%20-%20Sven%20-%201D%20X%20MK%20II%20-%200670%20-%20AK8I7405%20%28Kevin%20Trapp%20ropped%29.jpg",
+"qid":"Q118207",
+"photo":"assets/players/kevin-trapp.jpg"
+},
+{
+"name":"Жонатан Иконе",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Jonathan%20Ikon%C3%A9.jpg",
+"qid":"Q20666686",
+"photo":"assets/players/zhonatan-ikone.jpg"
+},
+{
+"name":"Мойзес Симон",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Gent-Schahter16%20%284%29.jpg",
+"qid":"Q15900645",
+"photo":"assets/players/moyzes-simon.jpg"
+},
+{
+"name":"Николя Душе",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Nicolas%20Douchez.jpg",
+"qid":"Q320517",
+"photo":"assets/players/nikolya-dushe.jpg"
+}
+],
+"t-fc-basel-1893":[
+{
+"name":"Джердан Шакири",
+"pos":"вингер",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Xherdan%20Shaqiri%202018.jpg",
+"qid":"Q252190",
+"photo":"assets/players/dzherdan-shakiri.jpg"
+},
+{
+"name":"Ноа Окафор",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/FC%20RB%20Salzburg%20gegen%20FK%20Austria%20Wien%20%282022-04-24%29%2068.jpg",
+"qid":"Q55286732",
+"photo":"assets/players/noa-okafor.jpg"
+},
+{
+"name":"Таулянт Джака",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/CSKA%20Moscow%20v%20Basel%20%287%29.jpg",
+"qid":"Q666169",
+"photo":"assets/players/taulyant-dzhaka.jpg"
+},
+{
+"name":"Филипп Деген",
+"pos":"крайний защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Philipp%20Degen%202.jpg",
+"qid":"Q116067",
+"photo":"assets/players/filipp-degen.jpg"
+}
+],
+"t-al-hilal":[
+{
+"name":"Яссин Буну",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Yassine%20Bono%20%28cropped%29.jpg",
+"qid":"Q3571952",
+"photo":"assets/players/yassin-bunu.jpg"
+},
+{
+"name":"Габриэл Мартинелли",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Gabriel%20Martinelli%20Brazil%20V%20Morocco%2013%20June%202026-144.jpg",
+"qid":"Q61460651",
+"photo":"assets/players/gabriel-martinelli.jpg"
+},
+{
+"name":"Калиду Кулибали",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Kalidou%20Koulibaly%20France%20v%20Senegal%2016%20June%202026-370%20%28cropped%29.jpg",
+"qid":"Q3192187",
+"photo":"assets/players/kalidu-kulibali.jpg"
+},
+{
+"name":"Дарвин Нуньес",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Darwin%20N%C3%BA%C3%B1ez%20%28cropped%29.jpg",
+"qid":"Q46372260",
+"photo":"assets/players/darvin-nunes.jpg"
+}
+],
+"t-club-brugge":[
+{
+"name":"Янн Зоммер",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Yann%20Sommer%20%28cropped%29.jpg",
+"qid":"Q667596",
+"photo":"assets/players/yann-zommer.jpg"
+},
+{
+"name":"Ханс Ванакен",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Hans%20Vanaken%20Lommel%20United.jpg",
+"qid":"Q2359678",
+"photo":"assets/players/khans-vanaken.jpg"
+},
+{
+"name":"Брэндон Мехеле",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Brandon%20Mechele%20USMNT%20v%20Belgium%20Mar%2028%202026-78%20%28cropped%29.jpg",
+"qid":"Q13444905",
+"photo":"assets/players/brendon-mekhele.jpg"
+},
+{
+"name":"Сэмми Боссют",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Sammy%20Bossut.JPG",
+"qid":"Q519844",
+"photo":"assets/players/semmi-bossyut.jpg"
+}
+],
+"t-fk-bodo-glimt":[
+{
+"name":"Енс Петер Хёуге",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Jens%20Petter%20Hauge%20France%20v%20Norway%2026%20June%2026-016.jpg",
+"qid":"Q24007299",
+"photo":"assets/players/ens-peter-kheuge.jpg"
+},
+{
+"name":"Фредрик Андре Бьёркан",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Fredrik%20Andr%C3%A9%20Bj%C3%B8rkan%20Morocco%20v%20Norway%207%20June%202026-40%20%28cropped%29.jpg",
+"qid":"Q24007315",
+"photo":"assets/players/fredrik-andre-berkan.jpg"
+},
+{
+"name":"Матиас Норманн",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Mathias%20Normann%202022.jpg",
+"qid":"Q23044658",
+"photo":"assets/players/matias-normann.jpg"
+},
+{
+"name":"Каспер Юнкер",
+"pos":"нападающий",
+"img":"",
+"qid":"Q17610859"
+}
+],
+"t-real-sociedad":[
+{
+"name":"Такэфуса Кубо",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Takefusa%20Kubo%20%28cropped%29.jpg",
+"qid":"Q27067753",
+"photo":"assets/players/takefusa-kubo.jpg"
+},
+{
+"name":"Микель Оярсабаль",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Mikel%20Oyarzabal%20France%20v%20Spain%207.24.26-161%20%28cropped%29.jpg",
+"qid":"Q21195147",
+"photo":"assets/players/mikel-oyarsabal.jpg"
+},
+{
+"name":"Альваро Одриосола",
+"pos":"крайний защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/SD%20Negreira%20-%20Real%20Sociedad%2C%20Copa%20do%20Rei%202025-26%2012%20%28Odriozola%29.jpg",
+"qid":"Q19948076",
+"photo":"assets/players/alvaro-odriosola.jpg"
+},
+{
+"name":"Карлос Солер Барраган",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Carlos%20Soler%202020.png",
+"qid":"Q26707913",
+"photo":"assets/players/karlos-soler-barragan.jpg"
+}
+],
+"t-aek-athens":[
+{
+"name":"Домагой Вида",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/%D0%94%D0%BE%D0%BC%D0%B0%D0%B3%D0%BE%D0%B9%20%D0%92%D0%B8%D0%B4%D0%B0.%201%20%D0%BC%D0%B0%D1%80%D1%82%D0%B0%202016%20%D0%B3%D0%BE%D0%B4%D0%B0%20%E2%80%94%20670327%20%28cropped%29.jpg",
+"qid":"Q314227",
+"photo":"assets/players/domagoy-vida.jpg"
+},
+{
+"name":"Лука Йович",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/FWC%202018%20-%20Group%20E%20-%20SRB%20v%20BRA%20-%20Photo%20113%20%28cropped%29.jpg",
+"qid":"Q16979983",
+"photo":"assets/players/luka-yovich.jpg"
+},
+{
+"name":"Жуан Мариу",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Joao%20Mario%202021.jpg",
+"qid":"Q6298271",
+"photo":"assets/players/zhuan-mariu.jpg"
+},
+{
+"name":"Марко Ливая",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Loc-Rub%20%283%29.jpg",
+"qid":"Q591443",
+"photo":"assets/players/marko-livaya.jpg"
+}
+],
+"t-strasbourg":[
+{
+"name":"Валентин Барко",
+"pos":"",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Valentin%20Barco%20Argentina%20v%20Spain%2019%20July%202026-027.jpg",
+"qid":"Q107542811",
+"photo":"assets/players/valentin-barko.jpg"
+},
+{
+"name":"Джасим Ясин",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Gessime%20Yassine%20France%20v%20Morocco%209%20July%202026-081.jpg",
+"qid":"Q126436400",
+"photo":"assets/players/dzhasim-yasin.jpg"
+},
+{
+"name":"Жан-Рикнер Бельгард",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Lens%20B%20-%20AC%20Amiens%20%2812-09-2015%29%2064.JPG",
+"qid":"Q26251607",
+"photo":"assets/players/zhan-rikner-belgard.jpg"
+},
+{
+"name":"Самир Эль-Мурабет",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Samir%20El%20Mourabet%20vs%20Paraguay%20%28cropped%29.jpg",
+"qid":"Q135616172",
+"photo":"assets/players/samir-el-murabet.jpg"
+}
+],
+"t-losc":[
+{
+"name":"Оливье Жиру",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Olivier%20Giroud%202018.jpg",
+"qid":"Q1911",
+"photo":"assets/players/olive-zhiru.jpg"
+},
+{
+"name":"Аясэ Уэда",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Go%20Ahead%20Eagles%20-%20Feyenoord%20-%2053679351240%20%28Ayase%20Ueda%29.jpg",
+"qid":"Q62085431",
+"photo":"assets/players/ayase-ueda.jpg"
+},
+{
+"name":"Набиль Бенталеб",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Nabil%20Bentaleb.jpg",
+"qid":"Q15410320",
+"photo":"assets/players/nabil-bentaleb.jpg"
+},
+{
+"name":"Танги Куасси",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/2019-07-17%20SG%20Dynamo%20Dresden%20vs.%20Paris%20Saint-Germain%20by%20Sandro%20Halank%E2%80%93020.jpg",
+"qid":"Q67070943",
+"photo":"assets/players/tangi-kuassi.jpg"
+}
+],
+"t-lafc":[
+{
+"name":"Сон Хын Мин",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Son%20Heung-min%20NYCFC%20v%20LAFC%2017%20October%202026-057.jpg",
+"qid":"Q439722",
+"photo":"assets/players/son-khyn-min.jpg"
+},
+{
+"name":"Стивен Эуштакиу",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Stephen%20Eustaquio%20Canada%20v%20Qatar%2018%20June%202026-164%20%28cropped%29.jpg",
+"qid":"Q35009041",
+"photo":"assets/players/stiven-eushtakiu.jpg"
+},
+{
+"name":"Джейкоб Шаффелберг",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Jacob%20Shaffelburg%20NYCFC%20v%20LAFC%2017%20October%202026-087%20%28cropped%29.jpg",
+"qid":"Q64009768",
+"photo":"assets/players/dzheykob-shaffelberg.jpg"
+},
+{
+"name":"Эрон Лонг",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Aaron%20Long%20NYCFC%20v%20LAFC%2017%20October%202026-054.jpg",
+"qid":"Q16225075",
+"photo":"assets/players/eron-long.jpg"
+}
+],
+"t-al-ittihad":[
+{
+"name":"Джорджиньо Вейналдум",
+"pos":"фланговый полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/20160604%20AUT%20NED%208839.jpg",
+"qid":"Q372379",
+"photo":"assets/players/dzhordzhino-veynaldum.jpg"
+},
+{
+"name":"Юссеф Эн-Несери",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Ennesyri.jpg",
+"qid":"Q26262219",
+"photo":"assets/players/yussef-en-neseri.jpg"
+},
+{
+"name":"Данилу Перейра",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Danilo%20Pereira%20PSG.jpg",
+"qid":"Q766289",
+"photo":"assets/players/danilu-pereyra.jpg"
+},
+{
+"name":"Мубарак Вакасо",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/20150331%20Mali%20vs%20Ghana%20227.jpg",
+"qid":"Q980653",
+"photo":"assets/players/mubarak-vakaso.jpg"
+}
+],
+"t-rayo-vallecano":[
+{
+"name":"Луис Адвинкула",
+"pos":"фланговый полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/07%2007%202019%20Final%20da%20Copa%20Am%C3%A9rica%202019%20%2848226619862%29%20%28cropped%29.jpg",
+"qid":"Q2655086",
+"photo":"assets/players/luis-advinkula.jpg"
+},
+{
+"name":"Бебе",
+"pos":"фланговый полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/B%C3%A9b%C3%A9.jpg",
+"qid":"Q299450",
+"photo":"assets/players/bebe.jpg"
+},
+{
+"name":"Пауло Гассанига",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Paulo%20Gazzaniga%20-%20Audi-quattro-Cup%20%282015%29.jpg",
+"qid":"Q93578",
+"photo":"assets/players/paulo-gassaniga.jpg"
+},
+{
+"name":"Де Томас, Рауль",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Raul%20de%20Tomas%202019.png",
+"qid":"Q641387",
+"photo":"assets/players/de-tomas-raul.jpg"
+}
+],
+"t-ss-lazio":[
+{
+"name":"Марко Матерацци",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Marco%20Materazzi%202020.jpg",
+"qid":"Q185081",
+"photo":"assets/players/marko-materatstsi.jpg"
+},
+{
+"name":"Ван де Керкхоф, Рене",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Ren%C3%A9%20van%20de%20Kerkhof%201980.jpg",
+"qid":"Q297608",
+"photo":"assets/players/van-de-kerkkhof-rene.jpg"
+},
+{
+"name":"Давиде Фраттези",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/FC%20Salzburg%20gegen%20Inter%20Mailand%20%28UEFA%20Championsleague%202023-11-08%29%2014%20%28cropped%29.jpg",
+"qid":"Q55366763",
+"photo":"assets/players/davide-frattezi.jpg"
+},
+{
+"name":"Альберт Гюдмюндссон",
+"pos":"атакующий полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Albert%20Gu%C3%B0mundsson%20%28cropped%29.jpg",
+"qid":"Q21171299",
+"photo":"assets/players/albert-gyudmyundsson.jpg"
+}
+],
+"t-girona-fc":[
+{
+"name":"Кристиан Стуани",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/U11%20Christian%20Stuani%207529.jpg",
+"qid":"Q2608851",
+"photo":"assets/players/kristian-stuani.jpg"
+},
+{
+"name":"Донни ван де Бек",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Donny%20van%20de%20Beek%202021%20%28cropped%29.jpg",
+"qid":"Q19059840",
+"photo":"assets/players/donni-van-de-bek.jpg"
+},
+{
+"name":"Марк Муньеса",
+"pos":"крайний защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Marc%20Muniesa.jpg",
+"qid":"Q313111",
+"photo":"assets/players/mark-munesa.jpg"
+},
+{
+"name":"Брайан Хиль",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Bryan%20Gil%20Spain%202021.jpg",
+"qid":"Q60687576",
+"photo":"assets/players/brayan-khil.jpg"
+}
+],
+"t-gaziantep":[
+{
+"name":"Даниель Ларссон",
+"pos":"фланговый полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Daniel%20Larsson%20%28cropped%29.jpg",
+"qid":"Q787677",
+"photo":"assets/players/daniel-larsson.jpg"
+},
+{
+"name":"Джон Чибуике",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/John%20Chibuike.JPG",
+"qid":"Q619169",
+"photo":"assets/players/dzhon-chibuike.jpg"
+},
+{
+"name":"Ильхан Парлак",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/%C4%B0lhan%20Parlak.JPG",
+"qid":"Q343629",
+"photo":"assets/players/ilkhan-parlak.jpg"
+},
+{
+"name":"Уфук Будак",
+"pos":"защитник",
+"img":"",
+"qid":"Q24325"
+}
+],
+"t-sc-braga":[
+{
+"name":"Жоау Моутинью",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Jo%C3%A3o%20Moutinho%202018%20%28cropped%29.jpg",
+"qid":"Q222151",
+"photo":"assets/players/zhoau-moutinyu.jpg"
+},
+{
+"name":"Диего Лаинес Лейва",
+"pos":"фланговый полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Diego%20lainez%202.jpg",
+"qid":"Q28861970",
+"photo":"assets/players/diego-laines-leyva.jpg"
+},
+{
+"name":"Исмаэль Гарби",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Isma%C3%ABl%20Gharbi%20at%20the%20PSG-VAFC%20game%20%28cropped%29.jpg",
+"qid":"Q107746612",
+"photo":"assets/players/ismael-garbi.jpg"
+},
+{
+"name":"Пау Виктор",
+"pos":"",
+"img":"",
+"qid":"Q97585789"
+}
+],
+"t-1-fsv-mainz-05":[
+{
+"name":"Боян Кркич",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Photo%20of%20Bojan%20Krkic.jpg",
+"qid":"Q179172",
+"photo":"assets/players/boyan-krkich.jpg"
+},
+{
+"name":"Сильван Видмер",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/AUT%20vs.%20SUI%202015-11-17%20%28173%29%20Silvan%20Widmer.jpg",
+"qid":"Q114386",
+"photo":"assets/players/silvan-vidmer.jpg"
+},
+{
+"name":"Кайсю Сано",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Kaishu%20Sano%202024%20%28cropped%29.jpg",
+"qid":"Q65029955",
+"photo":"assets/players/kaysyu-sano.jpg"
+},
+{
+"name":"Ли Джэсон",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/%EC%9D%B4%EC%9E%AC%EC%84%B1%20%28%EC%B6%95%EA%B5%AC%20%EC%84%A0%EC%88%98%29.jpg",
+"qid":"Q16234741",
+"photo":"assets/players/li-dzheson.jpg"
+}
+],
+"t-austria-wien":[
+{
+"name":"Филипп Мвене",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Phillipp-mwene.jpg",
+"qid":"Q11634138",
+"photo":"assets/players/filipp-mvene.jpg"
+},
+{
+"name":"Роберт Альмер",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Robert%20Almer%20-%20FK%20Austria%20Wien.jpg",
+"qid":"Q680223",
+"photo":"assets/players/robert-almer.jpg"
+},
+{
+"name":"Рафаэль Хольцхаузер",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Raphael%20holzhauser.jpg",
+"qid":"Q85328",
+"photo":"assets/players/rafael-kholtskhauzer.jpg"
+},
+{
+"name":"Абдуллахи Альхассан",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/FC%20RB%20Salzburg%20vs.%20FK%20Austria%20Wien%20%2818.%20M%C3%A4rz%202018%29%2046.jpg",
+"qid":"Q30055478",
+"photo":"assets/players/abdullakhi-alkhassan.jpg"
+}
+],
+"t-torino-fc":[
+{
+"name":"Рикардо Родригес",
+"pos":"крайний защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Ricardo%20Rodr%C3%ADguez%202018.jpg",
+"qid":"Q666506",
+"photo":"assets/players/rikardo-rodriges.jpg"
+},
+{
+"name":"Никола Влашич",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Nikola%20Vlasic%20Croatia%20v%20Portugal%202%20July%202026-189.jpg",
+"qid":"Q17501875",
+"photo":"assets/players/nikola-vlashich.jpg"
+},
+{
+"name":"Кароль Линетти",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Karol%20Linetty%202014.jpg",
+"qid":"Q6373051",
+"photo":"assets/players/karol-linetti.jpg"
+},
+{
+"name":"Ола Айна",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Ola%20Aina%202016.jpg",
+"qid":"Q20730338",
+"photo":"assets/players/ola-ayna.jpg"
+}
+],
+"t-columbus-crew":[
+{
+"name":"Андре Гомиш",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Andre%20Gomes%20NYCFC%20v%20Columbus%2010%20May%202026-65%20%28cropped%29.jpg",
+"qid":"Q519008",
+"photo":"assets/players/andre-gomish.jpg"
+},
+{
+"name":"Эрик Бертран",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Eric%20Bailly%20in%202023%20%28cropped%29.jpg",
+"qid":"Q18637352",
+"photo":"assets/players/erik-bertran.jpg"
+},
+{
+"name":"Браис Мендес",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/XXIII%20Memorial%20Quinocho%20%28RC%20Celta%20vs%20Mainz%2005%29%20-%2024.jpg",
+"qid":"Q40953842",
+"photo":"assets/players/brais-mendes.jpg"
+},
+{
+"name":"Анасс Зарури",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Anass%20Zaroury.jpg",
+"qid":"Q105203860",
+"photo":"assets/players/anass-zaruri.jpg"
+}
+],
+"t-trabzonspor":[
+{
+"name":"Мохаммед Салах",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Mohamed%20Salah%20Argentina%20v%20Egypt%207%20July%202026-163%20%28cropped%29.jpg",
+"qid":"Q1354960",
+"photo":"assets/players/mokhammed-salakh.jpg"
+},
+{
+"name":"Фабиньо Энрике Таварес",
+"pos":"опорный полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Fabinho%20Brazil%20V%20Morocco%2013%20June%202026-70.jpg",
+"qid":"Q641425",
+"photo":"assets/players/fabino-enrike-tavares.jpg"
+},
+{
+"name":"Андре Онана",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Andr%C3%A9%20Onana.jpg",
+"qid":"Q19116103",
+"photo":"assets/players/andre-onana.jpg"
+},
+{
+"name":"Стефан Савич",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Ros-che%2025.jpg",
+"qid":"Q219884",
+"photo":"assets/players/stefan-savich.jpg"
+}
+],
+"t-sparta-praha":[
+{
+"name":"Хоао Гримальдо",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Joao%20Grimaldo.jpg",
+"qid":"Q108153171",
+"photo":"assets/players/khoao-grimaldo.jpg"
+},
+{
+"name":"Даниэл Пудил",
+"pos":"фланговый полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Pudil%20140503%20Watford%20v%20Huddersfield-108.jpg",
+"qid":"Q10732",
+"photo":"assets/players/daniel-pudil.jpg"
+},
+{
+"name":"Ладислав Крейчий",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Ladislav%20Krej%C4%8D%C3%AD%2001112025%20%283%29.jpg",
+"qid":"Q27919903",
+"photo":"assets/players/ladislav-kreychiy.jpg"
+},
+{
+"name":"Гелор Канга",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Gu%C3%A9lor%20Kanga%20%28cropped%29.jpg",
+"qid":"Q4704631",
+"photo":"assets/players/gelor-kanga.jpg"
+}
+],
+"t-us-lecce":[
+{
+"name":"Алексис Блен",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/France%20-%20England%20U19%2C%2020150331%2055.JPG",
+"qid":"Q18921447",
+"photo":"assets/players/aleksis-blen.jpg"
+},
+{
+"name":"Филип Мархвиньский",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Filip%20Marchwi%C5%84ski%20scena%202022.jpg",
+"qid":"Q59812045",
+"photo":"assets/players/filip-markhvinskiy.jpg"
+},
+{
+"name":"Омри Гандельман",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Omri%20Gandelman%202022%20%28cropped%29.jpg",
+"qid":"Q101246957",
+"photo":"assets/players/omri-gandelman.jpg"
+},
+{
+"name":"Али Соу",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Ali%20Sowe.jpg",
+"qid":"Q14774514",
+"photo":"assets/players/ali-sou.jpg"
+}
+],
+"t-lech-pozna":[
+{
+"name":"Якуб Модер",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Moder%20Cropped%20%283%29.jpg",
+"qid":"Q52044004",
+"photo":"assets/players/yakub-moder.jpg"
+},
+{
+"name":"Роберт Гумний",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Robert%20Gumny%202017.jpg",
+"qid":"Q24452152",
+"photo":"assets/players/robert-gumniy.jpg"
+},
+{
+"name":"Гергё Ловренчич",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Gergo%20Lovrencsics%202012.jpg",
+"qid":"Q587222",
+"photo":"assets/players/gerge-lovrenchich.jpg"
+},
+{
+"name":"Али Голизаде",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Ali%20Gholizadeh%20Lech%20Pozna%C5%84%202023%20prezentacja.jpg",
+"qid":"Q17859780",
+"photo":"assets/players/ali-golizade.jpg"
+}
+],
+"t-ogc-nice":[
+{
+"name":"Аксель Витсель",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Axel%20Witsel%20USMNT%20v%20Belgium%20Mar%2028%202026-34%20%28cropped%29.jpg",
+"qid":"Q151838",
+"photo":"assets/players/aksel-vitsel.jpg"
+},
+{
+"name":"Жонатан Клосс",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Clauss%20asse%20ogcn%202425.png",
+"qid":"Q41932444",
+"photo":"assets/players/zhonatan-kloss.jpg"
+},
+{
+"name":"Морган Сансон",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/U-19%20EC-Qualifikation%20Austria%20vs.%20France%202013-06-10%20%28132%29.jpg",
+"qid":"Q6911830",
+"photo":"assets/players/morgan-sanson.jpg"
+},
+{
+"name":"Мохамед Эль Амин Амура",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Mohammed%20Amoura%20training%20against%20Mozambique.png",
+"qid":"Q107285723",
+"photo":"assets/players/mokhamed-el-amin-amura.jpg"
+}
+],
+"t-holstein-kiel":[
+{
+"name":"Александр Бернхардссон",
+"pos":"",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/2026-03-04%20Alexander%20Bernhardsson.jpg",
+"qid":"Q76591341",
+"photo":"assets/players/aleksandr-bernkhardsson.jpg"
+},
+{
+"name":"Фабиан Резе",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Fabian%20reese.jpg",
+"qid":"Q21554897",
+"photo":"assets/players/fabian-reze.jpg"
+},
+{
+"name":"Адриан Капралик",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/2026-03-04%20Adri%C3%A1n%20Kapr%C3%A1lik.jpg",
+"qid":"Q97481704",
+"photo":"assets/players/adrian-kapralik.jpg"
+},
+{
+"name":"Доминик Шмидт",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Dominik%20Schmidt%20-%20SV%20Werder%20Bremen%20%281%29.jpg",
+"qid":"Q673955",
+"photo":"assets/players/dominik-shmidt.jpg"
+}
+],
+"t-al-nassr":[
+{
+"name":"Садио Мане",
+"pos":"вингер",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Sadio%20Mane%20France%20v%20Senegal%2016%20June%202026-450.jpg",
+"qid":"Q209942",
+"photo":"assets/players/sadio-mane.jpg"
+},
+{
+"name":"Жуан Феликс",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Joao%20Felix%20Croatia%20v%20Portugal%202%20July%202026-007.jpg",
+"qid":"Q27049064",
+"photo":"assets/players/zhuan-feliks.jpg"
+},
+{
+"name":"Кингсли Коман",
+"pos":"вингер",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Kingsley%20Coman%20%282019%29%20%28cropped%29.jpg",
+"qid":"Q6413296",
+"photo":"assets/players/kingsli-koman.jpg"
+},
+{
+"name":"Иньиго Мартинес",
+"pos":"центральный защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/UEFA%20EURO%20qualifiers%20Sweden%20vs%20Spain%2020191015%20Inigo%20Martinez%20%28cropped%29.jpg",
+"qid":"Q1028020",
+"photo":"assets/players/inigo-martines.jpg"
+}
+],
+"t-sudtirol":[
+{
+"name":"Антонио Баррека",
+"pos":"крайний защитник",
+"img":"",
+"qid":"Q18021956"
+},
+{
+"name":"Радослав Кирилов",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Radoslav%20Kirilov.jpg",
+"qid":"Q3624614",
+"photo":"assets/players/radoslav-kirilov.jpg"
+},
+{
+"name":"Мустафа Сиссе",
+"pos":"нападающий",
+"img":"",
+"qid":"Q111311250"
+},
+{
+"name":"Рареш Бурнете",
+"pos":"нападающий",
+"img":"",
+"qid":"Q112624634"
+}
+],
+"t-getafe-cf":[
+{
+"name":"Даниэль Карвахаль",
+"pos":"крайний защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/UEFA%20EURO%20qualifiers%20Sweden%20vs%20Spain%2020191015%20Dani%20Carvajal%2010%20%28cropped%29.jpg",
+"qid":"Q127452",
+"photo":"assets/players/daniel-karvakhal.jpg"
+},
+{
+"name":"Борха Майораль",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Borja%20Mayoral%202016.png",
+"qid":"Q18649709",
+"photo":"assets/players/borkha-mayoral.jpg"
+},
+{
+"name":"Неманья Гудель",
+"pos":"опорный полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Nemanja%20Gudelj.jpg",
+"qid":"Q644989",
+"photo":"assets/players/nemanya-gudel.jpg"
+},
+{
+"name":"Хуанми",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Real%20Sociedad%20-%20Red%20Bull%20Salzburgo%20121%20%2838496627030%29%20%28cropped%29.jpg",
+"qid":"Q649788",
+"photo":"assets/players/khuanmi.jpg"
+}
+],
+"t-genoa-cfc":[
+{
+"name":"Стефан Эль-Шаарави",
+"pos":"вингер",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/20150616%20-%20Portugal%20-%20Italie%20-%20Gen%C3%A8ve%20-%20Stephan%20El%20Shaarawy%20%28cropped%29.jpg",
+"qid":"Q12984",
+"photo":"assets/players/stefan-el-shaaravi.jpg"
+},
+{
+"name":"Лео Эстигор",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Leo%20Ostigard%20Morocco%20v%20Norway%207%20June%202026-42.jpg",
+"qid":"Q30330390",
+"photo":"assets/players/leo-estigor.jpg"
+},
+{
+"name":"Хоан Васкес",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Johan%20V%C3%A1squez.jpg",
+"qid":"Q39161128",
+"photo":"assets/players/khoan-vaskes.jpg"
+},
+{
+"name":"Джибриль Соу",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/DjibrilSow.jpg",
+"qid":"Q27995699",
+"photo":"assets/players/dzhibril-sou.jpg"
+}
+],
+"t-servette-fc":[
+{
+"name":"Давид Датро Фофана",
+"pos":"нападающий",
+"img":"",
+"qid":"Q105575806"
+},
+{
+"name":"Эдвинас Гертмонас",
+"pos":"вратарь",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Entrainement%20SRFC%20Dinan%2020150902%20-%20Edvinas%20Gertmonas%20%282%29.JPG",
+"qid":"Q16636551",
+"photo":"assets/players/edvinas-gertmonas.jpg"
+},
+{
+"name":"Андре Гробети",
+"pos":"защитник",
+"img":"",
+"qid":"Q568937"
+},
+{
+"name":"Кастриот Имери",
+"pos":"полузащитник",
+"img":"",
+"qid":"Q70780296"
+}
+],
+"t-jagiellonia":[
+{
+"name":"Самед Баждар",
+"pos":"",
+"img":"",
+"qid":"Q107284545"
+},
+{
+"name":"Тарас Романчук",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/26%2005%202024%20JAG%20WAR%204%20%28Taras%20Romanczuk%29.jpg",
+"qid":"Q18809002",
+"photo":"assets/players/taras-romanchuk.jpg"
+},
+{
+"name":"Хуан Камара",
+"pos":"полузащитник",
+"img":"",
+"qid":"Q6301385"
+},
+{
+"name":"Оскар Петушевский",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/OskarPietuszewskiJagiellonia.png",
+"qid":"Q131520969",
+"photo":"assets/players/oskar-petushevskiy.jpg"
+}
+],
+"t-fc-nordsjaelland":[
+{
+"name":"Патрик Доргу",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Patrick%20Dorgu%20Como-Lecce%2030%20Dec%202024.jpg",
+"qid":"Q121903982",
+"photo":"assets/players/patrik-dorgu.jpg"
+},
+{
+"name":"Виктор Нельссон",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Victor%20Enok%20Nelsson%202021.png",
+"qid":"Q27064162",
+"photo":"assets/players/viktor-nelsson.jpg"
+},
+{
+"name":"Камалдин Сулемана",
+"pos":"фланговый полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Kamaldeen%20Sulemana%20England%20v%20Ghana%2023%20June%202026-231.jpg",
+"qid":"Q86269576",
+"photo":"assets/players/kamaldin-sulemana.jpg"
+},
+{
+"name":"Беньямин Нюгрен",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Sweden%20-%20Greece7%20%28cropped%29.jpg",
+"qid":"Q60677561",
+"photo":"assets/players/benyamin-nyugren.jpg"
+}
+],
+"t-rangers":[
+{
+"name":"Нейтан Паттерсон",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Nathan%20Patterson%20%282026%29.jpg",
+"qid":"Q83264648",
+"photo":"assets/players/neytan-patterson.jpg"
+},
+{
+"name":"Луис Фергюсон",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Lewis%20Ferguson%20Scotland%20v%20Bolivia%206%20June%202026-52.jpg",
+"qid":"Q47467341",
+"photo":"assets/players/luis-fergyuson.jpg"
+},
+{
+"name":"Кенни Миллер",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Kenny%20Miller%20-%20Brazil%20vs%20Scotland%20Mar11%20%28cropped%29.jpg",
+"qid":"Q41895",
+"photo":"assets/players/kenni-miller.jpg"
+},
+{
+"name":"Николас Раскин",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Nicolas%20Raskin%20USMNT%20v%20Belgium%20Mar%2028%202026-14%20%28cropped%29.jpg",
+"qid":"Q48525779",
+"photo":"assets/players/nikolas-raskin.jpg"
+}
+],
+"t-sampdoria":[
+{
+"name":"Бартош Берешиньский",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Bartosz%20Bereszy%C5%84ski.jpg",
+"qid":"Q466012",
+"photo":"assets/players/bartosh-bereshinskiy.jpg"
+},
+{
+"name":"Йоаким Андерсен",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Joachim%20Andersen%2022122024%20%283%29.jpg",
+"qid":"Q15943423",
+"photo":"assets/players/yoakim-andersen.jpg"
+},
+{
+"name":"Давид Ковнацкий",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Dawid%20Kownacki.JPG",
+"qid":"Q15983214",
+"photo":"assets/players/david-kovnatskiy.jpg"
+},
+{
+"name":"Кристиано Дони",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Cristiano%20Doni.jpg",
+"qid":"Q350489",
+"photo":"assets/players/kristiano-doni.jpg"
+}
+],
+"t-rb-salzburg":[
+{
+"name":"Амаду Хайдара",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/FC%20Admira%20Wacker%20M%C3%B6dling%20vs.%20FC%20Red%20Bull%20Salzburg%202018-04-15%20%28035%29.jpg",
+"qid":"Q26220864",
+"photo":"assets/players/amadu-khaydara.jpg"
+},
+{
+"name":"Харис Табакович",
+"pos":"нападающий",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/FC%20Red%20Bull%20Salzburg%20gegen%20TSV%20Hartberg%20%28Bundesliga%202026-27%20Erste%20Runde%29%2005.jpg",
+"qid":"Q15257381",
+"photo":"assets/players/kharis-tabakovich.jpg"
+},
+{
+"name":"Гидеон Менса",
+"pos":"защитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/Gideon%20Mensah%20England%20v%20Ghana%2023%20June%202026-011.jpg",
+"qid":"Q25939340",
+"photo":"assets/players/gideon-mensa.jpg"
+},
+{
+"name":"Оскар Глух",
+"pos":"полузащитник",
+"img":"https://commons.wikimedia.org/wiki/Special:FilePath/FC%20RB%20Salzburg%20vs.%20FK%20Austria%20Wien%20%282024-09-28-%29%2099.jpg",
+"qid":"Q111588237",
+"photo":"assets/players/oskar-glukh.jpg"
+}
+]
+}
+}

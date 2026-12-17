@@ -1,0 +1,29 @@
+{
+  "name": "СпортСтат 27 — открытая статистика",
+  "short_name": "СпортСтат 27",
+  "description": "Таблицы, плей-офф, бомбардиры и профили клубов EA FC 27, NHL 27 и NBA 2K27.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#05080c",
+  "theme_color": "#22d3ee",
+  "icons": [
+    {
+      "src": "assets/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/brand/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
