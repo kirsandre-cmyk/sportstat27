@@ -68,5 +68,33 @@
   "page": "https://commons.wikimedia.org/wiki/File:Kald%C4%B1r%C4%B1m_scored_the_goal_for_a_3-3_draw_(Be%C5%9Fikta%C5%9F-Fenerbah%C3%A7e_Derby_-_February_2019).png",
   "title": "File:Kaldırım scored the goal for a 3-3 draw (Beşiktaş-Fenerbahçe Derby - February 2019).png",
   "caption": "Вид сверху: вся игра как на ладони"
+ },
+ "assets/news/hero-basketball-arena.jpg": {
+  "author": "DaHuzyBru",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:AIS_Arena_interior,_January_2026_01.jpg",
+  "title": "File:AIS Arena interior, January 2026 01.jpg",
+  "caption": "Баскетбольная арена: паркет и трибуны"
+ },
+ "assets/news/hero-basketball-dunk.jpg": {
+  "author": "Bsuorangecrush at English Wikipedia",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Boise_State_vs_New_Mexico_Lobos_men%27s_basketball,_Taco_Bell_Arena_Interior_2013.jpg",
+  "title": "File:Boise State vs New Mexico Lobos men's basketball, Taco Bell Arena Interior 2013.jpg",
+  "caption": "Трибуны и свет: вечер большого матча"
+ },
+ "assets/news/hero-hockey-arena.jpg": {
+  "author": "This video, screenshot, or audio excerpt was released on YouTube under the Creat",
+  "license": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:2024-10-14_Harbin_Ice_Hockey_Arena_Shanghai_Cooperation_Organization_Ice_Hockey_Match_2.png",
+  "title": "File:2024-10-14 Harbin Ice Hockey Arena Shanghai Cooperation Organization Ice Hockey Match 2.png",
+  "caption": "Хоккейная арена: лёд и борта"
+ },
+ "assets/news/hero-hockey-rink.jpg": {
+  "author": "This video, screenshot, or audio excerpt was released on YouTube under the Creat",
+  "license": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:2024-10-14_Harbin_Ice_Hockey_Arena_Shanghai_Cooperation_Organization_Ice_Hockey_Match_3.png",
+  "title": "File:2024-10-14 Harbin Ice Hockey Arena Shanghai Cooperation Organization Ice Hockey Match 3.png",
+  "caption": "Вбрасывание: игра на льду"
  }
 }
