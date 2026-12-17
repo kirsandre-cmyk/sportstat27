@@ -615,5 +615,5 @@
     </article>`;
   }
 
-  window.SSNews = { isNewsTable, NEWS_SEC, articlesOf, listHTML, articleHTML, cardHTML, crest, scoreline, videosBlock, clipsFor, setRoundStars, isRoundStar };
+  window.SSNews = { isNewsTable, NEWS_SEC, articlesOf, listHTML, articleHTML, cardHTML, crest, scoreline, videosBlock, clipsFor, setRoundStars, isRoundStar, stadiumCover };
 })();

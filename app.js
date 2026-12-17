@@ -1040,6 +1040,10 @@
     const col = (k) => t.c.findIndex((c) => c[0] === k);
     const iStage = col('stage'), iHome = col('homeTeam'), iScore = col('score'), iAway = col('awayTeam'), iNote = col('note'), iSeason = col('season');
     const idxMap = articleIndex(t.g);
+    // 🔥 и подобные эмодзи в подписях не отрисовываются шрифтом сайта — убираем, «★» оставляем
+    const cleanNote = (v) => String(v == null ? '' : v)
+      .replace(/[\u{1F000}-\u{1FAFF}\u{FE0F}\u{200D}\u{20E3}]/gu, '')
+      .replace(/\s{2,}/g, ' ').trim();
     const rows = t.r.map((r, i) => {
       const home = iHome >= 0 ? r[iHome] : '', away = iAway >= 0 ? r[iAway] : '', score = iScore >= 0 ? r[iScore] : '';
       const season = iSeason >= 0 ? r[iSeason] : t.s;
@@ -1067,12 +1071,19 @@
       <div class="bestlist">
         ${rows.map((x) => {
           const href = x.art ? x.art.url : urlTable(t.i) + '?q=' + encodeURIComponent(String(x.home || ''));
-          return `<a class="bestitem" href="${href}">
-            ${x.art ? `<span class="bestitem__media"><img src="${x.art.cover.src}" alt="" loading="lazy"><span class="bestitem__num">${x.num}</span></span>` : `<span class="bestitem__media bestitem__media--empty"><span class="bestitem__num">${x.num}</span></span>`}
+          // фон карточки: обложка отчёта, иначе — домашний стадион хозяев
+          const stad = !x.art && window.SSNews && window.SSNews.stadiumCover ? window.SSNews.stadiumCover(x.home) : null;
+          const img = x.art ? x.art.cover.src : (stad ? stad.src : '');
+          const arena = stad ? stad.stadium : (x.art && x.art.cover.stadium ? x.art.cover.stadium : '');
+          return `<a class="bestitem ${img ? 'bestitem--poster' : 'bestitem--plain'}" href="${href}"${arena ? ` title="${esc(arena)}"` : ''}>
+            ${img ? `<img class="bestitem__bg" src="${img}" alt="" loading="lazy" decoding="async">` : ''}
+            <span class="bestitem__shade"></span>
+            <span class="bestitem__num">${x.num}</span>
+            ${arena ? `<span class="bestitem__arena">${esc(arena)}</span>` : ''}
             <span class="bestitem__body">
-              <span class="bestitem__stage">${esc(x.stage || '')}${x.season ? ' · сезон ' + esc(x.season) : ''}</span>
+              <span class="bestitem__stage">${esc(cleanNote(x.stage) || '')}${x.season ? ' · сезон ' + esc(x.season) : ''}</span>
               <span class="bestitem__teams">${teamCell(x.home)} <b>${esc(x.score)}</b> ${teamCell(x.away)}</span>
-              <span class="bestitem__note">${esc(x.note)}</span>
+              <span class="bestitem__note">${esc(cleanNote(x.note))}</span>
               <span class="bestitem__go">${x.art ? 'Читать отчёт →' : 'Открыть таблицу →'}</span>
             </span>
           </a>`;
