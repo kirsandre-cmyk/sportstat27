@@ -313,6 +313,7 @@ abbr{text-decoration:none}
 
 /* ---------------- карточки таблиц (страница раздела) ---------------- */
 .tablecards{display:grid;grid-template-columns:repeat(auto-fill,minmax(470px,1fr));gap:12px}
+.tablecards .tcard--wide{grid-column:1/-1}
 @media (max-width:560px){.tablecards{grid-template-columns:1fr}}
 .tcard{
   border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden;
@@ -489,6 +490,7 @@ table.data tfoot td{background:var(--panel2);border-top:1px solid var(--line);fo
 .playercard{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:13px;display:flex;flex-direction:column;gap:9px}
 .playercard__head{display:flex;align-items:center;gap:10px}
 .avatar{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 12.5px var(--mono);color:var(--accent-ink);background:linear-gradient(140deg,var(--accent),var(--accent2));flex:0 0 auto}
+.avatar__img{width:100%;height:100%;border-radius:inherit;object-fit:cover;object-position:center 20%;display:block}
 .playercard__name{font-weight:650;font-size:14px}
 .playercard__team{font-size:11.5px;color:var(--muted)}
 .kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:3px 0;border-bottom:1px dashed var(--line-soft)}
@@ -877,6 +879,15 @@ a.art__best:hover{background:rgba(245,196,81,.24)}
 .team__name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .data td .team__logo{width:19px;height:19px}
 [data-theme="light"] .team__logo{filter:none}
+
+/* ── мини-лица игроков в таблицах ───────────────────────────── */
+.pl{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%}
+.pl__face{width:22px;height:22px;flex:0 0 auto;border-radius:50%;object-fit:cover;object-position:center 20%;
+  background:var(--surface-2,rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.14)}
+.pl__name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.data td .pl__face{width:20px;height:20px}
+[data-theme="light"] .pl__face{border-color:rgba(0,0,0,.12)}
+@media(max-width:640px){.pl__face{width:18px;height:18px}}
 
 .crest--img{
   width:44px;height:44px;background:none;border:0;box-shadow:none;border-radius:0;padding:2px;

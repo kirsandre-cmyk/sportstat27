@@ -615,8 +615,8 @@
           ${rows.map((r, i) => `<div class="toprow">
             <span class="toprow__i">${i + 1}</span>
             <span style="min-width:0">
-              <span class="toprow__name" style="display:block">${esc(clean(r[nameI]))}</span>
-              ${teamI >= 0 ? `<span class="toprow__team" style="display:block">${esc(clean(r[teamI]))}</span>` : ''}
+              <span class="toprow__name" style="display:block">${playerCell(clean(r[nameI]))}</span>
+              ${teamI >= 0 ? `<span class="toprow__team" style="display:block">${teamCell(clean(r[teamI]))}</span>` : ''}
             </span>
             <span class="toprow__val">${esc(fmt(r[valI]))}</span>
           </div>`).join('')}
@@ -739,9 +739,13 @@
     const previewRows = t.r.slice(0, 400);       // и все строки: ничего не прячем за «Открыть»
     const preview = rows
       ? `<div class="tcard__preview"><table><thead><tr>${showCols.map(({ c }) => `<th class="${c[2] === 'n' ? 'num' : ''}">${esc(labelOf(c))}</th>`).join('')}</tr></thead>
-          <tbody>${previewRows.map((r, ri) => `<tr class="${ri >= CARD_ROWS ? 'tcard__row--more' : ''}">${showCols.map(({ c, i }) => `<td class="${c[2] === 'n' ? 'num' : ''}">${esc(fmt(r[i]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+          <tbody>${previewRows.map((r, ri) => `<tr class="${ri >= CARD_ROWS ? 'tcard__row--more' : ''}">${showCols.map(({ c, i }) => {
+            const v = r[i];
+            const dim = v === null || v === undefined || v === '' ? ' dim' : '';
+            return `<td class="${c[2] === 'n' ? 'num' : ''}${dim}">${cellHTML(c, v)}</td>`;
+          }).join('')}</tr>`).join('')}</tbody></table></div>`
       : '';
-    return `<div class="tcard ${rows ? '' : 'tcard--empty'}">
+    return `<div class="tcard ${rows ? '' : 'tcard--empty'}${cols.length > 7 ? ' tcard--wide' : ''}">
       <div class="tcard__head">
         <span class="tcard__ic">${icon(rows ? 'table' : 'minus')}</span>
         <span class="tcard__name">${esc(viewName(t))}</span>
@@ -1340,6 +1344,30 @@
   }
   const isTeamCol = (c) => c && c[2] !== 'n' && TEAM_COL_RE.test((c[0] || '') + ' ' + (c[1] || ''));
 
+  /* ---------------- лица игроков ---------------- */
+  const PLAYER_KEYS = new Set(['player', 'name', 'mvp', 'topscorer', 'scorer', 'goalkeeper', 'bestplayer', 'author', 'winner']);
+  const PLAYER_LABEL_RE = /игрок|бомбардир|снайпер|вратар|ассист|новичок|автор|player|scorer|assist|keeper/i;
+  const isPlayerCol = (c) => !!c && c[2] !== 'n'
+    && (PLAYER_KEYS.has(String(c[0] || '').toLowerCase()) || PLAYER_LABEL_RE.test(c[1] || ''));
+
+  // «Джонатан Дэвид («Атлетико Мадрид») — 8.2» → «Джонатан Дэвид»
+  const splitPeople = (s) => String(s).split(/[,;]/)
+    .map((part) => stripColor(part).split(/[«(—–]| - /)[0].trim())
+    .filter(Boolean);
+
+  function photoOf(name) {
+    const P = window.SS_PLAYERS || {};
+    const src = P[name] || P[stripColor(name)] || '';
+    return src ? src.replace('/players/', '/players/mini/') : '';
+  }
+
+  function playerCell(v) {
+    const raw = String(v);
+    const src = splitPeople(raw).map(photoOf).find(Boolean) || photoOf(stripColor(raw)) || '';
+    if (!src) return logoFor(raw) ? teamCell(raw) : esc(raw);   // «Победитель» может быть клубом
+    return `<span class="pl"><img class="pl__face" src="${src}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="pl__name">${esc(raw)}</span></span>`;
+  }
+
   function cellHTML(c, v) {
     if (v === null || v === undefined || v === '') return '—';
     if (c[2] === 'n') return esc(fmt(v));
@@ -1349,6 +1377,7 @@
     if (/^(🏆|\+)$/.test(s)) return `<span class="badge badge--champ">${esc(s)}</span>`;
     if (/^(Прошёл|Прошла|Прошли|Выход)/i.test(s)) return `<span class="badge badge--go">${esc(s)}</span>`;
     if (/^(Вылет|Выбыл|Выбыла|❌)/i.test(s)) return `<span class="badge badge--out">${esc(s)}</span>`;
+    if (isPlayerCol(c)) return playerCell(s);
     if (isTeamCol(c)) return teamCell(s);
     return esc(s);
   }
@@ -1643,7 +1672,7 @@
         ${list.slice(0, 240).map((p) => `<details class="playercard">
           <summary style="cursor:pointer;list-style:none">
             <div class="playercard__head">
-              <span class="avatar">${esc(initials(p.name))}</span>
+              <span class="avatar">${photoOf(p.name) ? `<img class="avatar__img" src="${esc(photoOf(p.name))}" alt="" loading="lazy" decoding="async">` : esc(initials(p.name))}</span>
               <span style="min-width:0;flex:1">
                 <span class="playercard__name" style="display:block">${esc(p.name)}</span>
                 <span class="playercard__team">${esc(p.team || '—')} · ${[...p.seasons].sort().join(', ')}</span>
