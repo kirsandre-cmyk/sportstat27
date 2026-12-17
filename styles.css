@@ -184,7 +184,7 @@ html[data-theme="light"] .seg__season.is-active .seg__meta{color:#fff}
 .seg__season.is-empty{opacity:.55}
 .seg__season.is-empty:hover{opacity:.8}
 
-.side__scroll{flex:0 0 auto;margin:-4px -6px 0;padding:4px 6px 0}
+.side__scroll{flex:0 0 auto;margin:0 -6px;padding:10px 6px 0;border-top:1px solid var(--line-soft)}
 .side__list{display:flex;flex-direction:column;gap:2px}
 .side__item{
   display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;
