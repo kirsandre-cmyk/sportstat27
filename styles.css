@@ -138,8 +138,10 @@ html[data-theme="light"] #themeToggle .i-sun{transform:rotate(180deg)}
   display:flex;flex-direction:column;gap:14px;
   padding:14px;border:1px solid var(--line);border-radius:var(--radius);
   background:var(--panel);box-shadow:var(--shadow-soft);
-  overflow:hidden;
+  overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;
 }
+.sidebar::-webkit-scrollbar{width:8px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--panel3);border-radius:8px}
 .side__label{
   font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
   font-weight:700;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;
@@ -182,7 +184,7 @@ html[data-theme="light"] .seg__season.is-active .seg__meta{color:#fff}
 .seg__season.is-empty{opacity:.55}
 .seg__season.is-empty:hover{opacity:.8}
 
-.side__scroll{overflow:auto;flex:1;min-height:80px;margin:-4px -6px 0;padding:4px 6px 0}
+.side__scroll{flex:0 0 auto;margin:-4px -6px 0;padding:4px 6px 0}
 .side__list{display:flex;flex-direction:column;gap:2px}
 .side__item{
   display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:8px;

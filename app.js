@@ -356,33 +356,6 @@
     const emptyCount = secs.filter((s) => !s.rows).length;
 
     side.innerHTML = `
-      <div>
-        <div class="side__label">Игра</div>
-        <div class="seg seg--games">
-          ${GAME_IDS.map((id) => {
-            const G = S.idx.byGame[id];
-            return `<button class="seg__btn ${id === g ? 'is-active' : ''}" data-game="${id}" style="--gaccent:${GAME_ACCENT[id]}">
-              <span class="seg__dot"></span>
-              <span>${GAME_NAME[id]}</span>
-              <span class="seg__meta">${G.tables.length}</span>
-            </button>`;
-          }).join('')}
-        </div>
-      </div>
-
-      <div class="side__common">
-        <div class="side__label">Общие таблицы</div>
-        <a class="side__item ${S.view === 'common' ? 'is-active' : ''}" href="#/common">
-          ${icon('layers')}<span>Все общие</span><span class="side__n">${commonSections(g).length}</span>
-        </a>
-        ${commonSections(g).map((c) => `<a class="side__item"
-            href="#/g/${g}/${c.season}/${encodeURIComponent(c.name)}">
-            ${icon('trophy')}<span>${esc(c.name)}</span><span class="side__n">${c.tables.length}</span>
-          </a>`).join('')}
-        <a class="side__item" href="#/goals">${icon('play')}<span>Голы в видео</span><span class="side__n">${(S.data.goals || []).length}</span></a>
-        <a class="side__item" href="#/awards">${icon('crown')}<span>Церемония наград</span></a>
-      </div>
-
       <div class="side__seasons">
         <div class="side__label">Сезон <span class="side__count">${seasons.length}</span></div>
         <div class="seg seg--seasons">
@@ -411,6 +384,33 @@
         ${emptyCount ? `<button class="side__link" id="toggleEmptySide" type="button" style="width:100%;text-align:left">
           ${icon(S.showEmptySide ? 'minus' : 'layers')} ${S.showEmptySide ? 'Скрыть пустые разделы' : 'Показать пустые (' + emptyCount + ')'}
         </button>` : ''}
+      </div>
+
+      <div>
+        <div class="side__label">Игра</div>
+        <div class="seg seg--games">
+          ${GAME_IDS.map((id) => {
+            const G = S.idx.byGame[id];
+            return `<button class="seg__btn ${id === g ? 'is-active' : ''}" data-game="${id}" style="--gaccent:${GAME_ACCENT[id]}">
+              <span class="seg__dot"></span>
+              <span>${GAME_NAME[id]}</span>
+              <span class="seg__meta">${G.tables.length}</span>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="side__common">
+        <div class="side__label">Общие таблицы</div>
+        <a class="side__item ${S.view === 'common' ? 'is-active' : ''}" href="#/common">
+          ${icon('layers')}<span>Все общие</span><span class="side__n">${commonSections(g).length}</span>
+        </a>
+        ${commonSections(g).map((c) => `<a class="side__item"
+            href="#/g/${g}/${c.season}/${encodeURIComponent(c.name)}">
+            ${icon('trophy')}<span>${esc(c.name)}</span><span class="side__n">${c.tables.length}</span>
+          </a>`).join('')}
+        <a class="side__item" href="#/goals">${icon('play')}<span>Голы в видео</span><span class="side__n">${(S.data.goals || []).length}</span></a>
+        <a class="side__item" href="#/awards">${icon('crown')}<span>Церемония наград</span></a>
       </div>
 
       <div class="side__foot">
