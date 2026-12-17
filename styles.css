@@ -1555,3 +1555,82 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,[t
 .plink{display:inline-block;margin-top:4px;font:600 10.5px var(--mono);color:var(--accent);text-decoration:none;
   border:1px solid var(--accent-line);border-radius:999px;padding:2px 8px;background:var(--accent-soft)}
 .plink:hover{background:var(--accent);color:var(--accent-ink)}
+
+/* ================= СЕТКА ПЛЕЙ-ОФФ ================= */
+.bracketwrap{position:relative;margin:4px 0 6px;border:1px solid var(--line);border-radius:18px;
+  background:
+    radial-gradient(900px 420px at 50% -10%,rgba(34,211,238,.10),transparent 65%),
+    linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0));
+  padding:10px 6px 6px}
+.bracketwrap__hint{position:absolute;right:14px;top:-9px;display:inline-flex;align-items:center;gap:5px;
+  padding:3px 10px;border-radius:99px;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;
+  color:#8fd6ea;background:#08222c;border:1px solid rgba(34,211,238,.3)}
+.bracket{overflow-x:auto;overflow-y:hidden;padding:6px 10px 12px;scrollbar-width:thin;cursor:grab}
+.bracket.is-drag{cursor:grabbing;scroll-behavior:auto}
+.bracket.is-drag *{user-select:none}
+.bracket::-webkit-scrollbar{height:9px}
+.bracket::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:9px}
+.bracket__canvas{position:relative;display:flex;align-items:flex-start;gap:24px;min-width:max-content;padding-bottom:2px;transform-origin:top left;will-change:transform}
+.bracket__svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;width:100%;height:100%;stroke:none;fill:none}
+.bracket--fit{overflow:hidden}
+.bracket__side{display:flex;gap:26px;align-items:flex-start}
+.bcol{width:182px;display:flex;flex-direction:column}
+.bcol--final{width:200px}
+.bcol__head{height:36px;display:flex;align-items:center;justify-content:center}
+.bcol__head span{font-size:10px;letter-spacing:.11em;text-transform:uppercase;font-weight:700;color:var(--text-dim);
+  padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.045);border:1px solid var(--line-soft);white-space:nowrap}
+.bcol--final .bcol__head span{color:var(--gold);border-color:rgba(245,196,81,.4);background:rgba(245,196,81,.1)}
+.bcol__body{display:flex;flex-direction:column}
+.bx{display:flex;align-items:center}
+.bx__in{width:100%}
+
+/* карточка серии */
+.pm{position:relative;width:100%;display:flex;flex-direction:column;gap:0;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.022));
+  border:1px solid rgba(255,255,255,.09);border-radius:12px;transition:.16s ease;
+  box-shadow:0 6px 16px rgba(0,0,0,.22)}
+.pm:hover{border-color:rgba(34,211,238,.5);transform:translateY(-1px);box-shadow:0 10px 24px rgba(0,0,0,.34);z-index:3}
+.pm__row{position:relative;display:flex;align-items:center;gap:6px;padding:7px 8px;min-width:0;font-size:12.5px;font-weight:600;
+  color:rgba(233,241,248,.62)}
+.pm__row + .pm__row{border-top:1px solid rgba(255,255,255,.06)}
+.pm__row .team{min-width:0;flex:1;gap:6px;font-weight:inherit}
+.pm__row .team__logo{width:15px;height:15px;flex:0 0 15px}
+.pm__row .team__name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;font-size:11.5px;letter-spacing:0}
+.pm__row.is-win{color:#eaf6ff;background:linear-gradient(90deg,rgba(34,211,238,.16),rgba(34,211,238,.02) 70%)}
+.pm__row.is-win::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:2.5px;height:68%;
+  border-radius:2px;background:var(--accent);opacity:.95;box-shadow:0 0 10px rgba(34,211,238,.6)}
+.pm__row.is-win .pm__score{color:var(--accent)}
+.pm__score{font-family:var(--mono);font-size:13px;font-weight:700;color:rgba(255,255,255,.72);min-width:14px;text-align:right}
+.pm__foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 9px 6px;border-top:1px solid rgba(255,255,255,.05);
+  font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:rgba(245,196,81,.85);font-weight:700}
+.pm__rep{margin-left:auto;color:#7fd7ef;text-transform:none;letter-spacing:0;font-size:11px;font-weight:600;text-decoration:none;white-space:nowrap}
+.pm__rep:hover{color:#bdeeff}
+.pm--live{border-style:dashed;border-color:rgba(255,255,255,.14)}
+
+/* финал */
+.finalcard{display:flex;flex-direction:column;gap:8px;padding:11px;border-radius:16px;
+  background:linear-gradient(160deg,rgba(245,196,81,.13),rgba(245,196,81,.03) 55%,rgba(255,255,255,.02));
+  border:1px solid rgba(245,196,81,.42);box-shadow:0 12px 34px rgba(245,196,81,.10),0 8px 22px rgba(0,0,0,.35)}
+.finalcard__cap{display:flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  font-weight:800;color:var(--gold)}
+.finalcard__cap svg{width:13px;height:13px;stroke:var(--gold)}
+.finalcard .pm{background:rgba(6,12,18,.55);border-color:rgba(245,196,81,.22);box-shadow:none}
+.finalcard__rep{font-size:11.5px;font-weight:600;color:var(--gold);text-decoration:none;text-align:center;opacity:.9}
+.finalcard__rep:hover{opacity:1;text-decoration:underline}
+
+/* чемпион */
+.champbox{display:flex;align-items:center;gap:16px;margin-top:16px;padding:16px 18px;border-radius:18px;
+  background:linear-gradient(120deg,rgba(245,196,81,.16),rgba(245,196,81,.04) 42%,rgba(255,255,255,.02));
+  border:1px solid rgba(245,196,81,.34)}
+.champbox__crest{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border-radius:14px;background:rgba(6,12,18,.5);border:1px solid rgba(245,196,81,.25)}
+.champbox__crest img{width:42px;height:42px;object-fit:contain}
+.champbox__txt{min-width:0;flex:1}
+.champbox__k{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--gold)}
+.champbox__t{font-size:23px;font-weight:800;letter-spacing:-.02em;margin:2px 0 3px}
+.champbox__s{font-size:12.5px;color:var(--text-dim)}
+@media (max-width:760px){
+  .bracketwrap{border-radius:14px;padding:8px 2px 2px}
+  .bracketwrap__hint{right:8px;font-size:9.5px}
+  .champbox{flex-wrap:wrap;gap:12px}
+  .champbox__t{font-size:19px}
+}

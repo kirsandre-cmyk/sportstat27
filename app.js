@@ -690,6 +690,7 @@
 
     if (window.SSNews && window.SSNews.NEWS_SEC.test(sec || '')) return renderNewsSection(section ? section.tables[0] : null, sec);
     if (/^Лучшие матчи/.test(sec || '')) return renderBestSection(section ? section.tables[0] : null);
+    if (S.game === 'fc27' && /^Плей-офф$/i.test(sec || '')) return renderPlayoffBracket(section ? section.tables[0] : null);
 
     if (!section) {
       app.innerHTML = `${crumbs([...baseCrumbs(), { label: sec || 'Раздел' }])}
@@ -1090,6 +1091,303 @@
         }).join('')}
       </div>
     `;
+  }
+
+  /* ---------------- ПЛЕЙ-ОФФ: СЕТКА В СТИЛЕ ЛИГИ ЧЕМПИОНОВ ---------------- */
+  const PO_NORM = (v) => String(v == null ? '' : v)
+    .replace(/[«»"']/g, '').replace(/ё/g, 'е')
+    .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\u20E3]/gu, '')
+    .replace(/\s+/g, ' ').trim().toLowerCase();
+
+  const PO_UNIT = 94;        // высота первого (самого частого) слота, px
+  const PO_COLS = 4;         // раундов на сторону (1/16 → 1/2)
+
+  function playoffMatches(t) {
+    const ci = (k) => (t.c || []).findIndex((c) => c[0] === k);
+    const iR = ci('round'), iT1 = ci('team1'), iS1 = ci('score1'), iS2 = ci('score2'),
+      iT2 = ci('team2'), iAgg = ci('aggScore'), iWin = ci('winner'), iTy = ci('winType');
+    if (iR < 0 || iT1 < 0 || iT2 < 0) return null;
+    const list = [];
+    t.r.forEach((r, i) => {
+      if (!r[iT1] && !r[iT2]) return;
+      list.push({
+        i, key: 'po' + i,
+        round: String(r[iR] || '').trim(),
+        t1: String(r[iT1] || ''), s1: r[iS1] == null ? '' : String(r[iS1]),
+        t2: String(r[iT2] || ''), s2: r[iS2] == null ? '' : String(r[iS2]),
+        agg: iAgg >= 0 ? String(r[iAgg] || '') : '',
+        win: iWin >= 0 ? String(r[iWin] || '') : '',
+        type: iTy >= 0 ? String(r[iTy] || '') : '',
+      });
+    });
+    const order = [];
+    list.forEach((m) => { if (m.round && !order.includes(m.round)) order.push(m.round); });
+    return { list, order };
+  }
+
+  function buildBracket(t) {
+    const pm = playoffMatches(t);
+    if (!pm || !pm.list.length) return null;
+    const rounds = pm.order.map((name) => ({ name, matches: pm.list.filter((m) => m.round === name) }));
+    if (rounds.length < 2) return null;
+    // кто откуда пришёл: победитель прошлого раунда → участник следующего
+    for (let k = 1; k < rounds.length; k++) {
+      const prev = rounds[k - 1].matches;
+      for (const m of rounds[k].matches) {
+        m.src = [m.t1, m.t2].map((tm) => prev.find((p) => PO_NORM(p.win) === PO_NORM(tm)) || null);
+      }
+    }
+    // вертикальный порядок: листья — по порядку таблицы, выше — среднее позиций детей
+    rounds[0].matches.forEach((m, i) => { m.pos = i; });
+    for (let k = 1; k < rounds.length; k++) {
+      for (const m of rounds[k].matches) {
+        const ps = (m.src || []).filter(Boolean).map((p) => p.pos).filter((v) => v != null);
+        m.pos = ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : null;
+      }
+      rounds[k].matches.sort((a, b) => (a.pos == null ? 1e9 : a.pos) - (b.pos == null ? 1e9 : b.pos));
+    }
+    const finalM = rounds[rounds.length - 1].matches[0] || null;
+    const collect = (m, acc) => { if (!m || acc.has(m)) return acc; acc.add(m); (m.src || []).forEach((p) => collect(p, acc)); return acc; };
+    let leftSet, rightSet;
+    if (finalM && finalM.src && finalM.src[0] && finalM.src[1] && finalM.src[0] !== finalM.src[1]) {
+      leftSet = collect(finalM.src[0], new Set());
+      rightSet = collect(finalM.src[1], new Set());
+    } else {
+      const all = rounds.slice(0, -1).reduce((a, r) => a.concat(r.matches), []);
+      const half = Math.ceil(all.length / 2);
+      leftSet = new Set(all.filter((m) => m.pos != null && m.pos < half));
+      rightSet = new Set(all.filter((m) => m.pos != null && m.pos >= half));
+    }
+    return { rounds, finalM, leftSet, rightSet };
+  }
+
+  function renderPlayoffBracket(t) {
+    const built = t ? buildBracket(t) : null;
+    const crumbPath = [...baseCrumbs(), { label: 'Плей-офф' }];
+
+    if (!built) {
+      // сезон без сетки — показываем, где она есть
+      const others = (S.data.seasons || [])
+        .map((s) => ({ s, rows: (tablesIn(S.game, s, 'Плей-офф')[0] || { r: [] }).r.length }))
+        .filter((x) => x.rows > 0);
+      app.innerHTML = `
+        ${crumbs(crumbPath)}
+        <div class="pagehead"><div>
+          <h1>Плей-офф</h1>
+          <div class="pagehead__sub">Сетка плей-офф появится, когда завершится групповой этап сезона ${S.season}.</div>
+        </div></div>
+        <div class="card"><div class="empty">
+          <strong>Плей-офф ${S.season} ещё не начался</strong>
+          <span class="hint">Сейчас идут групповые этапы. Сетка строится автоматически, как только появляются результаты серий.</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px">
+            <a class="btn" href="${urlSection('Группы')}">${icon('layers')} Группы ${S.season}</a>
+            ${others.map((x) => `<a class="btn" href="#/g/${S.game}/${x.s}/${encodeURIComponent('Плей-офф')}">Сетка ${x.s}</a>`).join('')}
+          </div>
+        </div></div>`;
+      return;
+    }
+
+    const { rounds, finalM, leftSet, rightSet } = built;
+    const season = String(t.s || S.season);
+    const total = rounds.reduce((a, r) => a + r.matches.length, 0);
+    const sideRounds = rounds.slice(0, -1);
+
+    // отчёт о матче из ленты новостей (если он есть)
+    let REPORT = null;
+    const reportFor = (m) => {
+      if (!window.SSNews) return null;
+      if (!REPORT) REPORT = articleIndex(t.g);
+      for (const s of [season, '']) {
+        const pairs = [[m.t1, m.t2, m.s1, m.s2], [m.t2, m.t1, m.s2, m.s1]];
+        for (const [a, b, x, y] of pairs) {
+          const hit = REPORT.get(bestKey(a, b, `${x}:${y}`, s));
+          if (hit && hit.kind === 'match') return hit;
+        }
+      }
+      return null;
+    };
+
+    const cardOf = (m) => {
+      const winN = PO_NORM(m.win);
+      const row = (team, score) => `<div class="pm__row${winN && PO_NORM(team) === winN ? ' is-win' : ''}">${teamCell(team)}<b class="pm__score">${esc(score)}</b></div>`;
+      const rep = reportFor(m);
+      const notes = [];
+      if (m.type && !/^основн/i.test(m.type)) notes.push(m.type);
+      if (m.agg && m.agg !== `${m.s1}:${m.s2}`) notes.push(m.agg);
+      const foot = (notes.length || rep)
+        ? `<div class="pm__foot">${notes.map((n) => `<span>${esc(n)}</span>`).join('')}${rep ? `<a class="pm__rep" href="${rep.url}">отчёт →</a>` : ''}</div>`
+        : '';
+      return `<div class="pm${m.win ? '' : ' pm--live'}" data-key="${m.key}" data-src="${(m.src || []).map((p) => (p ? p.key : '')).filter(Boolean).join(',')}">
+        ${row(m.t1, m.s1)}${row(m.t2, m.s2)}${foot}
+      </div>`;
+    };
+
+    const column = (r, k, set) => {
+      const items = r.matches.filter((m) => set.has(m));
+      if (!items.length) return '';
+      const h = PO_UNIT * Math.pow(2, k);
+      return `<div class="bcol">
+        <div class="bcol__head"><span>${esc(r.name)}</span></div>
+        <div class="bcol__body">${items.map((m) => `<div class="bx" style="height:${h}px"><div class="bx__in">${cardOf(m)}</div></div>`).join('')}</div>
+      </div>`;
+    };
+
+    const leftCols = sideRounds.map((r, k) => column(r, k, leftSet)).join('');
+    const rightCols = sideRounds.map((r, k) => column(r, k, rightSet)).reverse().join('');
+    const totalH = PO_UNIT * Math.pow(2, PO_COLS - 1);
+
+    const champ = finalM ? finalM.win : '';
+    const champId = champ ? teamIdOf(champ) : '';
+    const champLogo = champ ? logoFor(champ) : '';
+    const finalRep = finalM ? reportFor(finalM) : null;
+
+    app.innerHTML = `
+      ${crumbs(crumbPath)}
+      <div class="pagehead">
+        <div>
+          <h1>Плей-офф</h1>
+          <div class="pagehead__sub">Сетка плей-офф Суперлиги ${season}: ${total} ${plural(total, 'серия', 'серии', 'серий')} от 1/16 финала до финала. Серым — кто вылетел, подсвечен тот, кто прошёл дальше.</div>
+          <div class="pagehead__meta">
+            <span class="tag tag--accent">${GAME_NAME[t.g]}</span>
+            <span class="tag">сезон ${season}</span>
+            <span class="tag">${total} ${plural(total, 'серия', 'серии', 'серий')}</span>
+            ${champ ? `<span class="tag tag--gold">${icon('trophy')} ${esc(teamDisplay(champ))}</span>` : ''}
+            <a class="tag" href="${urlTable(t.i)}?raw=1">исходная таблица</a>
+          </div>
+        </div>
+        <div class="pagehead__actions">
+          <a class="btn" href="${urlSection('Группы')}">${icon('layers')} Группы</a>
+          <a class="btn" href="${urlSection('Лучшие матчи')}">${icon('crown')} Лучшие матчи</a>
+        </div>
+      </div>
+
+      <div class="bracketwrap">
+        <div class="bracketwrap__hint">${icon('chevR')} сетку можно прокрутить вбок</div>
+        <div class="bracket" id="bracket">
+          <div class="bracket__canvas">
+            <div class="bracket__side">${leftCols}</div>
+            <div class="bcol bcol--final">
+              <div class="bcol__head"><span>Финал</span></div>
+              <div class="bcol__body">
+                ${finalM ? `<div class="bx" style="height:${totalH}px"><div class="bx__in">
+                  <div class="finalcard">
+                    <div class="finalcard__cap">${icon('trophy')} Финал · сезон ${season}</div>
+                    ${cardOf(finalM)}
+                    ${finalRep ? `<a class="finalcard__rep" href="${finalRep.url}">Читать отчёт о финале →</a>` : ''}
+                  </div>
+                </div></div>` : ''}
+              </div>
+            </div>
+            <div class="bracket__side">${rightCols}</div>
+            <svg class="bracket__svg" aria-hidden="true"></svg>
+          </div>
+        </div>
+      </div>
+
+      ${champ ? `<div class="champbox">
+        <div class="champbox__crest">${champLogo ? `<img src="${esc(champLogo)}" alt="" loading="lazy" decoding="async">` : ''}</div>
+        <div class="champbox__txt">
+          <div class="champbox__k">Чемпион Суперлиги · сезон ${season}</div>
+          <div class="champbox__t">${esc(teamDisplay(champ))}</div>
+          ${finalM ? `<div class="champbox__s">Финал: ${esc(teamDisplay(finalM.t1))} — ${esc(teamDisplay(finalM.t2))} · ${esc(finalM.s1)}:${esc(finalM.s2)}${finalM.type && !/^основн/i.test(finalM.type) ? ' · ' + esc(finalM.type) : ''}${finalM.agg && finalM.agg !== finalM.s1 + ':' + finalM.s2 ? ' · ' + esc(finalM.agg) : ''}</div>` : ''}
+        </div>
+        ${champId ? `<a class="btn btn--primary" href="${urlTeam(champId)}">Профиль команды →</a>` : ''}
+      </div>` : ''}
+
+      <div style="margin-top:16px">
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('table')}</span><h2>Таблица серий</h2></div>
+          <div class="tcard__preview"><table>
+            <thead><tr><th>Стадия</th><th>Пара</th><th class="num">Счёт</th><th>Прошёл</th><th>Как</th></tr></thead>
+            <tbody>${rounds.map((r) => r.matches.map((m) => `<tr>
+              <td>${esc(m.round)}</td>
+              <td>${teamCell(m.t1)} — ${teamCell(m.t2)}</td>
+              <td class="num">${esc(m.s1)}:${esc(m.s2)}</td>
+              <td>${m.win ? teamCell(m.win) : '<span class="dim">—</span>'}</td>
+              <td>${esc(m.agg && m.agg !== m.s1 + ':' + m.s2 ? m.agg : (m.type || ''))}</td>
+            </tr>`).join('')).join('')}</tbody>
+          </table></div>
+        </div>
+      </div>
+    `;
+
+    // линии между парами + вписывание сетки в экран
+    const draw = () => {
+      const box = document.getElementById('bracket');
+      if (!box) return;
+      const canvas = box.querySelector('.bracket__canvas');
+      const svg = box.querySelector('.bracket__svg');
+      if (!canvas || !svg) return;
+      const slot = (el) => {
+        let x = 0; let y = 0; let n = el;
+        while (n && n !== canvas) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+        return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+      };
+      const cards = new Map();
+      box.querySelectorAll('.pm').forEach((el) => cards.set(el.dataset.key, el));
+      const canvasW = canvas.offsetWidth;
+      const canvasH = canvas.offsetHeight;
+      const mid = canvasW / 2;
+      let d = '';
+      box.querySelectorAll('.pm').forEach((el) => {
+        const srcs = String(el.dataset.src || '').split(',').filter(Boolean);
+        if (!srcs.length) return;
+        const to = slot(el);
+        const y2 = to.y + to.h / 2;
+        const mirrored = to.x + to.w / 2 > mid;
+        srcs.forEach((k) => {
+          const p = cards.get(k);
+          if (!p) return;
+          const pr = slot(p);
+          const y1 = pr.y + pr.h / 2;
+          const x1 = mirrored ? pr.x : pr.x + pr.w;
+          const x2 = mirrored ? to.x + to.w : to.x;
+          const xm = (x1 + x2) / 2;
+          d += `M${x1} ${y1} H${xm} V${y2} H${x2} `;
+        });
+      });
+      svg.setAttribute('viewBox', `0 0 ${canvasW} ${canvasH}`);
+      svg.setAttribute('width', canvasW);
+      svg.setAttribute('height', canvasH);
+      svg.style.width = canvasW + 'px';
+      svg.style.height = canvasH + 'px';
+      svg.innerHTML = d ? `<path d="${d}" fill="none" stroke="rgba(120,205,235,.4)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>` : '';
+
+      // вся сетка целиком: уменьшаем масштаб, если не влезает по ширине
+      const avail = box.clientWidth - 22;
+      const scale = Math.min(1, avail / canvasW);
+      const fit = scale >= 0.8;
+      const hint = box.parentElement && box.parentElement.querySelector('.bracketwrap__hint');
+      if (fit) {
+        canvas.style.transform = `scale(${scale})`;
+        box.style.height = canvasH * scale + 8 + 'px';
+        box.classList.add('bracket--fit');
+        if (hint) hint.style.display = 'none';
+      } else {
+        canvas.style.transform = 'none';
+        box.style.height = '';
+        box.classList.remove('bracket--fit');
+        if (hint) hint.style.display = '';
+      }
+    };
+    const boxEl = document.getElementById('bracket');
+    if (boxEl && !boxEl.dataset.dragReady) {
+      boxEl.dataset.dragReady = '1';
+      let down = false, sx = 0, sl = 0;
+      boxEl.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') return;
+        down = true; sx = e.clientX; sl = boxEl.scrollLeft;
+        boxEl.classList.add('is-drag');
+      });
+      const stop = () => { down = false; boxEl.classList.remove('is-drag'); };
+      boxEl.addEventListener('pointermove', (e) => { if (down) boxEl.scrollLeft = sl - (e.clientX - sx); });
+      window.addEventListener('pointerup', stop);
+      boxEl.addEventListener('pointerleave', stop);
+    }
+    if (window.__bracketResize) window.removeEventListener('resize', window.__bracketResize);
+    window.__bracketResize = () => draw();
+    window.addEventListener('resize', window.__bracketResize);
+    requestAnimationFrame(draw);
+    setTimeout(draw, 260);
   }
 
   function renderArticle(tableId, idx) {
