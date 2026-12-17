@@ -159,15 +159,28 @@ html[data-theme="light"] #themeToggle .i-sun{transform:rotate(180deg)}
   background:linear-gradient(120deg,var(--accent-soft),transparent 85%);
 }
 .seg__btn.is-active .seg__dot{opacity:1;box-shadow:0 0 9px var(--gaccent, var(--accent))}
-.seg--seasons{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.seg--seasons{display:flex;flex-direction:column;gap:6px}
 .seg__season{
-  padding:8px 4px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);
-  font:600 12.5px var(--mono);color:var(--text-dim);transition:.14s;text-align:center;
+  display:flex;align-items:center;gap:9px;width:100%;padding:10px 11px;
+  border-radius:11px;border:1px solid var(--line);background:var(--panel2);
+  color:var(--text-dim);transition:.14s;text-align:left;font-family:inherit;cursor:pointer;
 }
-.seg__season:hover{color:var(--text);border-color:var(--accent-line)}
-.seg__season.is-active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);border-color:transparent}
+.seg__season:hover{color:var(--text);border-color:var(--accent-line);background:var(--panel3);transform:translateY(-1px)}
+.seg__season .seg__y{font:700 15px var(--mono);letter-spacing:.4px}
+.seg__season .seg__meta{
+  margin-left:auto;font:600 10.5px var(--mono);color:var(--muted);
+  background:var(--panel3);border:1px solid var(--line-soft);border-radius:6px;padding:2px 6px;white-space:nowrap;
+}
+.seg__season .seg__dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.85;flex:0 0 auto;margin-left:2px}
+.seg__season.is-active{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--accent-ink);
+  border-color:transparent;box-shadow:0 6px 16px -8px var(--accent);
+}
+.seg__season.is-active .seg__meta{background:rgba(0,0,0,.16);border-color:transparent;color:var(--accent-ink);opacity:.9}
 html[data-theme="light"] .seg__season.is-active{color:#fff}
+html[data-theme="light"] .seg__season.is-active .seg__meta{color:#fff}
 .seg__season.is-empty{opacity:.55}
+.seg__season.is-empty:hover{opacity:.8}
 
 .side__scroll{overflow:auto;flex:1;min-height:80px;margin:-4px -6px 0;padding:4px 6px 0}
 .side__list{display:flex;flex-direction:column;gap:2px}

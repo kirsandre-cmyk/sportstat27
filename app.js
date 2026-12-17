@@ -383,13 +383,18 @@
         <a class="side__item" href="#/awards">${icon('crown')}<span>Церемония наград</span></a>
       </div>
 
-      <div>
-        <div class="side__label">Сезон</div>
+      <div class="side__seasons">
+        <div class="side__label">Сезон <span class="side__count">${seasons.length}</span></div>
         <div class="seg seg--seasons">
           ${seasons.map((s) => {
             const rows = seasonRows(g, s);
-            return `<button class="seg__season ${Number(s) === Number(S.season) ? 'is-active' : ''} ${rows ? '' : 'is-empty'}"
-              data-season="${s}" title="${rows ? rows + ' строк данных' : 'нет данных за этот сезон'}">${s}</button>`;
+            const on = Number(s) === Number(S.season);
+            return `<button class="seg__season ${on ? 'is-active' : ''} ${rows ? '' : 'is-empty'}"
+              data-season="${s}" title="${rows ? rows.toLocaleString('ru-RU') + ' строк данных' : 'нет данных за этот сезон'}">
+              <span class="seg__y">${s}</span>
+              <span class="seg__meta">${rows ? rows.toLocaleString('ru-RU') + ' ' + plural(rows, 'строка', 'строки', 'строк') : 'нет данных'}</span>
+              ${on ? '<span class="seg__dot" aria-hidden="true"></span>' : ''}
+            </button>`;
           }).join('')}
         </div>
       </div>
