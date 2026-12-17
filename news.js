@@ -16,10 +16,10 @@
 
   const COVERS = {
     fc27: [
-      { src: 'assets/news/hero-football-stadium.jpg', caption: 'Стадион перед матчем: свет прожекторов и полные трибуны' },
-      { src: 'assets/news/hero-football-tunnel.jpg', caption: 'Выход из подтрибунного коридора на поле' },
-      { src: 'assets/news/hero-football-action.jpg', caption: 'Единоборство в штрафной: борьба за мяч на мокром газоне' },
-      { src: 'assets/news/hero-football-fans.jpg', caption: 'Трибуны: файеры, шарфы и холодный свет ночного матча' },
+      { src: 'assets/news/topic-table.jpg', caption: 'Стадион под прожекторами: цифры тура' },
+      { src: 'assets/news/topic-comeback.jpg', caption: 'Гол на последних минутах: команда в объятиях' },
+      { src: 'assets/news/topic-striker.jpg', caption: 'Удар в касание: мяч летит в сетку' },
+      { src: 'assets/news/topic-trophy.jpg', caption: 'Трибуны в день финала: флаги и дым' },
     ],
     nba2k27: [
       { src: 'assets/news/hero-basketball-arena.jpg', caption: 'Арена до начала игры: паркет под лучами прожекторов' },
@@ -57,6 +57,17 @@
     return `<span class="crest ${cls}" style="--ch:${hashOf(name) % 360}">${esc(initials(name))}</span>`;
   };
 
+  /* @covers-start */
+  const COVER_CREDITS = { "assets/news/topic-keeper.jpg": { "author": "WomEOS", "license": "CC BY-SA 2.0", "page": "https://commons.wikimedia.org/wiki/File:Block_(5867623259).jpg", "title": "File:Block (5867623259).jpg", "caption": "Вратарь в прыжке: сейв на закате" }, "assets/news/topic-cards.jpg": { "author": "beIN SPORTS Türkiye", "license": "CC BY 3.0", "page": "https://commons.wikimedia.org/wiki/File:Atiba_Hutchinson_receives_the_red_card_(Fenerbah%C3%A7e-Be%C5%9Fikta%C5%9F_Derby,_2017-18_S%C3%BCper_Lig).png", "title": "File:Atiba Hutchinson receives the red card (Fenerbahçe-Beşiktaş Derby, 2017-18 Süper Lig).png", "caption": "Арбитр показывает красную: споры в матче" }, "assets/news/topic-injury.jpg": { "author": "Supporterhéninois", "license": "CC0", "page": "https://commons.wikimedia.org/wiki/File:Lens_-_Saint-Etienne_(03-10-2020)_58.jpg", "title": "File:Lens - Saint-Etienne (03-10-2020) 58.jpg", "caption": "Медики на поле: помощь игроку и пауза" }, "assets/news/topic-striker.jpg": { "author": "Rick Dikeman", "license": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Football_in_Bloomington,_Indiana,_1995.jpg", "title": "File:Football in Bloomington, Indiana, 1995.jpg", "caption": "Удар в касание: мяч летит в сетку" }, "assets/news/topic-comeback.jpg": { "author": "James Boyes", "license": "CC BY 2.0", "page": "https://commons.wikimedia.org/wiki/File:Chatham_players_celebrate_the_second_goal.jpg", "title": "File:Chatham players celebrate the second goal.jpg", "caption": "Гол на последних минутах: команда в объятиях" }, "assets/news/topic-trophy.jpg": { "author": "Michael Cairns", "license": "CC BY 2.0", "page": "https://commons.wikimedia.org/wiki/File:1999_FA_Cup_Final_trophy_presentation.jpg", "title": "File:1999 FA Cup Final trophy presentation.jpg", "caption": "Трибуны в день финала: флаги и дым" }, "assets/news/topic-history.jpg": { "author": "Alexandre M. B. Berwanger", "license": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Sala_de_Trof%C3%A9us_do_Fluminense_Football_Club_(2).jpg", "title": "File:Sala de Troféus do Fluminense Football Club (2).jpg", "caption": "Клубный музей: витрины с трофеями" }, "assets/news/topic-table.jpg": { "author": "Krzysztof Popławski", "license": "CC BY 4.0", "page": "https://commons.wikimedia.org/wiki/File:Mecz_pi%C5%82karski_Wis%C5%82a_Krak%C3%B3w_-_Zag%C5%82%C4%99bie_Sosnwoiec,_28_pa%C5%BAdziernika_2022,_Po%C5%BCegnanie_Stadionu_Ludowego,_KP.jpg", "title": "File:Mecz piłkarski Wisła Kraków - Zagłębie Sosnwoiec, 28 października 2022, Pożegnanie Stadionu Ludowego, KP.jpg", "caption": "Стадион под прожекторами: цифры тура" }, "assets/news/topic-tactics.jpg": { "author": "Chayanin", "license": "CC BY 3.0", "page": "https://commons.wikimedia.org/wiki/File:Schaefer_and_Thailand_players_during_THA-OMA.jpg", "title": "File:Schaefer and Thailand players during THA-OMA.jpg", "caption": "Установка на игру: тренер и игроки" }, "assets/news/topic-data.jpg": { "author": "beIN SPORTS Türkiye", "license": "CC BY 3.0", "page": "https://commons.wikimedia.org/wiki/File:Kald%C4%B1r%C4%B1m_scored_the_goal_for_a_3-3_draw_(Be%C5%9Fikta%C5%9F-Fenerbah%C3%A7e_Derby_-_February_2019).png", "title": "File:Kaldırım scored the goal for a 3-3 draw (Beşiktaş-Fenerbahçe Derby - February 2019).png", "caption": "Вид сверху: вся игра как на ладони" } };
+  /* @covers-end */
+
+  const creditOf = (src) => {
+    const c = COVER_CREDITS[src];
+    if (!c) return '';
+    const who = String(c.author || '').replace(/\s+/g, ' ').trim();
+    return 'Фото: ' + (who || 'Wikimedia Commons') + (c.license ? ' · ' + c.license : '') + ' (Wikimedia Commons)';
+  };
+
   const cover = (game, seed, rotate = 0) => {
     const list = COVERS[game] || COVERS.fc27;
     return list[(hashOf(seed) + rotate) % list.length];
@@ -92,30 +103,30 @@
 
   // темы для лонгридов: что за материал — такая и картинка
   const TOPICS = [
-    { re: /вратар|сух(их|ие|ими)?\s*матч|по сухим|сухар/i, src: 'assets/news/topic-keeper.jpg', caption: 'Вратарь в работе: сейв в падении' },
-    { re: /карточк|удален|арбитр|судь/i, src: 'assets/news/topic-cards.jpg', caption: 'Арбитр достаёт карточку — напряжение на поле' },
-    { re: /травм|выпал/i, src: 'assets/news/topic-injury.jpg', caption: 'Медпомощь на поле: пауза в матче' },
-    { re: /бомбардир|карта голов|забива|на какой минуте/i, src: 'assets/news/topic-striker.jpg', caption: 'Удар в касание: мяч уходит в сетку' },
-    { re: /камбэк|перелом|концовк|на флажке|после 85/i, src: 'assets/news/topic-comeback.jpg', caption: 'Гол на последних минутах и взрыв эмоций' },
+    { re: /вратар|сух(их|ие|ими)?\s*матч|по сухим|сухар/i, src: 'assets/news/topic-keeper.jpg', caption: 'Вратарь в прыжке: сейв на закате' },
+    { re: /карточк|удален|арбитр|судь/i, src: 'assets/news/topic-cards.jpg', caption: 'Арбитр показывает красную: споры в матче' },
+    { re: /травм|выпал/i, src: 'assets/news/topic-injury.jpg', caption: 'Медики на поле: помощь игроку и пауза' },
+    { re: /бомбардир|карта голов|забива|на какой минуте/i, src: 'assets/news/topic-striker.jpg', caption: 'Удар в касание: мяч летит в сетку' },
+    { re: /камбэк|перелом|концовк|на флажке|после 85/i, src: 'assets/news/topic-comeback.jpg', caption: 'Гол на последних минутах: команда в объятиях' },
     { re: /награ|лауреат|трофей|чемпион|финал|титул|золотой мяч|зал славы|плей-офф/i, srcs: [
-      { src: 'assets/news/topic-trophy.jpg', caption: 'Кубок Суперлиги в свете прожекторов' },
-      { src: 'assets/news/topic-history.jpg', caption: 'Клубный музей: трофеи прошлых лет' }] },
+      { src: 'assets/news/topic-trophy.jpg', caption: 'Трибуны в день финала: флаги и дым' },
+      { src: 'assets/news/topic-history.jpg', caption: 'Клубный музей: витрины с трофеями' }] },
     { re: /групп|зачёт|таблиц|рейтинг|очк|участник|квот|календар|рекорд/i, srcs: [
-      { src: 'assets/news/topic-table.jpg', caption: 'Табло стадиона: цифры тура' },
-      { src: 'assets/news/topic-data.jpg', caption: 'Аналитическая комната клуба: данные матча' },
-      { src: 'assets/news/hero-football-stadium.jpg', caption: 'Стадион перед матчем: свет прожекторов и полные трибуны' }] },
-    { re: /тактик|тренер|состав|команда мечты|ростер|схем/i, src: 'assets/news/topic-tactics.jpg', caption: 'Тренерский план на игру' },
-    { re: /истори|за всю историю|легенд|архив/i, src: 'assets/news/topic-history.jpg', caption: 'Клубный музей: трофеи прошлых лет' },
+      { src: 'assets/news/topic-table.jpg', caption: 'Стадион под прожекторами: цифры тура' },
+      { src: 'assets/news/topic-data.jpg', caption: 'Вид сверху: вся игра как на ладони' },
+      { src: 'assets/news/topic-history.jpg', caption: 'Клубный музей: витрины с трофеями' }] },
+    { re: /тактик|тренер|состав|команда мечты|ростер|схем/i, src: 'assets/news/topic-tactics.jpg', caption: 'Установка на игру: тренер и игроки' },
+    { re: /истори|за всю историю|легенд|архив/i, src: 'assets/news/topic-history.jpg', caption: 'Клубный музей: витрины с трофеями' },
     { re: /данн|статистик|владени|xg|цифр|аналитик|азбука|карта/i, srcs: [
-      { src: 'assets/news/topic-data.jpg', caption: 'Аналитическая комната клуба: данные матча' },
-      { src: 'assets/news/topic-table.jpg', caption: 'Табло стадиона: цифры тура' }] },
-    { re: /болельщик|трибун|атмосфер|фанат/i, src: 'assets/news/hero-football-fans.jpg', caption: 'Трибуны: файеры, шарфы и холодный свет ночного матча' },
+      { src: 'assets/news/topic-data.jpg', caption: 'Вид сверху: вся игра как на ладони' },
+      { src: 'assets/news/topic-table.jpg', caption: 'Стадион под прожекторами: цифры тура' }] },
+    { re: /болельщик|трибун|атмосфер|фанат/i, src: 'assets/news/topic-trophy.jpg', caption: 'Трибуны в день финала: флаги и дым' },
   ];
   const STORY_FALLBACK = [
-    { src: 'assets/news/hero-football-stadium.jpg', caption: 'Стадион перед матчем: свет прожекторов и полные трибуны' },
-    { src: 'assets/news/hero-football-tunnel.jpg', caption: 'Выход из подтрибунного коридора на поле' },
-    { src: 'assets/news/hero-football-action.jpg', caption: 'Единоборство в штрафной: борьба за мяч на мокром газоне' },
-    { src: 'assets/news/topic-trophy.jpg', caption: 'Кубок Суперлиги в свете прожекторов' },
+    { src: 'assets/news/topic-table.jpg', caption: 'Стадион под прожекторами: цифры тура' },
+    { src: 'assets/news/topic-comeback.jpg', caption: 'Гол на последних минутах: команда в объятиях' },
+    { src: 'assets/news/topic-data.jpg', caption: 'Вид сверху: вся игра как на ладони' },
+    { src: 'assets/news/topic-trophy.jpg', caption: 'Трибуны в день финала: флаги и дым' },
   ];
 
   function storyCover(game, a, i) {
@@ -530,6 +541,7 @@
     return `<a class="newscard ${opts.featured ? 'newscard--featured' : ''}" href="${a.url}">
       <span class="newscard__media">
         <img src="${a.cover.src}" alt="${esc(a.cover.caption)}" loading="lazy">
+        ${creditOf(a.cover.src) ? `<span class="newscard__credit">${esc(creditOf(a.cover.src))}</span>` : ''}
         ${a.kind === 'match' && a.score ? `<span class="newscard__score">${esc(a.home)} <b>${esc(a.score)}</b> ${esc(a.away)}</span>` : ''}
       </span>
       <span class="newscard__body">
@@ -574,7 +586,7 @@
 
       <figure class="art__figure">
         <img src="${a.cover.src}" alt="${esc(a.cover.caption)}">
-        <figcaption>${esc(a.cover.caption)}</figcaption>
+        <figcaption>${esc(a.cover.caption)}${creditOf(a.cover.src) ? ` <span class="art__credit">${esc(creditOf(a.cover.src))}</span>` : ''}</figcaption>
       </figure>
 
       <div class="art__layout">
@@ -615,5 +627,5 @@
     </article>`;
   }
 
-  window.SSNews = { isNewsTable, NEWS_SEC, articlesOf, listHTML, articleHTML, cardHTML, crest, scoreline, videosBlock, clipsFor, setRoundStars, isRoundStar, stadiumCover };
+  window.SSNews = { creditOf, isNewsTable, NEWS_SEC, articlesOf, listHTML, articleHTML, cardHTML, crest, scoreline, videosBlock, clipsFor, setRoundStars, isRoundStar, stadiumCover };
 })();

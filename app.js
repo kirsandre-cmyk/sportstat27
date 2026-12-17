@@ -387,9 +387,9 @@
       </div>
 
       <div class="side__common">
-        <div class="side__label">Сводные таблицы</div>
+        <div class="side__label">Итоги и рейтинги</div>
         <a class="side__item ${S.view === 'common' ? 'is-active' : ''}" href="#/common">
-          ${icon('layers')}<span>Все сводные</span><span class="side__n">${commonSections(g).length}</span>
+          ${icon('layers')}<span>Вся сводка</span><span class="side__n">${commonSections(g).length}</span>
         </a>
         ${commonSections(g).map((c) => `<a class="side__item"
             href="#/g/${g}/${c.season}/${encodeURIComponent(c.name)}">
@@ -873,7 +873,7 @@
     }
 
     const crumbPath = COMMON_SEC_RE.test(sec || '')
-      ? [{ label: 'Главная', href: '#/' }, { label: 'Сводные таблицы', href: '#/common' }, { label: sec }]
+      ? [{ label: 'Главная', href: '#/' }, { label: 'Итоги и рейтинги', href: '#/common' }, { label: sec }]
       : [...baseCrumbs(), { label: sec }];
     app.innerHTML = `
       ${crumbs(crumbPath)}
@@ -888,7 +888,7 @@
           </div>
         </div>
         <div class="pagehead__actions">
-          <a class="btn" href="#/common">${icon('layers')} Сводные таблицы</a>
+          <a class="btn" href="#/common">${icon('layers')} Итоги и рейтинги</a>
           <a class="btn" href="#/tables">${icon('table')} Все таблицы</a>
         </div>
       </div>
@@ -992,7 +992,7 @@
   const CROSS_SEASON_SEC = /Историч|История|Зал славы|Рекорд|все сезоны/i;
   const COMMON_SEC_RE = /Историч|История|Зал славы|Рекорд|все сезоны|League History|Hall of Fame/i;
 
-  // Сводные таблицы игры: берём самый свежий сезон, в котором раздел заполнен
+  // Итоги и рейтинги игры: берём самый свежий сезон, в котором раздел заполнен
   function commonSections(g = S.game) {
     const out = [];
     const seen = new Set();
@@ -1026,10 +1026,10 @@
     const boards = commonBoards(g);
     const seasonNow = defaultSeason(g);
     app.innerHTML = `
-      ${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Сводные таблицы' }])}
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Итоги и рейтинги' }])}
       <div class="pagehead">
         <div>
-          <h1>Сводные таблицы</h1>
+          <h1>Итоги и рейтинги</h1>
           <div class="pagehead__sub">Всё, что не относится к одному сезону: история турнира, зал славы, материалы «за все сезоны» и общие справочники. Эти таблицы одинаковы для любого сезона — поэтому они выше сезонов, а не внутри них.</div>
           <div class="pagehead__meta">
             ${GAME_IDS.map((id) => `<a class="tag ${id === g ? 'tag--accent' : ''}" href="#/common?g=${id}" data-cgame="${id}">${GAME_NAME[id]}</a>`).join('')}
@@ -1639,7 +1639,7 @@
 
     app.innerHTML = `
       ${crumbs(COMMON_SEC_RE.test(t.sec || '')
-        ? [{ label: 'Главная', href: '#/' }, { label: 'Сводные таблицы', href: '#/common' },
+        ? [{ label: 'Главная', href: '#/' }, { label: 'Итоги и рейтинги', href: '#/common' },
            { label: t.sec, href: urlSection(t.sec, t.g, t.s) }, { label: t.n }]
         : [{ label: 'Главная', href: '#/' }, { label: GAME_NAME[t.g], href: urlHome(t.g, t.s) },
            { label: 'Сезон ' + t.s, href: urlHome(t.g, t.s) }, { label: t.sec, href: urlSection(t.sec, t.g, t.s) }, { label: t.n }])}
@@ -2370,7 +2370,7 @@
       </div>
 
       <div class="commonstrip">
-        <span class="commonstrip__label">${icon('layers')} Сводные таблицы</span>
+        <span class="commonstrip__label">${icon('layers')} Итоги и рейтинги</span>
         <span class="hint">не привязаны к сезону — история, зал славы, «все сезоны»</span>
         <a class="btn btn--sm" href="#/common">Открыть раздел ${icon('chevR')}</a>
       </div>
