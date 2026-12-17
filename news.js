@@ -62,6 +62,76 @@
     return list[(hashOf(seed) + rotate) % list.length];
   };
 
+  /* ---------- обложки: домашний стадион для обзоров, тема — для остальных ---------- */
+  const EMOJI_RE = /[\u{1F000}-\u{1FAFF}\u2600-\u27BF\u2B00-\u2BFF}\uFE0F\u200D\u20E3]/gu;
+  const normTeam = (name) => String(name || '').replace(EMOJI_RE, '')
+    .replace(/[«»"']/g, '').replace(/ё/g, 'е').replace(/\s+/g, ' ').trim().toLowerCase();
+
+  function stadiumCover(home) {
+    const lib = window.SS_STADIUMS || {};
+    const byName = lib.byName || {};
+    const key = normTeam(home);
+    let tid = byName[key];
+    if (!tid) {
+      // «Олимпик Лион» → «Лион»: перебираем ключи по вхождению, самый длинный выигрывает
+      let best = '';
+      for (const k of Object.keys(byName)) {
+        if (k.length < 5) continue;
+        if (key.indexOf(k) >= 0 && k.length > best.length) best = k;
+      }
+      tid = best ? byName[best] : null;
+    }
+    const rec = tid && (lib.byId || {})[tid];
+    if (!rec || !rec.src) return null;
+    const team = (window.SSRu && window.SSRu.toRu) ? window.SSRu.toRu(home) : String(home || '');
+    const cap = rec.stadium
+      ? 'Домашний стадион «' + team + '» — ' + rec.stadium
+      : 'Домашняя арена «' + team + '»';
+    return { src: rec.src, caption: cap, stadium: rec.stadium || '', team };
+  }
+
+  // темы для лонгридов: что за материал — такая и картинка
+  const TOPICS = [
+    { re: /вратар|сух(их|ие|ими)?\s*матч|по сухим|сухар/i, src: 'assets/news/topic-keeper.jpg', caption: 'Вратарь в работе: сейв в падении' },
+    { re: /карточк|удален|арбитр|судь/i, src: 'assets/news/topic-cards.jpg', caption: 'Арбитр достаёт карточку — напряжение на поле' },
+    { re: /травм|выпал/i, src: 'assets/news/topic-injury.jpg', caption: 'Медпомощь на поле: пауза в матче' },
+    { re: /бомбардир|карта голов|забива|на какой минуте/i, src: 'assets/news/topic-striker.jpg', caption: 'Удар в касание: мяч уходит в сетку' },
+    { re: /камбэк|перелом|концовк|на флажке|после 85/i, src: 'assets/news/topic-comeback.jpg', caption: 'Гол на последних минутах и взрыв эмоций' },
+    { re: /награ|лауреат|трофей|чемпион|финал|титул|золотой мяч|зал славы|плей-офф/i, srcs: [
+      { src: 'assets/news/topic-trophy.jpg', caption: 'Кубок Суперлиги в свете прожекторов' },
+      { src: 'assets/news/topic-history.jpg', caption: 'Клубный музей: трофеи прошлых лет' }] },
+    { re: /групп|зачёт|таблиц|рейтинг|очк|участник|квот|календар|рекорд/i, srcs: [
+      { src: 'assets/news/topic-table.jpg', caption: 'Табло стадиона: цифры тура' },
+      { src: 'assets/news/topic-data.jpg', caption: 'Аналитическая комната клуба: данные матча' },
+      { src: 'assets/news/hero-football-stadium.jpg', caption: 'Стадион перед матчем: свет прожекторов и полные трибуны' }] },
+    { re: /тактик|тренер|состав|команда мечты|ростер|схем/i, src: 'assets/news/topic-tactics.jpg', caption: 'Тренерский план на игру' },
+    { re: /истори|за всю историю|легенд|архив/i, src: 'assets/news/topic-history.jpg', caption: 'Клубный музей: трофеи прошлых лет' },
+    { re: /данн|статистик|владени|xg|цифр|аналитик|азбука|карта/i, srcs: [
+      { src: 'assets/news/topic-data.jpg', caption: 'Аналитическая комната клуба: данные матча' },
+      { src: 'assets/news/topic-table.jpg', caption: 'Табло стадиона: цифры тура' }] },
+    { re: /болельщик|трибун|атмосфер|фанат/i, src: 'assets/news/hero-football-fans.jpg', caption: 'Трибуны: файеры, шарфы и холодный свет ночного матча' },
+  ];
+  const STORY_FALLBACK = [
+    { src: 'assets/news/hero-football-stadium.jpg', caption: 'Стадион перед матчем: свет прожекторов и полные трибуны' },
+    { src: 'assets/news/hero-football-tunnel.jpg', caption: 'Выход из подтрибунного коридора на поле' },
+    { src: 'assets/news/hero-football-action.jpg', caption: 'Единоборство в штрафной: борьба за мяч на мокром газоне' },
+    { src: 'assets/news/topic-trophy.jpg', caption: 'Кубок Суперлиги в свете прожекторов' },
+  ];
+
+  function storyCover(game, a, i) {
+    if (game === 'fc27') {
+      const text = [a.title, a.lead, a.excerpt].filter(Boolean).join(' ');
+      for (const rule of TOPICS) {
+        if (!rule.re.test(text)) continue;
+        const variants = rule.srcs || [{ src: rule.src, caption: rule.caption }];
+        return variants[hashOf(a.title || '') % variants.length];
+      }
+      return STORY_FALLBACK[i % STORY_FALLBACK.length];
+    }
+    const list = COVERS[game] || COVERS.fc27;
+    return list[i % list.length];
+  }
+
   /* ---------- разбор строки отчёта о матче ---------- */
   function splitTopLevel(text, sep) {
     const out = [];
@@ -272,10 +342,20 @@
   function finalize(a, t, i) {
     // у матчевых отчётов обложка привязана к паре команд, у аналитики — чередуется по номеру,
     // иначе соседние лонгриды получают одну и ту же фотографию
-    const cv = (a.home || a.away)
-      ? cover(t.g, (a.title || '') + '|' + (a.home || '') + (a.away || ''), i)
-      : (COVERS[t.g] || COVERS.fc27)[i % (COVERS[t.g] || COVERS.fc27).length];
+    // обзор матча получает фон домашнего стадиона, лонгрид — картинку по теме
+    let cv = null;
+    if (t.g === 'fc27') {
+      if (a.kind === 'match' || a.home) cv = stadiumCover(a.home) || stadiumCover(a.away);
+      if (!cv) cv = storyCover(t.g, a, i);
+      if (!cv) cv = cover(t.g, (a.title || '') + '|' + (a.home || '') + (a.away || ''), i);
+    } else {
+      cv = (a.home || a.away)
+        ? cover(t.g, (a.title || '') + '|' + (a.home || '') + (a.away || ''), i)
+        : (COVERS[t.g] || COVERS.fc27)[i % (COVERS[t.g] || COVERS.fc27).length];
+    }
     a.cover = cv;
+    // «Интер» (Интер) → «Интер» — источник иногда дублирует имя клуба в скобках
+    a.title = String(a.title || '').replace(/«([^»]{2,40})»\s*\(\1\)/g, '«$1»');
     a.game = t.g;
     a.season = a.season || t.s;
     a.id = t.i + '-' + i;
