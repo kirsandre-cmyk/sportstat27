@@ -1915,3 +1915,5 @@ html[data-theme="light"] .md-tab.is-active{color:#fff}
 .savecard__link{font:600 12px var(--font);color:var(--accent)}
 .gmedia__tag{position:absolute;left:10px;top:10px;padding:3px 8px;border-radius:6px;font:700 10px var(--font);
   letter-spacing:.08em;text-transform:uppercase;color:#04161b;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.gmedia.is-loading::after{opacity:1;background:rgba(4,10,14,.55);content:"загрузка…";display:flex;align-items:center;justify-content:center;
+  font:600 12px var(--font);letter-spacing:.06em;color:var(--text-dim)}

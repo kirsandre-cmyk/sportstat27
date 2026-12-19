@@ -3397,9 +3397,7 @@
     const playBadge = `<div class="gmedia__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></div>`;
 
     const media = (c) => `<div class="gmedia" data-src="${c.video}">
-        <video class="gmedia__video" preload="none" playsinline poster="${c.poster}" muted>
-          <source src="${c.video}" type="video/mp4">
-        </video>
+        <video class="gmedia__video" preload="none" playsinline poster="${c.poster}" muted data-src="${c.video}"></video>
         ${playBadge}
         ${c.duration ? `<span class="gmedia__dur">${Math.round(c.duration)} c</span>` : ''}
       </div>`;
@@ -3477,8 +3475,12 @@
     // клик по превью — включаем плеер; наведение — тихий предпросмотр
     app.querySelectorAll('.gmedia').forEach((box) => {
       const v = box.querySelector('video');
+      const load = () => { if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src; };
+      v.addEventListener('canplay', () => box.classList.remove('is-loading'));
       const start = () => {
         box.classList.add('is-playing');
+        if (!v.getAttribute('src')) box.classList.add('is-loading');
+        load();
         v.controls = true;
         v.muted = false;
         v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
@@ -3486,10 +3488,11 @@
       box.addEventListener('click', (e) => { if (!box.classList.contains('is-playing')) { e.preventDefault(); start(); } });
       box.addEventListener('mouseenter', () => {
         if (box.classList.contains('is-playing')) return;
-        v.muted = true;
-        v.play().catch(() => {});
+        if (!window.matchMedia('(hover:hover)').matches) return;
+        box._previewT = setTimeout(() => { load(); v.muted = true; v.play().catch(() => {}); }, 220);
       });
       box.addEventListener('mouseleave', () => {
+        clearTimeout(box._previewT);
         if (box.classList.contains('is-playing')) return;
         v.pause();
         try { v.currentTime = 0; } catch (e) { /* ignore */ }
@@ -3501,9 +3504,7 @@
   const savePlayBadge = `<div class="gmedia__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></div>`;
 
   const saveMedia = (c, cls = '') => `<div class="gmedia ${cls}" data-src="${esc(c.video)}">
-      <video class="gmedia__video" preload="none" playsinline poster="${esc(c.poster || '')}" muted>
-        <source src="${esc(c.video)}" type="video/mp4">
-      </video>
+      <video class="gmedia__video" preload="none" playsinline poster="${esc(c.poster || '')}" muted data-src="${esc(c.video)}"></video>
       ${savePlayBadge}
       ${c.duration ? `<span class="gmedia__dur">${Math.round(c.duration)} c</span>` : ''}
       <span class="gmedia__tag">сейв</span>
@@ -3648,8 +3649,12 @@
     app.querySelectorAll('.gmedia').forEach((box) => {
       const v = box.querySelector('video');
       if (!v) return;
+      const load = () => { if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src; };
+      v.addEventListener('canplay', () => box.classList.remove('is-loading'));
       const start = () => {
-        box.classList.add('is-playing');
+        box.classList.add('is-playing', 'is-loading');
+        box.classList.remove('is-loading');
+        load();
         v.controls = true;
         v.muted = false;
         v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
@@ -3657,10 +3662,11 @@
       box.addEventListener('click', (e) => { if (!box.classList.contains('is-playing')) { e.preventDefault(); start(); } });
       box.addEventListener('mouseenter', () => {
         if (box.classList.contains('is-playing')) return;
-        v.muted = true;
-        v.play().catch(() => {});
+        if (!window.matchMedia('(hover:hover)').matches) return;
+        box._previewT = setTimeout(() => { load(); v.muted = true; v.play().catch(() => {}); }, 220);
       });
       box.addEventListener('mouseleave', () => {
+        clearTimeout(box._previewT);
         if (box.classList.contains('is-playing')) return;
         v.pause();
         try { v.currentTime = 0; } catch (e) { /* ignore */ }
