@@ -136,6 +136,7 @@
     window.SS_GOALS = d.goals || [];
     buildIndex();
     registerRoundStars(d);
+    try { if (window.SSFoot) window.SSFoot.build(d); } catch (e) { console.warn('SSFoot:', e); }
     if (!S.season) S.season = defaultSeason(S.game);
     window.addEventListener('hashchange', route);
     route();
@@ -305,6 +306,9 @@
       view = 'players';
       if (p.get('g') && GAME_IDS.includes(p.get('g'))) S.players.game = p.get('g');
       if (p.get('q') !== null) S.players.q = p.get('q') || '';
+    } else if (parts[0] === 'matchday') {
+      view = 'matchday';
+      S.mdTab = parts[1] || 'tour';
     } else if (parts[0] === 'analytics') {
       view = 'analytics';
     } else if (parts[0] === 'goals') {
@@ -335,6 +339,7 @@
     else if (view === 'vs') renderCompare(S.vs.kind, S.vs.a, S.vs.b);
     else if (view === 'team') renderTeamProfile(S.teamId);
     else if (view === 'player') renderPlayerProfile(S.playerName);
+    else if (view === 'matchday') renderMatchday(S.mdTab);
     else if (view === 'analytics') renderAnalytics();
     else if (view === 'goals') renderGoals();
     else if (view === 'awards') renderAwards();
@@ -353,7 +358,7 @@
   const urlTable = (id) => `#/t/${id}`;
 
   function markNav() {
-    const map = { home: ['home'], common: ['common'], tables: ['tables'], countries: ['countries'], players: ['players'], teams: ['teams'], team: ['teams'], player: ['players'], analytics: ['analytics'], data: ['data'], goals: ['goals'], section: ['home'], table: ['home'], article: [] };
+    const map = { matchday: ['matchday'], home: ['home'], common: ['common'], tables: ['tables'], countries: ['countries'], players: ['players'], teams: ['teams'], team: ['teams'], player: ['players'], analytics: ['analytics'], data: ['data'], goals: ['goals'], section: ['home'], table: ['home'], article: [] };
     const active = map[S.view] || [];
     $$('#mainnav a').forEach((a) => a.classList.toggle('is-active', active.includes(a.dataset.nav)));
   }
@@ -385,6 +390,12 @@
           }).join('')}
         </div>
       </div>
+
+      ${g === 'fc27' ? `<div>
+        <a class="side__item ${S.view === 'matchday' ? 'is-active' : ''}" href="#/matchday">
+          ${icon('calendar')}<span>Матч-центр</span><span class="side__n">7</span>
+        </a>
+      </div>` : ''}
 
       <div class="side__common">
         <div class="side__label">Итоги и рейтинги</div>
@@ -639,6 +650,7 @@
 
         <div class="dash__actions">
           <a class="btn btn--primary" href="#/tables">${icon('table')} Все таблицы</a>
+          ${isFc ? `<a class="btn" href="#/matchday">${icon('calendar')} Матч-центр</a>` : ''}
           ${isFc ? `<a class="btn" href="${urlSection('Плей-офф')}">${icon('trophy')} Сетка плей-офф</a>` : ''}
           <a class="btn" href="#/teams">${icon('users')} Команды</a>
           <a class="btn" href="#/players">${icon('user')} Игроки</a>
@@ -687,6 +699,7 @@
             ${playoffTable ? `<p class="hint" style="margin:12px 0 0">Плей-офф ${s} разыгран — в сетке виден весь путь к финалу.</p>` : `<p class="hint" style="margin:12px 0 0">Плей-офф ${s} стартует после группового этапа: сейчас ${progress ? progress.played : 0} из ${progress ? progress.roundsTotal : 0} туров.</p>`}
           </div>
         </div>` : ''}
+        ${isFc ? mdDashCard() : ''}
       </div>
 
       ${cards.length ? `<div class="cards-grid" style="margin:18px 0">${cards.join('')}</div>` : ''}
@@ -2167,6 +2180,8 @@
           </tr>`).join('')}</tbody>
         </table></div></div></div>` : ''}
 
+      ${footTeamBlock(team)}
+
       ${(team.wiki && (team.wiki.extract || team.wiki.url)) ? `<div class="card" style="margin-top:12px"><div class="card__head"><span class="card__ic">${icon('news')}</span><h2>Из Википедии</h2>
         ${team.wiki.url ? `<a class="card__more" href="${esc(team.wiki.url)}" target="_blank" rel="noopener">Открыть статью ↗</a>` : ''}</div>
         <div class="card__body"><p class="wikitext">${esc(team.wiki.extract || '')}</p></div></div>` : ''}
@@ -2254,6 +2269,8 @@
           <span class="tablerow__name">${esc(x.table || '')}</span>
           <span class="tablerow__meta">${esc(x.section || '')}${x.season ? ' · ' + x.season : ''}</span>
         </a>`).join('')}${tablesList.length > 40 ? `<p class="hint">и ещё ${tablesList.length - 40}</p>` : ''}</div></div>` : ''}
+
+      ${footPlayerBlock(rawName, player)}
 
       ${(wiki.extract || wiki.url) ? `<div class="card" style="margin-top:12px"><div class="card__head"><span class="card__ic">${icon('news')}</span><h2>Из Википедии</h2>
         ${wiki.url ? `<a class="card__more" href="${esc(wiki.url)}" target="_blank" rel="noopener">Открыть статью ↗</a>` : ''}</div>
@@ -2443,6 +2460,8 @@
           <div class="pagehead__meta"><span class="tag tag--accent">${cs.length} ${plural(cs.length, 'страна', 'страны', 'стран')}</span><span class="tag">за всю историю</span></div>
         </div>
       </div>
+
+      ${countriesMapHTML(cs)}
 
       <div class="panel">
         <div class="panel__head"><h2>${icon('flag')} Таблица стран — за всю историю</h2></div>
@@ -2721,6 +2740,632 @@
         ? `<div class="card"><div class="empty"><strong>Для ${GAME_NAME[S.game]} · сезон ${sKey} аналитических выгрузок нет</strong>
            <span class="hint">Выберите другой сезон слева — например, 2027.</span></div></div>` : ''}
     `;
+  }
+
+  /* =========================================================
+     МАТЧ-ЦЕНТР (футбол, EA FC 27)
+     Все расчёты — из window.SSFoot (site/football.js).
+     Табы: тур · форма · дом и гости · голы по минутам ·
+           профиль игры · рейтинг лиг · прогнозы
+     ========================================================= */
+  const MD_TABS = [
+    ['tour', 'Тур', 'calendar'],
+    ['form', 'Форма', 'chart'],
+    ['homeaway', 'Дом и гости', 'home'],
+    ['minutes', 'Голы по минутам', 'clock'],
+    ['profile', 'Профиль игры', 'ball'],
+    ['leagues', 'Рейтинг лиг', 'flag'],
+    ['predict', 'Прогнозы', 'crown'],
+  ];
+
+  function footLib() {
+    const F = window.SSFoot;
+    if (!F || !S.data) return null;
+    try { F.build(S.data); } catch (e) { console.warn('SSFoot:', e); return null; }
+    return F;
+  }
+
+  const mdState = () => (S.md || (S.md = { tab: 'tour', season: null, league: null, tour: null, team: '', predLeague: null, predTour: null }));
+
+  function mdSeason(F) {
+    const st = mdState();
+    if (!st.season || !F.hasData(st.season)) {
+      const withLeagues = F.seasons().filter((s) => F.leagues(s).length).pop();
+      st.season = withLeagues || F.seasons().filter((s) => F.hasData(s)).pop() || String(S.season);
+    }
+    return String(st.season);
+  }
+
+  const formBadges = (str, extra = '') => {
+    const chars = String(str || '').split('');
+    if (!chars.length) return '<span class="hint">—</span>';
+    return `<span class="fb ${extra}">${chars.map((c) => {
+      const k = c.toLowerCase();
+      const t = k === 'w' ? 'победа' : k === 'd' ? 'ничья' : 'поражение';
+      return `<span class="fb__i fb__i--${k}" title="${t}">${k === 'w' ? 'В' : k === 'd' ? 'Н' : 'П'}</span>`;
+    }).join('')}</span>`;
+  };
+
+  const mdEmpty = (text, hint) => `<div class="card"><div class="empty"><strong>${esc(text)}</strong>${hint ? `<span class="hint">${esc(hint)}</span>` : ''}</div></div>`;
+
+  const mdSelect = (name, options, value) => `<label class="mdctl__f"><select data-md="${name}">${options.map((o) => `<option value="${esc(o[0])}" ${String(o[0]) === String(value) ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select></label>`;
+
+  const mdTopLeague = (F, season) => {
+    const best = F.leagueRatings(season)[0];
+    return best ? best.key : '';
+  };
+
+  const mdSeasonChips = (F, season) => `<div class="chips">${F.seasons().filter((s) => F.hasData(s)).reverse().map((s) => `<button class="chip ${s === season ? 'is-active' : ''}" data-mdseason="${s}" type="button">${s}</button>`).join('')}</div>`;
+
+  const fxRow = (m) => {
+    const hw = m.hg > m.ag;
+    const aw = m.ag > m.hg;
+    const href = m.src === 'report' ? `#/news/${m.tableId}/${m.idx}` : `#/t/${m.tableId}`;
+    return `<a class="fx" href="${href}" title="${esc(m.comp)}${m.tour ? ' · ' + m.tour + '-й тур' : ''}">
+      <span class="fx__t fx__t--h ${hw ? 'is-win' : ''}">${esc(teamDisplay(stripColor(m.home)))}</span>
+      <span class="fx__sc"><b>${m.hg}</b><i>:</i><b>${m.ag}</b></span>
+      <span class="fx__t fx__t--a ${aw ? 'is-win' : ''}">${esc(teamDisplay(stripColor(m.away)))}</span>
+    </a>`;
+  };
+
+  function mdDashCard() {
+    const F = footLib();
+    if (!F) return '';
+    const season = F.seasons().filter((x) => F.leagues(x).length).pop();
+    if (!season) return '';
+    const lg = F.leagueRatings(season)[0];
+    if (!lg) return '';
+    const tours = F.toursList(season, lg.key);
+    const last = tours[tours.length - 1];
+    if (!last) return '';
+    const list = F.round(season, last.tour, lg.key);
+    return `<div class="card dashcard">
+      <div class="card__head"><span class="card__ic">${icon('calendar')}</span><h2>${last.tour}-й тур · ${esc(lg.league)}</h2>
+        <a class="card__more" href="#/matchday/tour">матч-центр →</a></div>
+      <div class="card__body"><div class="fxlist fxlist--tight">${list.slice(0, 6).map(fxRow).join('')}</div>
+        <p class="hint" style="margin:10px 0 0">${esc(lg.country)} · ${list.length} ${plural(list.length, 'матч', 'матча', 'матчей')} в туре, сезон ${season}</p></div>
+    </div>`;
+  }
+
+  /* ---------- экран ---------- */
+  function renderMatchday(tab) {
+    const F = footLib();
+    const st = mdState();
+    st.tab = MD_TABS.some((t) => t[0] === tab) ? tab : 'tour';
+    if (!F) {
+      app.innerHTML = mdEmpty('Футбольная аналитика не загрузилась', 'Модуль site/football.js не подключён.');
+      return;
+    }
+    const season = mdSeason(F);
+    if (Number(S.season) !== Number(season)) { S.season = Number(season); renderSidebar(); }
+    const sum = F.summary(season);
+    const body = st.tab === 'tour' ? mdTourHTML(F, season)
+      : st.tab === 'form' ? mdFormHTML(F, season)
+      : st.tab === 'homeaway' ? mdHomeAwayHTML(F, season)
+      : st.tab === 'minutes' ? mdMinutesHTML(F, season)
+      : st.tab === 'profile' ? mdProfileHTML(F, season)
+      : st.tab === 'leagues' ? mdLeaguesHTML(F, season)
+      : mdPredictHTML(F, season);
+
+    app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[S.game], href: urlHome() }, { label: 'Матч-центр' }])}
+      <div class="pagehead">
+        <div>
+          <h1>Матч-центр</h1>
+          <div class="pagehead__sub">Календарь туров, форма, дом и гости, минуты голов, профиль игры, рейтинг лиг и прогнозы — всё считается по матчам из открытых данных.</div>
+          <div class="pagehead__meta">
+            <span class="tag tag--accent">${numRu(sum.matches)} ${plural(sum.matches, 'матч', 'матча', 'матчей')}</span>
+            <span class="tag">${numRu(sum.goals)} ${plural(sum.goals, 'гол', 'гола', 'голов')}</span>
+            <span class="tag">${sum.goalsPerMatch.toFixed(2)} гола за матч</span>
+            <span class="tag">${sum.leagues} ${plural(sum.leagues, 'лига', 'лиги', 'лиг')} · ${sum.tours} туров</span>
+            <span class="tag">${sum.reports} ${plural(sum.reports, 'обзор', 'обзора', 'обзоров')}</span>
+          </div>
+        </div>
+        <div class="pagehead__side">${mdSeasonChips(F, season)}</div>
+      </div>
+      <div class="md-tabs">${MD_TABS.map(([k, label, ic]) => `<a class="md-tab ${k === st.tab ? 'is-active' : ''}" href="#/matchday/${k}">${icon(ic)} ${label}</a>`).join('')}</div>
+      ${body}
+    `;
+
+    $$('[data-mdseason]').forEach((b) => b.addEventListener('click', () => {
+      st.season = b.dataset.mdseason;
+      st.league = null; st.tour = null; st.team = ''; st.predLeague = null; st.predTour = null;
+      renderMatchday(st.tab);
+    }));
+    $$('[data-md]').forEach((sel) => sel.addEventListener('change', () => {
+      const k = sel.dataset.md;
+      st[k] = k === 'tour' || k === 'predTour' ? Number(sel.value) : sel.value;
+      if (k === 'league') { st.tour = null; }
+      if (k === 'predLeague') { st.predTour = null; }
+      if (k === 'predLeague') st.predLeague = sel.value;
+      renderMatchday(st.tab);
+    }));
+  }
+
+  /* ---------- тур ---------- */
+  function mdTourHTML(F, season) {
+    const st = mdState();
+    const leagues = F.leagues(season);
+    if (!leagues.length && !F.summary(season).reports) return mdEmpty('За сезон ' + season + ' матчей нет', 'Выберите другой сезон.');
+    const comps = [['', 'Все турниры'], ...leagues.map((l) => [l.key, l.key])];
+    if (st.league == null) st.league = mdTopLeague(F, season) || '';
+    if (!comps.some((c) => c[0] === st.league)) st.league = '';
+    if (!st.league) {
+      // обзоры Суперлиги тоже матчи — добавим отдельным пунктом
+      const rep = F.summary(season).reports;
+      if (rep) comps.splice(1, 0, ['Суперлига', 'Суперлига (обзоры)']);
+    }
+    const tours = F.toursList(season, st.league || null);
+    if (!tours.length) return mdEmpty('В выбранном турнире нет туров', 'Смените турнир.');
+    let tour = Number(st.tour);
+    if (!tours.some((t) => t.tour === tour)) { tour = tours[tours.length - 1].tour; st.tour = tour; }
+    const list = F.round(season, tour, st.league || null);
+    const byComp = new Map();
+    list.forEach((m) => { if (!byComp.has(m.comp)) byComp.set(m.comp, []); byComp.get(m.comp).push(m); });
+    const goals = list.reduce((a, m) => a + m.hg + m.ag, 0);
+    const draws = list.filter((m) => m.hg === m.ag).length;
+    const big = list.slice().sort((a, b) => Math.abs(b.hg - b.ag) - Math.abs(a.hg - a.ag))[0];
+
+    return `
+      <div class="mdctl">
+        ${mdSelect('league', comps, st.league)}
+        ${mdSelect('tour', tours.map((t) => [t.tour, `${t.tour}-й тур · ${t.count} матчей`]), tour)}
+        <span class="mdctl__sum">${list.length} ${plural(list.length, 'матч', 'матча', 'матчей')} · ${goals} ${plural(goals, 'гол', 'гола', 'голов')}${list.length ? ` · ${(goals / list.length).toFixed(2)} за матч` : ''} · ${draws} ${plural(draws, 'ничья', 'ничьи', 'ничьих')}</span>
+      </div>
+      ${[...byComp.entries()].map(([comp, ms]) => `
+        <div class="panel">
+          <div class="panel__head"><h2>${esc(comp)}</h2><span class="hint">${ms.length} ${plural(ms.length, 'матч', 'матча', 'матчей')}</span></div>
+          <div class="fxlist">${ms.map(fxRow).join('')}</div>
+        </div>`).join('')}
+      ${big && Math.abs(big.hg - big.ag) >= 2 ? `<p class="hint">Крупнейшая победа тура: ${esc(teamDisplay(stripColor(big.home)))} — ${esc(teamDisplay(stripColor(big.away)))} ${big.hg}:${big.ag}.</p>` : ''}
+    `;
+  }
+
+  /* ---------- форма ---------- */
+  function mdFormHTML(F, season) {
+    const st = mdState();
+    const leagues = F.leagues(season);
+    if (!leagues.length) return mdEmpty('Форма строится по матчам лиг', 'За сезон ' + season + ' календаря лиг нет — выберите 2028.');
+    if (st.league == null || !leagues.some((l) => l.key === st.league)) st.league = mdTopLeague(F, season);
+    const table = F.leagueTable(st.league, season);
+    if (!table) return mdEmpty('Нет таблицы для этой лиги');
+    const points5 = (s) => s.split('').reduce((a, c) => a + (c === 'W' ? 3 : c === 'D' ? 1 : 0), 0);
+    const streakOf = (team) => {
+      const all = F.form(team, { season, comp: st.league, all: true });
+      if (!all.length) return '—';
+      const last = all[all.length - 1].res;
+      let n = 0;
+      for (let i = all.length - 1; i >= 0 && all[i].res === last; i--) n++;
+      return `${n} ${plural(n, 'матч', 'матча', 'матчей')} ${last === 'W' ? 'побед' : last === 'D' ? 'ничьих' : 'поражений'} подряд`;
+    };
+    const best5 = table.rows.slice().sort((a, b) => points5(b.form) - points5(a.form))[0];
+    return `
+      <div class="mdctl">${mdSelect('league', leagues.map((l) => [l.key, `${l.country} — ${l.league}`]), st.league)}
+        <span class="mdctl__sum">последние 5 матчей в лиге · ${table.rows.length} команд</span></div>
+      <div class="panel"><div class="panel__head"><h2>${esc(st.league)} · форма</h2><span class="hint">В / Н / П</span></div>
+        <div class="tablewrap"><table class="data">
+          <thead><tr><th class="idx">#</th><th>Команда</th><th>Форма</th><th class="num">Очки за 5</th><th class="num">Голы за 5</th><th>Серия</th><th class="num">Сила</th><th class="num">Очки</th><th class="num">±</th></tr></thead>
+          <tbody>${table.rows.map((r) => {
+            const f = F.form(r.team, { season, comp: st.league, n: 5 });
+            const gf = f.reduce((a, x) => a + Number(x.score.split(':')[0]), 0);
+            return `<tr>
+              <td class="idx"><span class="rank-badge ${r.pos <= 3 ? 'rank-badge--' + r.pos : ''}">${r.pos}</span></td>
+              <td><strong>${esc(teamDisplay(stripColor(r.team)))}</strong></td>
+              <td>${formBadges(r.form)}</td>
+              <td class="num"><strong>${points5(r.form)}</strong></td>
+              <td class="num">${gf}</td>
+              <td class="dim">${esc(streakOf(r.team))}</td>
+              <td class="num dim">${r.strength ? r.strength.toFixed(2) : '—'}</td>
+              <td class="num">${r.pts}</td>
+              <td class="num">${diffRu(r.gd)}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>
+      </div>
+      ${best5 ? `<p class="hint">Лучшая форма в лиге — ${esc(teamDisplay(stripColor(best5.team)))}: ${points5(best5.form)} ${plural(points5(best5.form), 'очко', 'очка', 'очков')} за 5 матчей (${formBadges(best5.form)}).</p>` : ''}
+    `;
+  }
+
+  /* ---------- дом и гости ---------- */
+  function mdHomeAwayHTML(F, season) {
+    const st = mdState();
+    const leagues = F.leagues(season);
+    if (!leagues.length) return mdEmpty('Дом и гости считаются по матчам лиг', 'Выберите сезон 2028.');
+    if (st.league == null || !leagues.some((l) => l.key === st.league)) st.league = mdTopLeague(F, season);
+    const table = F.leagueTable(st.league, season);
+    if (!table) return mdEmpty('Нет таблицы для этой лиги');
+    const rows = table.rows.slice().sort((a, b) => (b.home.ppg - b.away.ppg) - (a.home.ppg - a.away.ppg));
+    const homeBest = table.rows.slice().sort((a, b) => b.home.ppg - a.home.ppg)[0];
+    const awayBest = table.rows.slice().sort((a, b) => b.away.ppg - a.away.ppg)[0];
+    return `
+      <div class="mdctl">${mdSelect('league', leagues.map((l) => [l.key, `${l.country} — ${l.league}`]), st.league)}
+        <span class="mdctl__sum">отсортировано по разнице «дом минус гости»</span></div>
+      <div class="panel"><div class="panel__head"><h2>${esc(st.league)} · дом и гости</h2><span class="hint">очки за игру</span></div>
+        <div class="tablewrap"><table class="data">
+          <thead><tr><th>Команда</th><th class="num">Дома: И</th><th class="num">В</th><th class="num">Н</th><th class="num">П</th><th class="num">Голы</th><th class="num">Очки</th><th class="num">За игру</th>
+            <th class="num">В гостях: И</th><th class="num">В</th><th class="num">Н</th><th class="num">П</th><th class="num">Голы</th><th class="num">Очки</th><th class="num">За игру</th><th class="num">Δ</th></tr></thead>
+          <tbody>${rows.map((r) => {
+            const d = r.home.ppg - r.away.ppg;
+            return `<tr>
+              <td><strong>${esc(teamDisplay(stripColor(r.team)))}</strong></td>
+              <td class="num">${r.home.p}</td><td class="num">${r.home.w}</td><td class="num">${r.home.d}</td><td class="num">${r.home.l}</td>
+              <td class="num">${r.home.gf}:${r.home.ga}</td><td class="num">${r.home.pts}</td><td class="num"><strong>${r.home.ppg.toFixed(2)}</strong></td>
+              <td class="num">${r.away.p}</td><td class="num">${r.away.w}</td><td class="num">${r.away.d}</td><td class="num">${r.away.l}</td>
+              <td class="num">${r.away.gf}:${r.away.ga}</td><td class="num">${r.away.pts}</td><td class="num"><strong>${r.away.ppg.toFixed(2)}</strong></td>
+              <td class="num ${d > 0 ? 'win' : d < 0 ? 'loss' : 'dim'}">${d > 0 ? '+' : ''}${d.toFixed(2)}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>
+      </div>
+      <p class="hint">Лучше всех дома играет ${esc(teamDisplay(stripColor(homeBest.team)))} (${homeBest.home.ppg.toFixed(2)} очка за матч), в гостях — ${esc(teamDisplay(stripColor(awayBest.team)))} (${awayBest.away.ppg.toFixed(2)}).</p>
+    `;
+  }
+
+  /* ---------- голы по минутам ---------- */
+  function minutesChart(own, opp, maxVal) {
+    const max = Math.max(1, maxVal || 1);
+    const buckets = window.SSFoot.buckets;
+    return `<div class="minchart">${buckets.map((b, i) => {
+      const a = own[i] || 0;
+      const c = opp[i] || 0;
+      const bar = (v, cls) => (v ? `<span class="minchart__bar ${cls}" style="height:${Math.max(6, (v / max) * 100).toFixed(1)}%"><b>${v}</b></span>` : '');
+      return `<div class="minchart__col" title="${b.label} мин: забито ${a}, пропущено ${c}">
+        <div class="minchart__bars">${bar(a, 'minchart__bar--own')}${bar(c, 'minchart__bar--opp')}</div>
+        <div class="minchart__lab">${b.label}</div>
+      </div>`;
+    }).join('')}</div>`;
+  }
+
+  function mdMinutesHTML(F, season) {
+    const st = mdState();
+    const teams = F.reportTeams(season);
+    if (!teams.length) return mdEmpty('Голов по минутам за этот сезон нет', 'Разбор минут есть в обзорах Суперлиги — попробуйте 2026 или 2028.');
+    if (!teams.includes(st.team)) st.team = teams.slice().sort((a, b) => F.minutes(b, season).goals - F.minutes(a, season).goals)[0] || teams[0];
+    const m = F.minutes(st.team, season);
+    const lg = F.leagueMinutes(season);
+    const max = Math.max(...m.for, ...m.against, 1);
+    const total = m.goals;
+    const topBucket = F.buckets.reduce((best, b, i) => (m.for[i] > (best.n || 0) ? { n: m.for[i], label: b.label } : best), { n: 0, label: '—' });
+    const late = m.scored.filter((x) => x >= 76).length;
+    const early = m.scored.filter((x) => x <= 15).length;
+    const oppLate = m.concededList.filter((x) => x >= 76).length;
+    return `
+      <div class="mdctl">${mdSelect('team', teams.slice().sort((a, b) => a.localeCompare(b, 'ru')).map((t) => [t, t]), st.team)}
+        <span class="mdctl__sum">${m.matches} ${plural(m.matches, 'матч', 'матча', 'матчей')} с разбором минут · ${total} ${plural(total, 'гол', 'гола', 'голов')}</span></div>
+      <div class="grid2">
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('clock')}</span><h2>${esc(st.team)}: когда забивает</h2></div>
+          <div class="card__body">
+            ${minutesChart(m.for, m.against, max)}
+            <div class="legend"><span class="legend__i"><i style="background:var(--accent)"></i>забитые</span><span class="legend__i"><i style="background:var(--danger)"></i>пропущенные</span></div>
+            <div class="kv"><span>Любимый отрезок</span><span>${topBucket.n ? topBucket.label + ' мин · ' + topBucket.n + ' ' + plural(topBucket.n, 'гол', 'гола', 'голов') : '—'}</span></div>
+            <div class="kv"><span>Голы в концовке (76+)</span><span>${late} из ${total || 0}${total ? ' · ' + Math.round(late / total * 100) + '%' : ''}</span></div>
+            <div class="kv"><span>Ранние голы (1–15)</span><span>${early}${total ? ' · ' + Math.round(early / total * 100) + '%' : ''}</span></div>
+            <div class="kv"><span>Пропущено в концовке (76+)</span><span>${oppLate} из ${m.conceded || 0}</span></div>
+          </div>
+        </div>
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('chart')}</span><h2>Минуты голов в турнире</h2><span class="card__more">${lg.matches} ${plural(lg.matches, 'матч', 'матча', 'матчей')}</span></div>
+          <div class="card__body">
+            <div class="barlist">${F.buckets.map((b, i) => {
+              const share = lg.goals ? (lg.for[i] / lg.goals * 100) : 0;
+              return `<div class="bar"><span class="bar__label">${b.label}</span><span class="bar__track"><span class="bar__fill" style="width:${share.toFixed(1)}%"></span></span><span class="bar__val">${share.toFixed(0)}%</span></div>`;
+            }).join('')}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ---------- профиль игры ---------- */
+  function mdProfileHTML(F, season) {
+    const st = mdState();
+    const teams = F.reportTeams(season);
+    if (!teams.length) return mdEmpty('Профиль игры строится по статистике обзоров', 'Есть только обзоры Суперлиги — выберите другой сезон.');
+    if (!teams.includes(st.team)) st.team = teams.slice().sort((a, b) => F.minutes(b, season).goals - F.minutes(a, season).goals)[0] || teams[0];
+    const p = F.profile(st.team, season);
+    const lg = F.leagueAverages(season);
+    if (!p) return mdEmpty('Нет статистики по этой команде');
+    const keys = Object.keys(p.avg).filter((k) => F.statLabel[k]).sort((a, b) => Object.keys(F.statLabel).indexOf(a) - Object.keys(F.statLabel).indexOf(b));
+    const maxByKey = {};
+    keys.forEach((k) => { maxByKey[k] = Math.max(p.avg[k] || 0, lg.avg[k] || 0, 1); });
+    return `
+      <div class="mdctl">${mdSelect('team', teams.slice().sort((a, b) => a.localeCompare(b, 'ru')).map((t) => [t, t]), st.team)}
+        <span class="mdctl__sum">${p.matches} ${plural(p.matches, 'матч', 'матча', 'матчей')} с расширенной статистикой · ${p.goalsFor}:${p.goalsAgainst}</span></div>
+      <div class="grid2">
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('ball')}</span><h2>${esc(st.team)}: профиль игры</h2><span class="card__more">средние за матч</span></div>
+          <div class="card__body">
+            ${keys.map((k) => {
+              const v = p.avg[k];
+              const avg = lg.avg[k] || 0;
+              const diff = v - avg;
+              return `<div class="mdmetric">
+                <span class="mdmetric__k">${esc(F.statLabel[k])}</span>
+                <span class="mdmetric__v">${v.toFixed(v >= 10 ? 0 : 2)}</span>
+                <span class="bar__track mdmetric__bar"><span class="bar__fill" style="width:${Math.min(100, v / maxByKey[k] * 100).toFixed(1)}%"></span></span>
+                <span class="mdmetric__d ${diff > 0 ? 'win' : diff < 0 ? 'loss' : 'dim'}">${diff > 0 ? '+' : ''}${diff.toFixed(diff >= 10 ? 0 : 1)} к среднему</span>
+              </div>`;
+            }).join('') || '<p class="hint">Статистика матчей пустая.</p>'}
+          </div>
+        </div>
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('table')}</span><h2>Дисциплина и итог</h2></div>
+          <div class="card__body">
+            ${kvRow('Матчей в выборке', numRu(p.matches))}
+            ${kvRow('Забито · пропущено', `${p.goalsFor} · ${p.goalsAgainst}`)}
+            ${kvRow('Жёлтые карточки', numRu(p.cards))}
+            ${kvRow('Красные карточки', numRu(p.reds))}
+            ${kvRow('Карточки соперников', numRu(p.cardsFor))}
+            ${lg.avg.poss ? kvRow('Владение', `${(p.avg.poss || 0).toFixed(0)}% · в турнире ${lg.avg.poss.toFixed(0)}%`) : ''}
+            ${lg.avg.xg ? kvRow('xG', `${(p.avg.xg || 0).toFixed(2)} · в турнире ${lg.avg.xg.toFixed(2)}`) : ''}
+            <p class="hint" style="margin:10px 0 0">Средние считаются по матчам с расширенной статистикой в обзорах (владение, удары, xG, пасы, сейвы, угловые, фолы).</p>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ---------- рейтинг лиг ---------- */
+  function mdLeaguesHTML(F, season) {
+    const rows = F.leagueRatings(season);
+    if (!rows.length) return mdEmpty('Рейтинг лиг доступен для сезона с календарём', 'Выберите 2028.');
+    const maxStrength = Math.max(...rows.map((r) => r.strength), 1);
+    return `
+      <div class="panel"><div class="panel__head"><h2>${icon('flag')} Рейтинг лиг · сезон ${season}</h2><span class="hint">${rows.length} ${plural(rows.length, 'лига', 'лиги', 'лиг')} · по средней силе составов</span></div>
+        <div class="tablewrap"><table class="data">
+          <thead><tr><th class="idx">#</th><th>Страна</th><th>Лига</th><th class="num">Команд</th><th class="num">Матчей</th><th>Сила</th>
+            <th class="num">Голов за матч</th><th class="num">Победы дома</th><th class="num">Ничьи</th><th class="num">Победы в гостях</th><th>Лидер</th><th class="num">Очки</th></tr></thead>
+          <tbody>${rows.map((r, i) => `<tr>
+            <td class="idx"><span class="rank-badge ${i < 3 ? 'rank-badge--' + (i + 1) : ''}">${i + 1}</span></td>
+            <td><strong>${esc(r.country)}</strong></td>
+            <td class="dim">${esc(r.league)}</td>
+            <td class="num">${r.teams}</td>
+            <td class="num">${r.matches}</td>
+            <td style="min-width:120px"><span class="bar__track" style="display:block;height:8px"><span class="bar__fill" style="display:block;width:${(r.strength / maxStrength * 100).toFixed(1)}%"></span></span>
+              <span class="dim" style="font:600 11px var(--mono)">${r.strength.toFixed(2)}</span></td>
+            <td class="num">${r.goalsPerMatch.toFixed(2)}</td>
+            <td class="num">${r.homeWinPct.toFixed(0)}%</td>
+            <td class="num">${r.drawPct.toFixed(0)}%</td>
+            <td class="num">${r.awayWinPct.toFixed(0)}%</td>
+            <td>${esc(teamDisplay(stripColor(r.topTeam)))}</td>
+            <td class="num"><strong>${r.topPoints}</strong></td>
+          </tr>`).join('')}</tbody>
+        </table></div>
+      </div>
+      <p class="hint">Сила — средняя оценка составов из турнирных таблиц. Доли исходов посчитаны по всем ${F.summary(season).matches.toLocaleString('ru-RU')} матчам сезона.</p>
+    `;
+  }
+
+  /* ---------- прогнозы ---------- */
+  function mdPredictHTML(F, season) {
+    const st = mdState();
+    const leagues = F.leagues(season);
+    if (!leagues.length) return mdEmpty('Прогнозы считаются по матчам лиг', 'Выберите сезон 2028.');
+    if (st.predLeague == null || !leagues.some((l) => l.key === st.predLeague)) st.predLeague = mdTopLeague(F, season);
+    const tours = F.toursList(season, st.predLeague);
+    let tour = Number(st.predTour);
+    if (!tours.some((t) => t.tour === tour)) { tour = tours[0] ? tours[0].tour : 1; st.predTour = tour; }
+    const rows = F.predictRound(season, tour, st.predLeague);
+    const done = rows.filter((r) => r.hit !== null);
+    const hits = done.filter((r) => r.hit).length;
+    const exact = rows.filter((r) => r.pred && r.pred.likely === `${r.match.hg}:${r.match.ag}`).length;
+    return `
+      <div class="mdctl">
+        ${mdSelect('predLeague', leagues.map((l) => [l.key, `${l.country} — ${l.league}`]), st.predLeague)}
+        ${mdSelect('predTour', tours.map((t) => [t.tour, `${t.tour}-й тур`]), tour)}
+        <span class="mdctl__sum">модель: пуассоновская по домашним и гостевым показателям · исход угадан в ${hits} из ${done.length}${exact ? ` · точный счёт — ${exact}` : ''}</span>
+      </div>
+      <div class="panel"><div class="panel__head"><h2>${esc(st.predLeague)} · ${tour}-й тур</h2><span class="hint">1 · X · 2 в процентах</span></div>
+        <div class="tablewrap"><table class="data">
+          <thead><tr><th>Матч</th><th class="num">Счёт</th><th>Прогноз</th><th class="num">xG</th><th class="num">Ожидаемый счёт</th><th>Исход</th></tr></thead>
+          <tbody>${rows.map((r) => {
+            const p = r.pred;
+            return `<tr>
+              <td><a href="#/t/${r.match.tableId}">${esc(teamDisplay(stripColor(r.match.home)))} — ${esc(teamDisplay(stripColor(r.match.away)))}</a></td>
+              <td class="num"><strong>${r.match.hg}:${r.match.ag}</strong></td>
+              <td style="min-width:190px">${p ? `<span class="pbars" title="1 — ${p.p1.toFixed(0)}%, X — ${p.px.toFixed(0)}%, 2 — ${p.p2.toFixed(0)}%">
+                  <span class="pbars__seg pbars__seg--1" style="width:${p.p1.toFixed(1)}%"></span>
+                  <span class="pbars__seg pbars__seg--x" style="width:${p.px.toFixed(1)}%"></span>
+                  <span class="pbars__seg pbars__seg--2" style="width:${p.p2.toFixed(1)}%"></span>
+                </span>
+                <span class="pbars__txt">${p.p1.toFixed(0)} · ${p.px.toFixed(0)} · ${p.p2.toFixed(0)}</span>` : '<span class="hint">нет данных</span>'}</td>
+              <td class="num dim">${p ? `${p.xgHome.toFixed(2)} — ${p.xgAway.toFixed(2)}` : '—'}</td>
+              <td class="num">${p ? esc(p.likely) : '—'}</td>
+              <td>${r.hit === null ? '<span class="hint">—</span>' : r.hit ? '<span class="win">угадано</span>' : '<span class="loss">мимо</span>'}</td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>
+      </div>
+      <p class="hint">Модель сравнивает результативность хозяев дома и гостей на выезде с силой обороны соперника: чем больше голов ждём, тем выше шансы. Это ретро-проверка модели на уже сыгранных турах.</p>
+    `;
+  }
+
+  /* =========================================================
+     Футбольные блоки в профилях клуба и игрока + карта стран
+     ========================================================= */
+  function footNames(team) {
+    const out = [];
+    const push = (v) => { if (v && !out.includes(v)) out.push(v); };
+    push(teamDisplay(team.name));
+    push(team.name);
+    (team.aliases || []).forEach((a) => push(teamDisplay(a)));
+    (team.wiki && team.wiki.title ? [team.wiki.title] : []).forEach((a) => push(a));
+    return out;
+  }
+
+  function footTeamData(team) {
+    const F = footLib();
+    if (!F) return null;
+    for (const s of F.seasons().slice().reverse()) {
+      for (const n of footNames(team)) {
+        if (!n) continue;
+        if (!F.teamMatches(n, s).length) continue;
+        const comp = F.teamLeague(n, s);
+        return { F, season: s, name: n, comp };
+      }
+    }
+    return null;
+  }
+
+  function footTeamBlock(team) {
+    const d = footTeamData(team);
+    if (!d) return '';
+    const { F, season, name, comp } = d;
+    const league = comp ? F.teamMatches(name, season, comp) : [];
+    const reports = F.teamMatches(name, season).filter((m) => m.src === 'report');
+    const sp = comp ? F.splits(name, season, comp) : null;
+    const mins = reports.length ? F.minutes(name, season) : null;
+    const prof = reports.length ? F.profile(name, season) : null;
+    const lgAvg = reports.length ? F.leagueAverages(season) : null;
+    const leagueForm = comp ? F.form(name, { season, comp, n: 5 }) : [];
+    const supForm = reports.length ? F.form(name, { season, n: 5 }) : [];
+    const lastMatches = (comp ? league : reports).slice(-8).reverse();
+
+    return `<div class="card" style="margin-top:12px"><div class="card__head"><span class="card__ic">${icon('calendar')}</span><h2>Матч-аналитика · сезон ${season}</h2>
+        <a class="card__more" href="#/matchday/form">матч-центр →</a></div>
+      <div class="card__body">
+        <div class="footcols">
+          <div>
+            <div class="footsub">Форма и результаты</div>
+            ${comp ? `<div class="kv"><span>Чемпионат</span><span>${esc(comp)}</span></div>
+            <div class="kv"><span>Форма в лиге (5)</span><span>${formBadges(leagueForm.map((x) => x.res).join(''))}</span></div>
+            <div class="kv"><span>Матчей в лиге</span><span>${league.length}</span></div>` : ''}
+            ${reports.length ? `<div class="kv"><span>Форма в Суперлиге (5)</span><span>${formBadges(supForm.map((x) => x.res).join(''))}</span></div>
+            <div class="kv"><span>Обзоров с разбором</span><span>${reports.length}</span></div>` : ''}
+            ${sp ? `<div class="divider"></div>
+            <div class="kv"><span>Дома</span><span>${sp.home.w}–${sp.home.d}–${sp.home.l} · ${sp.home.gf}:${sp.home.ga} · ${sp.home.ppg.toFixed(2)} очка за матч</span></div>
+            <div class="kv"><span>В гостях</span><span>${sp.away.w}–${sp.away.d}–${sp.away.l} · ${sp.away.gf}:${sp.away.ga} · ${sp.away.ppg.toFixed(2)} очка за матч</span></div>` : ''}
+          </div>
+          <div>
+            ${mins && mins.matches ? `<div class="footsub">Голы по минутам</div>
+            <div class="kv"><span>Выборка</span><span>${mins.matches} ${plural(mins.matches, 'матч', 'матча', 'матчей')} · ${mins.goals} забито · ${mins.conceded} пропущено</span></div>
+            ${minutesChart(mins.for, mins.against, Math.max(...mins.for, ...mins.against, 1))}
+            <div class="legend"><span class="legend__i"><i style="background:var(--accent)"></i>забитые</span><span class="legend__i"><i style="background:var(--danger)"></i>пропущенные</span></div>` : ''}
+            ${prof ? `<div class="footsub">Профиль игры</div>
+              ${['poss', 'xg', 'shots', 'saves', 'corners'].filter((k) => prof.avg[k] != null).map((k) => `<div class="kv"><span>${esc(F.statLabel[k])} за матч</span><span>${prof.avg[k].toFixed(prof.avg[k] >= 10 ? 0 : 2)}${lgAvg && lgAvg.avg[k] != null ? ` <span class="muted">· в турнире ${lgAvg.avg[k].toFixed(lgAvg.avg[k] >= 10 ? 0 : 2)}</span>` : ''}</span></div>`).join('')}
+              ${prof.cards ? `<div class="kv"><span>Карточки</span><span>${prof.cards} жёлтых${prof.reds ? ` · ${prof.reds} красных` : ''}</span></div>` : ''}` : ''}
+          </div>
+        </div>
+      </div>
+      ${lastMatches.length ? `<div class="card__body card__body--flush"><div class="tablewrap"><table class="ptable">
+        <thead><tr><th>Тур</th><th>Матч</th><th class="num">Счёт</th><th>Итог</th></tr></thead>
+        <tbody>${lastMatches.map((m) => {
+          const home = F.norm(m.home) === F.norm(name);
+          const my = home ? m.hg : m.ag;
+          const opp = home ? m.ag : m.hg;
+          const res = my > opp ? 'W' : my < opp ? 'L' : 'D';
+          return `<tr>
+            <td class="dim">${m.tour ? m.tour + '-й' : '—'}</td>
+            <td>${home ? '<span class="muted">дома</span> ' : '<span class="muted">в гостях</span> '}${esc(teamDisplay(stripColor(home ? m.away : m.home)))}</td>
+            <td class="num">${home ? `${m.hg}:${m.ag}` : `${m.ag}:${m.hg}`}</td>
+            <td><span class="fb__i fb__i--${res.toLowerCase()}">${res === 'W' ? 'В' : res === 'D' ? 'Н' : 'П'}</span></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table></div></div>` : ''}
+    </div>`;
+  }
+
+  function radarSVG(items) {
+    const n = items.length;
+    const R = 56;
+    const cx = 90, cy = 84;
+    const pt = (i, r) => {
+      const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+      return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+    };
+    const rings = [0.25, 0.5, 0.75, 1].map((k) => `<polygon points="${items.map((_, i) => pt(i, R * k).map((v) => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="var(--line)" stroke-width="1"/>`).join('');
+    const axis = items.map((_, i) => `<line x1="${cx}" y1="${cy}" x2="${pt(i, R)[0].toFixed(1)}" y2="${pt(i, R)[1].toFixed(1)}" stroke="var(--line)"/>`).join('');
+    const shape = items.map((it, i) => pt(i, R * Math.max(0.06, Math.min(1, it.v))).map((v) => v.toFixed(1)).join(',')).join(' ');
+    const labels = items.map((it, i) => {
+      const [x, y] = pt(i, R + 17);
+      return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="var(--muted)">${esc(it.k)}</text>`;
+    }).join('');
+    return `<svg class="radar" viewBox="0 0 180 170" aria-hidden="true">${rings}${axis}
+      <polygon points="${shape}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>${labels}</svg>`;
+  }
+
+  function footPlayerBlock(rawName, player) {
+    const F = footLib();
+    if (!F) return '';
+    const names = [player && player.name, rawName, teamDisplay(rawName)].filter(Boolean);
+    let season = null, data = null;
+    for (const s of F.seasons().slice().reverse()) {
+      for (const n of names) {
+        const p = F.player(n, s);
+        if (p && (p.matches || p.goals.length)) { season = s; data = p; break; }
+      }
+      if (data) break;
+    }
+    if (!data) return '';
+    const last = data.ratings.slice(-8).reverse();
+    const g = data.goals;
+    const items = [
+      { k: 'оценка', v: (data.avg || 0) / 10 },
+      { k: 'голы', v: g.length / 8 },
+      { k: 'матчи', v: data.matches / 20 },
+      { k: '8+', v: data.eight / 5 },
+      { k: 'MVP', v: data.mvps / 3 },
+    ];
+    const minuteBuckets = new Array(F.buckets.length).fill(0);
+    g.forEach((x) => { minuteBuckets[F.bucketOf(x.minute)] += 1; });
+    const maxB = Math.max(...minuteBuckets, 1);
+    return `<div class="card" style="margin-top:12px"><div class="card__head"><span class="card__ic">${icon('chart')}</span><h2>Оценки и голы по обзорам · ${season}</h2>
+        <a class="card__more" href="#/matchday/minutes">минуты голов →</a></div>
+      <div class="card__body">
+        <div class="grid2">
+          <div>
+            <div class="kv"><span>Матчей с оценкой</span><span>${data.matches}</span></div>
+            <div class="kv"><span>Средняя оценка</span><span><strong>${data.avg ? data.avg.toFixed(2) : '—'}</strong></span></div>
+            <div class="kv"><span>Лучший матч</span><span>${data.best ? `${data.best.rating} · ${esc(data.best.opp)}${data.best.tour ? ' (' + data.best.tour + '-й тур)' : ''}` : '—'}</span></div>
+            <div class="kv"><span>Матчей с 8,0+</span><span>${data.eight}</span></div>
+            <div class="kv"><span>MVP матча</span><span>${data.mvps}</span></div>
+            <div class="kv"><span>Голы в обзорах</span><span>${g.length ? g.map((x) => x.minute.toFixed(0) + "'").join(', ') : '—'}</span></div>
+            ${last.length ? `<div class="divider"></div>
+            <div class="barlist">${last.map((r) => `<div class="bar"><span class="bar__label">${r.tour ? r.tour + '-й тур' : 'матч'} · ${esc(r.opp)}</span>
+              <span class="bar__track"><span class="bar__fill" style="width:${(r.rating / 10 * 100).toFixed(0)}%"></span></span>
+              <span class="bar__val">${r.rating.toFixed(1)}</span></div>`).join('')}</div>` : ''}
+          </div>
+          <div class="radarbox">
+            ${radarSVG(items)}
+            <div class="radarbox__legend"><span>оценка ${data.avg ? data.avg.toFixed(2) : '—'}</span><span>голы ${g.length}</span><span>матчи ${data.matches}</span><span>8,0+ ${data.eight}</span><span>MVP ${data.mvps}</span></div>
+            ${g.length >= 2 ? minutesChart(minuteBuckets, minuteBuckets.map(() => 0), maxB) : ''}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  /* ---------- карта стран ---------- */
+  const COUNTRY_POS = {
+    'Англия': [1, 2], 'Шотландия': [2, 1], 'Норвегия': [3, 1], 'Дания': [4, 1],
+    'Нидерланды': [2, 2], 'Германия': [3, 2], 'Польша': [4, 2], 'Бельгия': [2, 3],
+    'Франция': [1, 3], 'Швейцария': [3, 3], 'Австрия': [4, 3], 'Болгария': [5, 3],
+    'Испания': [1, 4], 'Италия': [3, 4], 'Греция': [5, 4], 'Турция': [6, 4],
+    'Португалия': [1, 5], 'Саудовская Аравия': [6, 5],
+  };
+  const COUNTRY_BEYOND = ['Бразилия', 'Аргентина', 'США', 'Другие'];
+
+  function countriesMapHTML(cs) {
+    if (!cs || !cs.length) return '';
+    const maxPts = Math.max(...cs.map((c) => c.totalPoints || 0), 1);
+    const tile = (c) => {
+      const pos = COUNTRY_POS[c.countryName];
+      const share = (c.totalPoints || 0) / maxPts;
+      const style = pos ? `grid-column:${pos[0]};grid-row:${pos[1]}` : '';
+      return `<div class="cmap__tile" style="${style};--heat:${(0.12 + share * 0.88).toFixed(2)}"
+          title="${esc(c.countryName)} · ${c.totalPoints} очков СЛ · лучшая команда: ${esc(c.bestTeam || '—')}">
+        <span class="cmap__flag">${esc(c.flag || '')}</span>
+        <span class="cmap__name">${esc(c.countryName)}</span>
+        <span class="cmap__pts">${numRu(c.totalPoints)}</span>
+        <span class="cmap__sub">${c.uniqueTeams} ${plural(c.uniqueTeams, 'клуб', 'клуба', 'клубов')}</span>
+      </div>`;
+    };
+    const overseas = cs.filter((c) => !COUNTRY_POS[c.countryName]);
+    return `<div class="panel" style="margin-bottom:16px">
+      <div class="panel__head"><h2>${icon('flag')} Карта стран Суперлиги</h2><span class="hint">размер и насыщенность — очки за всю историю</span></div>
+      <div class="panel__body">
+        <div class="cmap">${cs.filter((c) => COUNTRY_POS[c.countryName]).map(tile).join('')}</div>
+        ${overseas.length ? `<div class="cmap__beyond"><span class="hint">Вне Европы</span><div class="cmap__row">${overseas.map(tile).join('')}</div></div>` : ''}
+        <div class="legend"><span class="legend__i"><i style="background:var(--accent);opacity:.25"></i>меньше очков</span><span class="legend__i"><i style="background:var(--accent)"></i>больше очков</span></div>
+      </div>
+    </div>`;
   }
 
   /* ---------------- ДАННЫЕ ---------------- */
