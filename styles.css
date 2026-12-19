@@ -1898,3 +1898,20 @@ html[data-theme="light"] .md-tab.is-active{color:#fff}
 
 .footsub{font:700 11px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
 .footcols .footsub:not(:first-child){margin-top:16px}
+
+/* ================= сейвы в видео ================= */
+.saves-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.savecard{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);overflow:hidden;display:flex;flex-direction:column}
+.savecard__media{position:relative}
+.savecard__body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px}
+.savecard__teams{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-dim)}
+.savecard__teams b{font:700 13px var(--mono);color:var(--text)}
+.savecard__row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.savecard__keeper{display:inline-flex;align-items:center;gap:5px;font:700 12.5px var(--font);color:var(--text)}
+.savecard__keeper svg{width:14px;height:14px;stroke:var(--accent2)}
+.savecard__team{font-size:12px;color:var(--muted)}
+.savecard__cap{margin:0;font-size:12.5px;line-height:1.5;color:var(--text-dim)}
+.savecard__foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
+.savecard__link{font:600 12px var(--font);color:var(--accent)}
+.gmedia__tag{position:absolute;left:10px;top:10px;padding:3px 8px;border-radius:6px;font:700 10px var(--font);
+  letter-spacing:.08em;text-transform:uppercase;color:#04161b;background:linear-gradient(135deg,var(--accent),var(--accent2))}
