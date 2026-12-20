@@ -134,6 +134,7 @@
     window.SS_LOGOS = d.logos || {};
     window.SS_PROFILES = d.profiles || { teams: {}, players: {} };
     window.SS_GOALS = d.goals || [];
+    window.SS_SAVES = d.saves || [];
     buildIndex();
     registerRoundStars(d);
     try { if (window.SSFoot) window.SSFoot.build(d); } catch (e) { console.warn('SSFoot:', e); }

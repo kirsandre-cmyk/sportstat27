@@ -292,7 +292,8 @@
         else if (/^видео$/i.test(block)) {
           // видео с голом: в блоке — id клипа из раздела «Голы в видео»
           const ids = content.split(/[,;]/).map((x) => x.trim()).filter(Boolean);
-          const clips = (window.SS_GOALS || []).filter((c) => ids.includes(c.id));
+          const pool = [...(window.SS_GOALS || []), ...(window.SS_SAVES || [])];
+          const clips = pool.filter((c) => ids.includes(c.id));
           if (clips.length) cur.blocks.push({ type: 'videos', clips });
         }
         else cur.blocks.push(...proseBlocks(content));
@@ -482,7 +483,7 @@
 
   function videosBlock(clips) {
     return `<div class="artblock artblock--videos">
-      <div class="artblock__title">Видео голов <span class="artblock__count">${clips.length}</span></div>
+      <div class="artblock__title">${clips.every((c) => c.type === 'save') ? 'Видео сейвов' : 'Видео голов'} <span class="artblock__count">${clips.length}</span></div>
       <div class="videos">
         ${clips.map((c) => `<figure class="videocard">
           <video class="videocard__video" controls preload="none" playsinline poster="${c.poster}">
