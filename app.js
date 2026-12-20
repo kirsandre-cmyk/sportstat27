@@ -3397,7 +3397,7 @@
     const playBadge = `<div class="gmedia__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></div>`;
 
     const media = (c) => `<div class="gmedia" data-src="${c.video}">
-        <video class="gmedia__video" preload="none" playsinline poster="${c.poster}" muted data-src="${c.video}"></video>
+        <video class="gmedia__video" preload="none" playsinline poster="${c.poster}" muted data-src="${c.video}"${c.mobile ? ` data-src-mobile="${c.mobile}"` : ''}></video>
         ${playBadge}
         ${c.duration ? `<span class="gmedia__dur">${Math.round(c.duration)} c</span>` : ''}
       </div>`;
@@ -3475,7 +3475,7 @@
     // клик по превью — включаем плеер; наведение — тихий предпросмотр
     app.querySelectorAll('.gmedia').forEach((box) => {
       const v = box.querySelector('video');
-      const load = () => { if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src; };
+      const load = () => { if (!v.getAttribute('src')) { const u = pickVideoSrc(v); if (u) v.src = u; } };
       v.addEventListener('canplay', () => box.classList.remove('is-loading'));
       const start = () => {
         box.classList.add('is-playing');
@@ -3500,11 +3500,19 @@
     });
   }
 
+  // на телефоне/при экономии трафика берём облегчённый клип (~1 МБ вместо 2–3 МБ)
+  function pickVideoSrc(el) {
+    const saveData = navigator.connection && navigator.connection.saveData;
+    const small = window.matchMedia('(max-width: 760px)').matches;
+    const mobile = el.dataset.srcMobile;
+    return (mobile && (small || saveData)) ? mobile : el.dataset.src;
+  }
+
   /* ---------------- СЕЙВЫ В ВИДЕО ---------------- */
   const savePlayBadge = `<div class="gmedia__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></div>`;
 
   const saveMedia = (c, cls = '') => `<div class="gmedia ${cls}" data-src="${esc(c.video)}">
-      <video class="gmedia__video" preload="none" playsinline poster="${esc(c.poster || '')}" muted data-src="${esc(c.video)}"></video>
+      <video class="gmedia__video" preload="none" playsinline poster="${esc(c.poster || '')}" muted data-src="${esc(c.video)}"${c.mobile ? ` data-src-mobile="${esc(c.mobile)}"` : ''}></video>
       ${savePlayBadge}
       ${c.duration ? `<span class="gmedia__dur">${Math.round(c.duration)} c</span>` : ''}
       <span class="gmedia__tag">сейв</span>
@@ -3649,7 +3657,7 @@
     app.querySelectorAll('.gmedia').forEach((box) => {
       const v = box.querySelector('video');
       if (!v) return;
-      const load = () => { if (!v.getAttribute('src') && v.dataset.src) v.src = v.dataset.src; };
+      const load = () => { if (!v.getAttribute('src')) { const u = pickVideoSrc(v); if (u) v.src = u; } };
       v.addEventListener('canplay', () => box.classList.remove('is-loading'));
       const start = () => {
         box.classList.add('is-playing', 'is-loading');
