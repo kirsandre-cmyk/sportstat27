@@ -1368,6 +1368,47 @@
   function renderPlayoffBracket(t) {
     const built = t ? buildBracket(t) : null;
     const crumbPath = [...baseCrumbs(), { label: 'Плей-офф' }];
+    const pm = t ? playoffMatches(t) : null;
+
+    // сетку ещё нельзя нарисовать (нет второго раунда), но серии уже играются —
+    // показываем пары со счётом, а не «плей-офф не начался»
+    if (!built && pm && pm.list.length) {
+      const played = pm.list.filter((m) => m.s1 !== '' || m.s2 !== '').length;
+      const row = (m) => `<tr>
+        <td>${esc(m.round)}</td>
+        <td>${teamCell(m.t1)}</td>
+        <td class="num"><strong>${m.s1 !== '' || m.s2 !== '' ? esc(`${m.s1}:${m.s2}`) : '—'}</strong></td>
+        <td>${teamCell(m.t2)}</td>
+        <td>${m.agg ? esc(m.agg) : '<span class="dim">—</span>'}</td>
+        <td>${m.win ? teamCell(m.win) : '<span class="dim">—</span>'}</td>
+      </tr>`;
+      app.innerHTML = `
+        ${crumbs(crumbPath)}
+        <div class="pagehead">
+          <div>
+            <h1>Плей-офф</h1>
+            <div class="pagehead__sub">Сетка Суперлиги ${S.season}: ${pm.list.length} ${plural(pm.list.length, 'серия', 'серии', 'серий')} 1/16 финала, сыграно ${played}. Дерево появится, когда определятся пары 1/8 финала.</div>
+            <div class="pagehead__meta">
+              <span class="tag tag--accent">${GAME_NAME[S.game] || 'EA FC 27'}</span>
+              <span class="tag">сезон ${S.season}</span>
+              <span class="tag">${played} из ${pm.list.length} сыграно</span>
+              <a class="tag" href="${urlTable(t.i)}?raw=1">исходная таблица</a>
+            </div>
+          </div>
+          <div class="pagehead__actions">
+            <a class="btn" href="${urlSection('Группы')}">${icon('layers')} Группы</a>
+            <a class="btn" href="${urlSection('Новости')}">${icon('news')} Обзоры матчей</a>
+          </div>
+        </div>
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('trophy')}</span><h2>Серии 1/16 финала</h2></div>
+          <div class="tcard__preview"><table>
+            <thead><tr><th>Стадия</th><th>Хозяева</th><th class="num">Счёт</th><th>Гости</th><th>Агрегат</th><th>Прошёл</th></tr></thead>
+            <tbody>${pm.list.map(row).join('')}</tbody>
+          </table></div>
+        </div>`;
+      markScrollableTables();
+      return;
+    }
 
     if (!built) {
       // сезон без сетки — показываем, где она есть
