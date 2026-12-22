@@ -1917,3 +1917,9 @@ html[data-theme="light"] .md-tab.is-active{color:#fff}
   letter-spacing:.08em;text-transform:uppercase;color:#04161b;background:linear-gradient(135deg,var(--accent),var(--accent2))}
 .gmedia.is-loading::after{opacity:1;background:rgba(4,10,14,.55);content:"загрузка…";display:flex;align-items:center;justify-content:center;
   font:600 12px var(--font);letter-spacing:.06em;color:var(--text-dim)}
+
+/* Сетка плей-офф во весь экран */
+.bracketwrap.is-full{position:fixed;inset:0;z-index:120;background:var(--bg);padding:calc(var(--hdr) + 14px) 20px 20px;
+  display:flex;flex-direction:column;gap:8px;overflow:auto}
+.bracketwrap.is-full .bracket{flex:1;min-height:0}
+body.bracket-full{overflow:hidden}

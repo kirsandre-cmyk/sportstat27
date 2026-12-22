@@ -1303,7 +1303,7 @@
     .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\u20E3]/gu, '')
     .replace(/\s+/g, ' ').trim().toLowerCase();
 
-  const PO_UNIT = 94;        // высота первого (самого частого) слота, px
+  const PO_UNIT = 112;       // высота первого (самого частого) слота, px
   const PO_COLS = 4;         // раундов на сторону (1/16 → 1/2)
 
   function playoffMatches(t) {
@@ -1332,23 +1332,52 @@
   function buildBracket(t) {
     const pm = playoffMatches(t);
     if (!pm || !pm.list.length) return null;
-    const rounds = pm.order.map((name) => ({ name, matches: pm.list.filter((m) => m.round === name) }));
+    let rounds = pm.order.map((name) => ({ name, matches: pm.list.filter((m) => m.round === name) }));
+    // если сыгран только первый раунд — дорисовываем дерево до финала пустыми слотами,
+    // чтобы сетка выглядела сеткой, а не таблицей
+    if (rounds.length < 2 && rounds.length) {
+      const LADDER = ['1/8 финала', '1/4 финала', '1/2 финала', 'Финал'];
+      let n = rounds[0].matches.length;
+      let li = 0;
+      while (n > 1 && li < LADDER.length) {
+        n = Math.ceil(n / 2);
+        const name = LADDER[li];
+        rounds.push({
+          name,
+          skeleton: true,
+          matches: Array.from({ length: n }, (_, j) => ({
+            round: name, key: `ph-${li}-${j}`, skeleton: true,
+            t1: '', t2: '', s1: '', s2: '', agg: '', win: '', type: '',
+          })),
+        });
+        li += 1;
+      }
+    }
     if (rounds.length < 2) return null;
+    // пустые слоты связываем с предыдущим раундом по порядку — чтобы у сетки были линии
+    for (let k = 1; k < rounds.length; k++) {
+      const prev = rounds[k - 1].matches;
+      rounds[k].matches.forEach((m, j) => {
+        if (m.skeleton) m.src = [prev[j * 2] || null, prev[j * 2 + 1] || null];
+      });
+    }
     // кто откуда пришёл: победитель прошлого раунда → участник следующего
     for (let k = 1; k < rounds.length; k++) {
       const prev = rounds[k - 1].matches;
       for (const m of rounds[k].matches) {
-        m.src = [m.t1, m.t2].map((tm) => prev.find((p) => PO_NORM(p.win) === PO_NORM(tm)) || null);
+        if (m.skeleton) continue;   // связи уже расставлены по порядку
+        m.src = [m.t1, m.t2].map((tm) => (tm ? (prev.find((p) => p.win && PO_NORM(p.win) === PO_NORM(tm)) || null) : null));
       }
     }
     // вертикальный порядок: листья — по порядку таблицы, выше — среднее позиций детей
     rounds[0].matches.forEach((m, i) => { m.pos = i; });
     for (let k = 1; k < rounds.length; k++) {
-      for (const m of rounds[k].matches) {
+      const step = Math.pow(2, k);
+      rounds[k].matches.forEach((m, j) => {
         const ps = (m.src || []).filter(Boolean).map((p) => p.pos).filter((v) => v != null);
-        m.pos = ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : null;
-      }
-      rounds[k].matches.sort((a, b) => (a.pos == null ? 1e9 : a.pos) - (b.pos == null ? 1e9 : b.pos));
+        m.pos = ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : (j * step + step / 2 - 0.5);
+      });
+      rounds[k].matches.sort((a, b) => a.pos - b.pos);
     }
     const finalM = rounds[rounds.length - 1].matches[0] || null;
     const collect = (m, acc) => { if (!m || acc.has(m)) return acc; acc.add(m); (m.src || []).forEach((p) => collect(p, acc)); return acc; };
@@ -1358,7 +1387,7 @@
       rightSet = collect(finalM.src[1], new Set());
     } else {
       const all = rounds.slice(0, -1).reduce((a, r) => a.concat(r.matches), []);
-      const half = Math.ceil(all.length / 2);
+      const half = rounds[0].matches.length / 2;
       leftSet = new Set(all.filter((m) => m.pos != null && m.pos < half));
       rightSet = new Set(all.filter((m) => m.pos != null && m.pos >= half));
     }
@@ -1368,48 +1397,6 @@
   function renderPlayoffBracket(t) {
     const built = t ? buildBracket(t) : null;
     const crumbPath = [...baseCrumbs(), { label: 'Плей-офф' }];
-    const pm = t ? playoffMatches(t) : null;
-
-    // сетку ещё нельзя нарисовать (нет второго раунда), но серии уже играются —
-    // показываем пары со счётом, а не «плей-офф не начался»
-    if (!built && pm && pm.list.length) {
-      const played = pm.list.filter((m) => m.s1 !== '' || m.s2 !== '').length;
-      const row = (m) => `<tr>
-        <td>${esc(m.round)}</td>
-        <td>${teamCell(m.t1)}</td>
-        <td class="num"><strong>${m.s1 !== '' || m.s2 !== '' ? esc(`${m.s1}:${m.s2}`) : '—'}</strong></td>
-        <td>${teamCell(m.t2)}</td>
-        <td>${m.agg ? esc(m.agg) : '<span class="dim">—</span>'}</td>
-        <td>${m.win ? teamCell(m.win) : '<span class="dim">—</span>'}</td>
-      </tr>`;
-      app.innerHTML = `
-        ${crumbs(crumbPath)}
-        <div class="pagehead">
-          <div>
-            <h1>Плей-офф</h1>
-            <div class="pagehead__sub">Сетка Суперлиги ${S.season}: ${pm.list.length} ${plural(pm.list.length, 'серия', 'серии', 'серий')} 1/16 финала, сыграно ${played}. Дерево появится, когда определятся пары 1/8 финала.</div>
-            <div class="pagehead__meta">
-              <span class="tag tag--accent">${GAME_NAME[S.game] || 'EA FC 27'}</span>
-              <span class="tag">сезон ${S.season}</span>
-              <span class="tag">${played} из ${pm.list.length} сыграно</span>
-              <a class="tag" href="${urlTable(t.i)}?raw=1">исходная таблица</a>
-            </div>
-          </div>
-          <div class="pagehead__actions">
-            <a class="btn" href="${urlSection('Группы')}">${icon('layers')} Группы</a>
-            <a class="btn" href="${urlSection('Новости')}">${icon('news')} Обзоры матчей</a>
-          </div>
-        </div>
-        <div class="card"><div class="card__head"><span class="card__ic">${icon('trophy')}</span><h2>Серии 1/16 финала</h2></div>
-          <div class="tcard__preview"><table>
-            <thead><tr><th>Стадия</th><th>Хозяева</th><th class="num">Счёт</th><th>Гости</th><th>Агрегат</th><th>Прошёл</th></tr></thead>
-            <tbody>${pm.list.map(row).join('')}</tbody>
-          </table></div>
-        </div>`;
-      markScrollableTables();
-      return;
-    }
-
     if (!built) {
       // сезон без сетки — показываем, где она есть
       const others = (S.data.seasons || [])
@@ -1435,6 +1422,7 @@
     const { rounds, finalM, leftSet, rightSet } = built;
     const season = String(t.s || S.season);
     const total = rounds.reduce((a, r) => a + r.matches.length, 0);
+    const playedAll = rounds.reduce((a, r) => a + r.matches.filter((m) => !m.skeleton && (m.s1 !== '' || m.s2 !== '')).length, 0);
     const sideRounds = rounds.slice(0, -1);
 
     // отчёт о матче из ленты новостей (если он есть)
@@ -1453,12 +1441,18 @@
     };
 
     const cardOf = (m) => {
+      if (!m.t1 && !m.t2) {
+        return `<div class="pm pm--empty" data-key="${m.key}" data-src="${(m.src || []).map((p) => (p ? p.key : '')).filter(Boolean).join(',')}">
+          <div class="pm__row"><span class="dim">победитель пары</span><b class="pm__score"></b></div>
+          <div class="pm__row"><span class="dim">—</span><b class="pm__score"></b></div>
+        </div>`;
+      }
       const winN = PO_NORM(m.win);
       const row = (team, score) => `<div class="pm__row${winN && PO_NORM(team) === winN ? ' is-win' : ''}">${teamCell(team)}<b class="pm__score">${esc(score)}</b></div>`;
       const rep = reportFor(m);
       const notes = [];
       if (m.type && !/^основн/i.test(m.type)) notes.push(m.type);
-      if (m.agg && m.agg !== `${m.s1}:${m.s2}`) notes.push(m.agg);
+      if (m.agg && m.agg !== `${m.s1}:${m.s2}`) notes.push(/перв/i.test(m.agg) ? '1-й матч' : m.agg);
       const foot = (notes.length || rep)
         ? `<div class="pm__foot">${notes.map((n) => `<span>${esc(n)}</span>`).join('')}${rep ? `<a class="pm__rep" href="${rep.url}">отчёт →</a>` : ''}</div>`
         : '';
@@ -1491,16 +1485,17 @@
       <div class="pagehead">
         <div>
           <h1>Плей-офф</h1>
-          <div class="pagehead__sub">Сетка плей-офф Суперлиги ${season}: ${total} ${plural(total, 'серия', 'серии', 'серий')} от 1/16 финала до финала. Серым — кто вылетел, подсвечен тот, кто прошёл дальше.</div>
+          <div class="pagehead__sub">Сетка плей-офф Суперлиги ${season}: ${rounds[0].matches.length} ${plural(rounds[0].matches.length, 'серия', 'серии', 'серий')} 1/16 финала, сыграно ${playedAll}. Победители подсвечиваются, пустые слоты заполнятся по ходу раундов.</div>
           <div class="pagehead__meta">
             <span class="tag tag--accent">${GAME_NAME[t.g]}</span>
             <span class="tag">сезон ${season}</span>
-            <span class="tag">${total} ${plural(total, 'серия', 'серии', 'серий')}</span>
+            <span class="tag">${playedAll} из ${total} сыграно</span>
             ${champ ? `<span class="tag tag--gold">${icon('trophy')} ${esc(teamDisplay(champ))}</span>` : ''}
             <a class="tag" href="${urlTable(t.i)}?raw=1">исходная таблица</a>
           </div>
         </div>
         <div class="pagehead__actions">
+          <button class="btn" id="poFull">${icon('columns')} Во весь экран</button>
           <a class="btn" href="${urlSection('Группы')}">${icon('layers')} Группы</a>
           <a class="btn" href="${urlSection('Лучшие матчи')}">${icon('crown')} Лучшие матчи</a>
         </div>
@@ -1600,7 +1595,7 @@
       // вся сетка целиком: уменьшаем масштаб, если не влезает по ширине
       const avail = box.clientWidth - 22;
       const scale = Math.min(1, avail / canvasW);
-      const fit = scale >= 0.8;
+      const fit = scale >= 0.6;
       const hint = box.parentElement && box.parentElement.querySelector('.bracketwrap__hint');
       if (fit) {
         canvas.style.transform = `scale(${scale})`;
@@ -1614,6 +1609,32 @@
         if (hint) hint.style.display = '';
       }
     };
+    // «во весь экран»: сетка раскрывается на всё окно и вписывается целиком
+    const wrapEl = document.querySelector('.bracketwrap');
+    const fullBtn = document.getElementById('poFull');
+    if (wrapEl && fullBtn) {
+      const toggleFull = () => {
+        const on = wrapEl.classList.toggle('is-full');
+        fullBtn.innerHTML = on ? 'Свернуть' : 'Во весь экран';
+        document.body.classList.toggle('bracket-full', on);
+        setTimeout(draw, 60);
+      };
+      fullBtn.addEventListener('click', toggleFull);
+      if (!wrapEl.dataset.escReady) {
+        wrapEl.dataset.escReady = '1';
+        document.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape') return;
+          const w = document.querySelector('.bracketwrap.is-full');
+          if (!w) return;
+          w.classList.remove('is-full');
+          document.body.classList.remove('bracket-full');
+          const b = document.getElementById('poFull');
+          if (b) b.textContent = 'Во весь экран';
+          setTimeout(draw, 60);
+        });
+      }
+    }
+
     const boxEl = document.getElementById('bracket');
     if (boxEl && !boxEl.dataset.dragReady) {
       boxEl.dataset.dragReady = '1';
