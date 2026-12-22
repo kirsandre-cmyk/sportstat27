@@ -316,6 +316,13 @@
       view = 'goals';
     } else if (parts[0] === 'saves') {
       view = 'saves';
+    } else if (parts[0] === 'chances') {
+      view = 'chances';
+    } else if (parts[0] === 'reviews') {
+      view = 'reviews';
+    } else if (parts[0] === 'review' && parts[1]) {
+      view = 'review';
+      S.reviewId = parts[1];
     } else if (parts[0] === 'awards') {
       view = 'awards';
       if (parts[1]) S.awardsSeason = Number(parts[1]);
@@ -346,6 +353,9 @@
     else if (view === 'analytics') renderAnalytics();
     else if (view === 'goals') renderGoals();
     else if (view === 'saves') renderSaves();
+    else if (view === 'chances') renderGoals('chances');
+    else if (view === 'reviews') renderReviews();
+    else if (view === 'review') renderReview(S.reviewId);
     else if (view === 'awards') renderAwards();
     else if (view === 'data') renderData();
 
@@ -362,7 +372,7 @@
   const urlTable = (id) => `#/t/${id}`;
 
   function markNav() {
-    const map = { saves: ['saves'], matchday: ['matchday'], home: ['home'], common: ['common'], tables: ['tables'], countries: ['countries'], players: ['players'], teams: ['teams'], team: ['teams'], player: ['players'], analytics: ['analytics'], data: ['data'], goals: ['goals'], section: ['home'], table: ['home'], article: [] };
+    const map = { saves: ['saves'], matchday: ['matchday'], home: ['home'], common: ['common'], tables: ['tables'], countries: ['countries'], players: ['players'], teams: ['teams'], team: ['teams'], player: ['players'], analytics: ['analytics'], data: ['data'], goals: ['goals'], chances: ['chances'], reviews: ['reviews'], review: ['reviews'], section: ['home'], table: ['home'], article: [] };
     const active = map[S.view] || [];
     $$('#mainnav a').forEach((a) => a.classList.toggle('is-active', active.includes(a.dataset.nav)));
   }
@@ -410,8 +420,10 @@
             href="#/g/${g}/${c.season}/${encodeURIComponent(c.name)}">
             ${icon('trophy')}<span>${esc(c.name)}</span><span class="side__n">${c.tables.length}</span>
           </a>`).join('')}
-        <a class="side__item" href="#/goals">${icon('play')}<span>Голы в видео</span><span class="side__n">${(S.data.goals || []).length}</span></a>
+        <a class="side__item ${S.view === 'goals' ? 'is-active' : ''}" href="#/goals">${icon('play')}<span>Голы в видео</span><span class="side__n">${(S.data.goals || []).length}</span></a>
         <a class="side__item ${S.view === 'saves' ? 'is-active' : ''}" href="#/saves">${icon('check')}<span>Сейвы в видео</span><span class="side__n">${(S.data.saves || []).length}</span></a>
+        <a class="side__item ${S.view === 'chances' ? 'is-active' : ''}" href="#/chances">${icon('chart')}<span>Опасные моменты</span><span class="side__n">${(S.data.chances || []).length}</span></a>
+        <a class="side__item ${S.view === 'reviews' || S.view === 'review' ? 'is-active' : ''}" href="#/reviews">${icon('ball')}<span>Обзоры матчей</span><span class="side__n">${(S.data.reviews || []).length}</span></a>
         <a class="side__item" href="#/awards">${icon('crown')}<span>Церемония наград</span></a>
       </div>
 
@@ -1032,6 +1044,8 @@
     return [
       { href: '#/awards', ic: 'crown', title: 'Церемония наград', sub: 'Итоги и призы сезонов' },
       { href: '#/goals', ic: 'play', title: 'Голы в видео', sub: (S.data.goals || []).length + ' клипов' },
+      { href: '#/chances', ic: 'chart', title: 'Опасные моменты', sub: (S.data.chances || []).length + ' клипов' },
+      { href: '#/reviews', ic: 'ball', title: 'Обзоры матчей в видео', sub: (S.data.reviews || []).length + ' матчей' },
       { href: '#/countries', ic: 'flag', title: 'Страны и чемпионаты', sub: 'Все лиги проекта' },
       { href: '#/tables', ic: 'table', title: 'Каталог всех таблиц', sub: S.data.stats.tables + ' таблиц проекта' },
       { href: '#/data', ic: 'db', title: 'Открытые данные', sub: 'JSON и CSV без регистрации' },
@@ -3375,8 +3389,25 @@
 
   /* ---------------- ДАННЫЕ ---------------- */
   /* ---------------- ГОЛЫ В ВИДЕО ---------------- */
-  function renderGoals() {
-    const clips = (S.data.goals || []).slice().reverse();   // свежие сверху
+  // наборы клипов: голы и опасные моменты — один и тот же фид с разными подписями
+  const CLIP_FEEDS = {
+    goals: {
+      key: 'goals', crumb: 'Голы', title: 'Голы в видео', hero: 'свежий гол', more: 'голы', tag: '',
+      sub: 'Клипы прямо с консоли. Каждый ролик привязан к отчёту — минута, автор, счёт.',
+      empty: 'пока ни одного клипа',
+      emptyHint: 'Клипы с консоли приходят в OneDrive, оттуда я забираю их по ссылке на папку. Каждый ролик получает превью, минуту и автора и встаёт в отчёт о матче.',
+    },
+    chances: {
+      key: 'chances', crumb: 'Опасные моменты', title: 'Опасные моменты в видео', hero: 'свежий момент', more: 'моменты', tag: 'момент',
+      sub: 'Удары, выходы один на один, спасения на ленточке — всё, что не стало голом, но решило матч.',
+      empty: 'пока ни одного клипа',
+      emptyHint: 'Папка «Опасные моменты» в OneDrive пока пустая. Записи оттуда забираются так же, как голы и сейвы, и раздел заполнится сам.',
+    },
+  };
+
+  function renderGoals(kind = 'goals') {
+    const FEED = CLIP_FEEDS[kind] || CLIP_FEEDS.goals;
+    const clips = (S.data[FEED.key] || []).slice().reverse();   // свежие сверху
     const matchUrl = (c) => {
       if (!window.SSNews) return null;
       const norm = (x) => String(x || '').trim().toLowerCase();
@@ -3401,6 +3432,7 @@
         <video class="gmedia__video" preload="none" playsinline poster="${c.poster}" muted data-src="${c.video}"${c.mobile ? ` data-src-mobile="${c.mobile}"` : ''}></video>
         ${playBadge}
         ${c.duration ? `<span class="gmedia__dur">${Math.round(c.duration)} c</span>` : ''}
+        ${FEED.tag ? `<span class="gmedia__tag">${FEED.tag}</span>` : ''}
       </div>`;
 
     const hero = clips[0];
@@ -3408,17 +3440,20 @@
     const rest = clips.slice(1);
 
     app.innerHTML = `
-      ${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Голы' }])}
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: FEED.crumb }])}
       <div class="pagehead pagehead--goals">
         <div>
-          <h1>Голы в видео</h1>
-          <div class="pagehead__sub">Клипы прямо с консоли. Каждый ролик привязан к отчёту — минута, автор, счёт.</div>
+          <h1>${FEED.title}</h1>
+          <div class="pagehead__sub">${FEED.sub}</div>
           <div class="pagehead__meta">
             <span class="chip chip--accent">${clips.length} ${plural(clips.length, 'клип', 'клипа', 'клипов')}</span>
             ${secs ? `<span class="chip">${Math.round(secs)} ${plural(Math.round(secs), 'секунда', 'секунды', 'секунд')}</span>` : ''}
             ${mb ? `<span class="chip">${mb.toFixed(1)} МБ</span>` : ''}
             <a class="chip chip--link" href="#/g/${S.game}/${S.season}/${encodeURIComponent('Новости')}">отчёты о матчах →</a>
-            <a class="chip chip--link" href="#/saves">сейвы в видео · ${(S.data.saves || []).length} →</a>
+            ${kind === 'goals'
+              ? `<a class="chip chip--link" href="#/saves">сейвы в видео · ${(S.data.saves || []).length} →</a>`
+              : `<a class="chip chip--link" href="#/chances">опасные моменты · ${(S.data.chances || []).length} →</a>`}
+            <a class="chip chip--link" href="#/reviews">обзоры матчей · ${(S.data.reviews || []).length} →</a>
           </div>
         </div>
       </div>
@@ -3426,7 +3461,7 @@
       <section class="ghero">
         ${media(hero)}
         <div class="ghero__side">
-          <div class="ghero__label">свежий гол</div>
+          <div class="ghero__label">${FEED.hero}</div>
           <div class="ghero__teams">
             ${hero.homeTeam ? `<div class="ghero__team-row">${teamCell(hero.homeTeam)}</div>` : ''}
             ${hero.score ? `<div class="ghero__score">${esc(hero.score)}</div>` : ''}
@@ -3445,7 +3480,7 @@
           <div class="ghero__src">${esc(hero.source || 'OneDrive (Xbox)')} · ${hero.duration ? Math.round(hero.duration) + ' c · ' : ''}${((hero.size || 0) / 1048576).toFixed(1)} МБ</div>
         </div>
       </section>` : ''}
-      ${rest.length ? `<div class="gsection"><div class="gsection__title">Ещё голы <span class="gsection__n">${rest.length}</span></div>` : ''}
+      ${rest.length ? `<div class="gsection"><div class="gsection__title">Ещё ${FEED.more} <span class="gsection__n">${rest.length}</span></div>` : ''}
       ${rest.length ? `<div class="ggrid">${rest.map((c) => {
         const url = matchUrl(c);
         return `<article class="gcard">
@@ -3466,9 +3501,8 @@
         </article>`;
       }).join('')}</div></div>` : ''}
       ${clips.length ? '' : `<div class="card"><div class="empty">
-        <strong>пока ни одного клипа</strong>
-        <span class="hint">Клипы с консоли приходят в OneDrive, оттуда я забираю их по ссылке на папку.
-        Каждый ролик получает превью, минуту и автора и встаёт в отчёт о матче.</span>
+        <strong>${FEED.empty}</strong>
+        <span class="hint">${FEED.emptyHint}</span>
         <a class="btn" href="#/">← На главную</a>
       </div></div>`}
     `;
@@ -3499,6 +3533,195 @@
         try { v.currentTime = 0; } catch (e) { /* ignore */ }
       });
     });
+  }
+
+  /* ---------------- ОБЗОРЫ МАТЧЕЙ В ВИДЕО ---------------- */
+  // отчёт о матче по командам/счёту (как в «Голах»)
+  function reportUrlFor(home, away, score, season) {
+    if (!window.SSNews) return null;
+    const norm = (x) => String(x || '').trim().toLowerCase();
+    const seasons = [season, ...(S.data.seasons || []).filter((s) => Number(s) !== Number(season))];
+    for (const s of seasons) {
+      for (const t of tablesIn('fc27', s, 'Новости')) {
+        for (const a of window.SSNews.articlesOf(t)) {
+          if (norm(a.home) === norm(home) && norm(a.away) === norm(away)
+            && (!score || score === '—' || norm(a.score) === norm(score))) return a.url;
+        }
+      }
+    }
+    return null;
+  }
+
+  const KIND_LABEL = { goal: 'гол', save: 'сейв', chance: 'момент' };
+  const clipSrc = (c) => {
+    const small = window.matchMedia('(max-width: 760px)').matches;
+    const saveData = navigator.connection && navigator.connection.saveData;
+    return (c.mobile && (small || saveData)) ? c.mobile : c.video;
+  };
+
+  function renderReviews() {
+    const list = S.data.reviews || [];
+    const clips = list.reduce((a, r) => a + r.count, 0);
+    const secs = list.reduce((a, r) => a + (r.duration || 0), 0);
+    const mb = list.reduce((a, r) => a + (r.size || 0), 0) / 1048576;
+    const card = (r) => {
+      const url = `#/review/${encodeURIComponent(r.id)}`;
+      const kinds = ['goal', 'save', 'chance'].filter((k) => r.kinds && r.kinds[k])
+        .map((k) => `<span class="chip chip--sm">${r.kinds[k]} ${KIND_LABEL[k]}</span>`).join('');
+      return `<a class="gcard" href="${url}">
+        <div class="gmedia" style="cursor:pointer">
+          <video class="gmedia__video" preload="none" playsinline poster="${esc(r.poster || '')}" muted></video>
+          <div class="gmedia__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></div>
+          ${r.duration ? `<span class="gmedia__dur">${Math.round(r.duration)} c</span>` : ''}
+          <span class="gmedia__tag">обзор</span>
+        </div>
+        <div class="gcard__body">
+          <div class="gcard__match">
+            ${teamCell(r.home)}${r.score && r.score !== '—' ? `<b>${esc(r.score)}</b>` : '<b>—</b>'}${teamCell(r.away)}
+          </div>
+          <div class="gcard__row">
+            <span class="gmin gmin--sm">${r.count} ${plural(r.count, 'клип', 'клипа', 'клипов')}</span>
+            ${r.stage ? `<span class="gcard__author">${esc(r.stage)}</span>` : ''}
+          </div>
+          ${kinds ? `<div class="gcard__row" style="gap:6px;flex-wrap:wrap">${kinds}</div>` : ''}
+          <span class="gcard__link">смотреть обзор →</span>
+        </div>
+      </a>`;
+    };
+    app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Обзоры матчей в видео' }])}
+      <div class="pagehead pagehead--goals">
+        <div>
+          <h1>Обзоры матчей в видео</h1>
+          <div class="pagehead__sub">Матч в движении: голы, сейвы и опасные моменты одной игры идут подряд в одном плеере — как телевизионный обзор, только собранный из твоих же клипов.</div>
+          <div class="pagehead__meta">
+            <span class="chip chip--accent">${list.length} ${plural(list.length, 'матч', 'матча', 'матчей')}</span>
+            <span class="chip">${clips} ${plural(clips, 'клип', 'клипа', 'клипов')}</span>
+            ${secs ? `<span class="chip">${Math.round(secs)} ${plural(Math.round(secs), 'секунда', 'секунды', 'секунд')}</span>` : ''}
+            ${mb ? `<span class="chip">${mb.toFixed(1)} МБ</span>` : ''}
+            <a class="chip chip--link" href="#/goals">голы в видео · ${(S.data.goals || []).length} →</a>
+            <a class="chip chip--link" href="#/saves">сейвы в видео · ${(S.data.saves || []).length} →</a>
+            <a class="chip chip--link" href="#/chances">опасные моменты · ${(S.data.chances || []).length} →</a>
+          </div>
+        </div>
+      </div>
+      ${list.length ? `<div class="ggrid">${list.map(card).join('')}</div>` : `<div class="card"><div class="empty">
+        <strong>обзоров пока нет</strong>
+        <span class="hint">Обзор собирается сам: как только у матча есть хотя бы один клип (гол, сейв или опасный момент) с известными командами, матч появляется здесь.</span>
+        <a class="btn" href="#/">← На главную</a>
+      </div></div>`}
+    `;
+  }
+
+  function renderReview(id) {
+    const list = S.data.reviews || [];
+    const r = list.find((x) => x.id === id);
+    if (!r) {
+      app.innerHTML = `${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Обзоры матчей в видео', href: '#/reviews' }, { label: 'не найдено' }])}
+        <div class="card"><div class="empty"><strong>такого обзора нет</strong>
+        <span class="hint">Возможно, клипы этого матча переехали. Открой список обзоров.</span>
+        <a class="btn" href="#/reviews">← Все обзоры</a></div></div>`;
+      return;
+    }
+    const clips = r.clips || [];
+    const url = reportUrlFor(r.home, r.away, r.score, r.season);
+    const playBadge = `<div class="gmedia__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></div>`;
+    const item = (c, i) => `<button class="rv-item" data-i="${i}">
+        <span class="rv-item__n">${i + 1}</span>
+        <span class="rv-item__main">
+          <span class="rv-item__t">${esc([c.minute, c.author || c.keeper].filter(Boolean).join(' · ') || KIND_LABEL[c.type] || 'клип')}</span>
+          <span class="rv-item__c">${esc(c.caption || '')}</span>
+        </span>
+        <span class="rv-item__k">${KIND_LABEL[c.type] || ''}</span>
+        <span class="rv-item__d">${c.duration ? Math.round(c.duration) + ' c' : ''}</span>
+      </button>`;
+
+    app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Обзоры матчей в видео', href: '#/reviews' }, { label: `${r.home} — ${r.away}` }])}
+      <div class="pagehead pagehead--goals">
+        <div>
+          <h1>${esc(r.home)} — ${esc(r.away)}${r.score && r.score !== '—' ? ` · ${esc(r.score)}` : ''}</h1>
+          <div class="pagehead__sub">Обзор в видео: ${clips.length} ${plural(clips.length, 'клип', 'клипа', 'клипов')} по ходу матча — голы, сейвы и опасные моменты подряд.</div>
+          <div class="pagehead__meta">
+            ${r.stage ? `<span class="chip chip--accent">${esc(r.stage)}</span>` : ''}
+            ${r.duration ? `<span class="chip">${Math.round(r.duration)} ${plural(Math.round(r.duration), 'секунда', 'секунды', 'секунд')}</span>` : ''}
+            ${r.kinds?.goal ? `<span class="chip">${r.kinds.goal} ${plural(r.kinds.goal, 'гол', 'гола', 'голов')}</span>` : ''}
+            ${r.kinds?.save ? `<span class="chip">${r.kinds.save} ${plural(r.kinds.save, 'сейв', 'сейва', 'сейвов')}</span>` : ''}
+            ${r.kinds?.chance ? `<span class="chip">${r.kinds.chance} ${plural(r.kinds.chance, 'момент', 'момента', 'моментов')}</span>` : ''}
+            ${url ? `<a class="chip chip--link" href="${url}">читать отчёт о матче →</a>` : ''}
+            <a class="chip chip--link" href="#/reviews">все обзоры →</a>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);gap:16px;align-items:start" class="rv-wrap">
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="gmedia is-playing" style="border-radius:0;aspect-ratio:16/9">
+            <video id="rvPlayer" class="gmedia__video" controls playsinline preload="metadata" poster="${esc(r.poster || '')}" src="${esc(clipSrc(clips[0]))}" style="object-fit:contain"></video>
+            ${clips.length > 1 ? '' : playBadge}
+          </div>
+          <div style="padding:14px 16px;display:flex;flex-direction:column;gap:8px">
+            <div id="rvTitle" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <span class="gmin">${esc(clips[0].minute || '')}</span>
+              <strong style="font-size:15px">${esc([clips[0].author || clips[0].keeper].filter(Boolean).join(' ') || '')}</strong>
+              <span class="chip chip--sm">${KIND_LABEL[clips[0].type] || 'клип'}</span>
+              <span class="muted" style="font-size:12px">клип 1 из ${clips.length}</span>
+            </div>
+            <p id="rvCaption" class="ghero__cap" style="margin:0">${esc(clips[0].caption || '')}</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="gbtn" id="rvPrev">← предыдущий</button>
+              <button class="gbtn gbtn--primary" id="rvNext">следующий клип →</button>
+              <button class="gbtn" id="rvAuto">автопереход: вкл</button>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="padding:0">
+          <div style="padding:12px 16px;border-bottom:1px solid var(--line)"><strong>Плейлист матча</strong>
+            <span class="hint" style="margin-left:6px">${clips.length} ${plural(clips.length, 'клип', 'клипа', 'клипов')}</span></div>
+          <div id="rvList" style="max-height:520px;overflow:auto">${clips.map(item).join('')}</div>
+        </div>
+      </div>
+      <style>
+        .rv-item{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:10px 14px;cursor:pointer;color:inherit}
+        .rv-item:hover{background:rgba(34,211,238,.07)}
+        .rv-item.is-active{background:rgba(34,211,238,.14);box-shadow:inset 3px 0 0 var(--accent)}
+        .rv-item__n{font-variant-numeric:tabular-nums;opacity:.55;font-size:12px;min-width:16px;padding-top:2px}
+        .rv-item__main{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+        .rv-item__t{font-size:13px;font-weight:600}
+        .rv-item__c{font-size:12px;opacity:.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .rv-item__k{font-size:11px;opacity:.6;text-transform:uppercase;letter-spacing:.04em}
+        .rv-item__d{font-size:11px;opacity:.5;font-variant-numeric:tabular-nums}
+        @media (max-width: 900px){ .rv-wrap{grid-template-columns:1fr !important} }
+      </style>
+    `;
+
+    const player = document.getElementById('rvPlayer');
+    const titleEl = document.getElementById('rvTitle');
+    const capEl = document.getElementById('rvCaption');
+    const listEl = document.getElementById('rvList');
+    const autoBtn = document.getElementById('rvAuto');
+    let i = 0;
+    let auto = true;
+    const show = (n) => {
+      i = (n + clips.length) % clips.length;
+      const c = clips[i];
+      player.src = clipSrc(c);
+      player.poster = c.poster || '';
+      if (auto) player.play().catch(() => {});
+      titleEl.innerHTML = `<span class="gmin">${esc(c.minute || '')}</span>
+        <strong style="font-size:15px">${esc([c.author || c.keeper].filter(Boolean).join(' ') || '')}</strong>
+        <span class="chip chip--sm">${KIND_LABEL[c.type] || 'клип'}</span>
+        <span class="muted" style="font-size:12px">клип ${i + 1} из ${clips.length}</span>`;
+      capEl.textContent = c.caption || '';
+      listEl.querySelectorAll('.rv-item').forEach((b, k) => b.classList.toggle('is-active', k === i));
+      const on = listEl.querySelector('.rv-item.is-active');
+      if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
+    };
+    listEl.querySelectorAll('.rv-item').forEach((b) => b.addEventListener('click', () => show(Number(b.dataset.i))));
+    document.getElementById('rvPrev').addEventListener('click', () => show(i - 1));
+    document.getElementById('rvNext').addEventListener('click', () => show(i + 1));
+    autoBtn.addEventListener('click', () => { auto = !auto; autoBtn.textContent = `автопереход: ${auto ? 'вкл' : 'выкл'}`; });
+    player.addEventListener('ended', () => { if (auto && clips.length > 1) show(i + 1); });
+    listEl.querySelector('.rv-item')?.classList.add('is-active');
   }
 
   // на телефоне/при экономии трафика берём облегчённый клип (~1 МБ вместо 2–3 МБ)
@@ -4155,6 +4378,8 @@
       { title: 'Команды Суперлиги', sub: 'раздел · 106 клубов', url: '#/teams', keys: ['команды', 'клубы'] },
       { title: 'Игроки', sub: 'раздел · статистика и профили', url: '#/players', keys: ['игроки', 'профили'] },
       { title: 'Голы в видео', sub: 'раздел · клипы туров', url: '#/goals', keys: ['голы', 'видео', 'клипы'] },
+      { title: 'Опасные моменты', sub: 'раздел · клипы моментов', url: '#/chances', keys: ['опасные', 'моменты', 'видео', 'клипы'] },
+      { title: 'Обзоры матчей в видео', sub: 'раздел · клипы одного матча подряд', url: '#/reviews', keys: ['обзор', 'матч', 'видео', 'плейлист'] },
       { title: 'Награды', sub: 'раздел · церемонии сезонов', url: '#/awards', keys: ['награды', 'церемония', 'золотой мяч'] },
       { title: 'Аналитика', sub: 'раздел · графики и срезы', url: '#/analytics', keys: ['аналитика', 'графики'] },
       { title: 'Данные', sub: 'раздел · скачать датасет', url: '#/data', keys: ['данные', 'csv', 'json', 'скачать'] },
