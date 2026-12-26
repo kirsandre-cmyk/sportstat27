@@ -465,7 +465,7 @@
           ${visibleSecs.length ? visibleSecs.map((s) => `
             <a class="side__item ${S.view === 'section' && S.sec === s.name ? 'is-active' : ''} ${s.rows ? '' : 'is-empty'}"
                href="${urlSection(s.name)}">
-              ${icon('layers')}<span>${esc(secRuName(s.name))}</span><span class="side__n">${s.rows ? s.tables.length : '—'}</span>
+              ${icon('layers')}<span>${esc(secRuName(s.name, S.game))}</span><span class="side__n">${s.rows ? s.tables.length : '—'}</span>
             </a>`).join('') : `<p class="hint" style="padding:6px 9px">За сезон ${S.season} данных нет — выберите другой сезон.</p>`}
         </div>
         ${emptyCount ? `<button class="side__link" id="toggleEmptySide" type="button" style="width:100%;text-align:left">
@@ -1944,7 +1944,8 @@
   const TEAM_COL_RE = /team|club|opponent|хозя|гости|команда|победител|против/i;
 
   const viewName = (t) => (window.SSRu && t.nRu ? t.nRu : t.n);
-  const secRuName = (n) => (window.SSRu && window.SSRu.toRu ? window.SSRu.toRu(n) : n);
+  // NBA 2K27 — английские названия разделов как есть, остальные игры — по-русски
+  const secRuName = (n, g) => (g === 'nba2k27' ? n : (window.SSRu && window.SSRu.toRu ? window.SSRu.toRu(n) : n));
   const viewSec = (t) => (window.SSRu && t.secRu ? t.secRu : t.sec);
 
   function logoFor(name) {
@@ -1958,7 +1959,9 @@
   /* ---------------- профили команд и игроков ---------------- */
   function profiles() { return window.SS_PROFILES || { teams: {}, players: {} }; }
   let TEAM_LOOKUP = null;
-  const teamDisplay = (name) => (window.SSRu && window.SSRu.toRu ? window.SSRu.toRu(name) : name);
+  // NBA 2K27 — клубы латиницей, остальные игры — русские названия
+  const teamDisplay = (name, g = (typeof S !== 'undefined' && S ? S.game : null)) =>
+    (g === 'nba2k27' ? name : (window.SSRu && window.SSRu.toRu ? window.SSRu.toRu(name) : name));
 
   function teamLookup() {
     if (TEAM_LOOKUP) return TEAM_LOOKUP;
@@ -4052,7 +4055,7 @@
               <td class="num">${G.tables.length}</td>
               <td class="num">${G.rows.toLocaleString('ru-RU')}</td>
               <td class="num">${G.tables.filter((t) => t.r.length).length}</td>
-              <td style="white-space:normal" class="dim">${[...new Set(G.tables.map((t) => t.sec))].map(secRuName).join(' · ')}</td>
+              <td style="white-space:normal" class="dim">${[...new Set(G.tables.map((t) => t.sec))].map((n) => secRuName(n, G.tables[0] && G.tables[0].g)).join(' · ')}</td>
             </tr>`;
           }).join('')}</tbody>
         </table></div>
