@@ -1297,7 +1297,12 @@
 "Caleb Wilson": "Калеб Уилсон",
 "Cory Hodges": "Кори Ходжес",
 "Preston Murray": "Престон Мюррей",
-"J. Tatum": "Дж. Тейтум"
+"J. Tatum": "Дж. Тейтум",
+"Jarrett Allen": "Джарретт Аллен",
+"Anderson Varejão": "Андерсон Варежао",
+"Rick Roberson": "Рик Роберсон",
+"Russell Westbrook": "Расселл Уэстбрук",
+"Fred Brown": "Фред Браун"
 },
 "labels": {
 "seed2": "Сеед2",
@@ -1772,6 +1777,10 @@
 "Besta deild": "Беста дейльд",
 "NB I": "NB I",
 "Fortuna Liga": "Фортуна-лига",
-"Prva Liga": "Первая лига"
+"Prva Liga": "Первая лига",
+"Total Rebounds (Game)": "Подборы (за игру)",
+"Total Assists (Game)": "Передачи (за игру)",
+"Total Steals (Game)": "Перехваты (за игру)",
+"Total Blocks (Game)": "Блок-шоты (за игру)"
 }
 }
