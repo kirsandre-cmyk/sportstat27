@@ -11,7 +11,7 @@
   const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
   const fmt = (v) => (isNum(v) ? v.toLocaleString('ru-RU', { maximumFractionDigits: 2 }) : String(v ?? ''));
 
-  const NEWS_SEC = /^(Новости|Новости \(все сезоны\)|NBA — Новости|NBA — Новости \(все сезоны\))$/i;
+  const NEWS_SEC = /^(Новости|Новости \(все сезоны\)|NBA — Новости|NBA — Новости \(все сезоны\)|NBA — News|NBA — News \(all seasons\))$/i;
   const isNewsTable = (t) => !!t && NEWS_SEC.test(t.sec);
 
   const COVERS = {
@@ -571,7 +571,7 @@
     return `<article class="article">
       <header class="art__head">
         <div class="art__kicker">${esc([a.kind === 'match' ? a.stage : 'Лонгрид', a.location].filter(Boolean).join(' · '))}
-          ${a.best ? `<a class="art__best" href="#/g/${a.game}/${a.season}/${encodeURIComponent('Лучшие матчи')}">${esc(a.best)}</a>` : ''}</div>
+          ${a.best ? `<a class="art__best" href="#/g/${a.game}/${a.season}/${encodeURIComponent(a.game === 'nba2k27' ? 'Best Games' : 'Лучшие матчи')}">${esc(a.best)}</a>` : ''}</div>
         ${isRoundStar(a) ? '<div class="art__star">★ Матч тура</div>' : ''}
         <h1 class="art__title">${esc(a.title)}</h1>
         <div class="art__meta">

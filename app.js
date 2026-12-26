@@ -43,15 +43,29 @@
     'Исторические таблицы', 'Зал славы', 'MVP-трекер', 'Награды', 'Новости (все сезоны)', 'Лучшие матчи (все сезоны)',
   ];
   const SEC_ORDER_BY_GAME = {
-    nba2k27: ['NBA Standings', 'Standings by Division', 'NBA Cup', 'Плей-офф', 'Season Awards', 'Award Races',
+    nba2k27: ['NBA Standings', 'Standings by Division', 'NBA Cup', 'Playoffs', 'Season Awards', 'Award Races',
       'Player of the Month', 'Player of the Week', 'Rookie of the Month', 'All-Star Voting', 'All-Star Game',
       'League Leaders', 'Rookie Leaders', 'By Position', 'Team Stats', 'Power Rankings', 'Home/Away Records',
       'Monthly Records', '40-Point Performances', 'Triple-Doubles Leaders', 'Play-in Tournament', 'Rosters',
-      'NBA — Новости'],
+      'NBA — News'],
     nhl27: ['Турнирная', 'Бомбардиры', 'Игроки'],
   };
   const secOrder = (g) => [...(SEC_ORDER_BY_GAME[g] || []), ...SEC_ORDER];
-  const PLAYER_SECTIONS = /^(Общий топ-5|Исторические таблицы|Ростеры|Rosters|Season Awards|Award Races|All-Star Voting|All-Star Game|Player of the Month|Player of the Week|Rookie of the Month|40-Point Performances|NBA — 40\+ очков за матч|Triple-Doubles Leaders|MVP-трекер|Игроки|NBA — Игроки|NBA — Team Records|League Leaders|By Position|Rookie Leaders|Бомбардиры|NBA — Исторические таблицы|NBA — League History|NBA — All-Star Game History|NBA — Finals MVP History|NBA — Hall of Fame Inductees|NBA — Scoring Champions|NBA — Triple-Doubles History|NBA — Зал славы|NBA — MVP-трекер|NBA — All-Star Selections|NBA — League Leaders \(за всю историю\)|NBA — Rookie Leaders \(за всю историю\))$/;
+  const BEST_SEC = /^(Лучшие матчи|Best Games)/;
+  const bestTable = (g = S.game, s = S.season) => tablesIn(g, s, 'Best Games')[0] || tablesIn(g, s, 'Лучшие матчи')[0];
+  // старые русские адреса разделов NBA → английские
+  const NBA_SEC_ALIAS = {
+    'Плей-офф': 'Playoffs', 'Лучшие матчи': 'Best Games', 'NBA — Новости': 'NBA — News',
+    'NBA — Рекорды': 'NBA — Records', 'NBA — Награды': 'NBA — Awards', 'NBA — Топ-команды': 'NBA — Top Teams',
+    'NBA — Зал славы': 'NBA — Hall of Fame', 'NBA — MVP-трекер': 'NBA — MVP Tracker',
+    'NBA — Исторические таблицы': 'NBA — Historical Tables', 'NBA — Игроки': 'NBA — Players',
+    'NBA — 40+ очков за матч': 'NBA — 40+ Point Games',
+    'NBA — League Leaders (за всю историю)': 'NBA — League Leaders (All-Time)',
+    'NBA — Rookie Leaders (за всю историю)': 'NBA — Rookie Leaders (All-Time)',
+    'NBA — Standings by Division (за всю историю)': 'NBA — Standings by Division (All-Time)',
+    'NBA — Team Stats (за всю историю)': 'NBA — Team Stats (All-Time)',
+  };
+  const PLAYER_SECTIONS = /^(Общий топ-5|Исторические таблицы|Ростеры|Rosters|Season Awards|Award Races|All-Star Voting|All-Star Game|Player of the Month|Player of the Week|Rookie of the Month|40-Point Performances|NBA — 40\+ очков за матч|Triple-Doubles Leaders|MVP-трекер|Игроки|NBA — Игроки|NBA — Team Records|League Leaders|By Position|Rookie Leaders|Бомбардиры|NBA — Исторические таблицы|NBA — League History|NBA — All-Star Game History|NBA — Finals MVP History|NBA — Hall of Fame Inductees|NBA — Scoring Champions|NBA — Triple-Doubles History|NBA — Зал славы|NBA — MVP-трекер|NBA — All-Star Selections|NBA — League Leaders \(за всю историю\)|NBA — Rookie Leaders \(за всю историю\)|NBA — Players|NBA — 40\+ Point Games|NBA — Historical Tables|NBA — Hall of Fame|NBA — MVP Tracker|NBA — League Leaders \(All-Time\)|NBA — Rookie Leaders \(All-Time\)|NBA — Retired Jerseys)$/;
 
   const PALETTE = ['#22d3ee', '#34d399', '#60a5fa', '#a78bfa', '#f472b6', '#f59e0b', '#f87171', '#94a3b8'];
   const LABEL_FIX = {
@@ -60,7 +74,8 @@
     pointsFor: 'Очки за', pointsAgainst: 'Очки против', value: 'Значение', note: 'Примечание',
     winPct: '% побед', perMatch: 'За игру', avgRating: 'Средняя оценка', cleanSheets: 'Сухари',
   };
-  const labelOf = (c) => LABEL_FIX[c[0]] || c[1];
+  // NBA 2K27 подписан по-английски: у таких колонок стоит c[3] === 'en'
+  const labelOf = (c) => (c[3] === 'en' ? c[1] : (LABEL_FIX[c[0]] || c[1]));
 
   const ICONS = {
     home: '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/>',
@@ -116,7 +131,7 @@
     if (!window.SSNews || !window.SSNews.setRoundStars) return;
     const pairs = [];
     (d.tables || []).forEach((t) => {
-      if (t.sec !== 'Лучшие матчи' || !t.c || !t.r) return;
+      if (!BEST_SEC.test(t.sec || '') || !t.c || !t.r) return;
       const keys = t.c.map((c) => c[0]);
       const ih = keys.indexOf('homeTeam'), ia = keys.indexOf('awayTeam'), inote = keys.indexOf('note');
       if (ih < 0 || ia < 0 || inote < 0) return;
@@ -129,6 +144,7 @@
 
   function boot(d) {
     if (window.SSRu) d = window.SSRu.localize(d);
+    (d.tables || []).forEach((t) => { if (t.g === 'nba2k27') (t.c || []).forEach((c) => { c[3] = 'en'; }); });
     S.data = d;
     window.SS_DATA = d;
     window.SS_LOGOS = d.logos || {};
@@ -270,7 +286,7 @@
       S.game = parts[1];
       if (parts[2]) S.season = Number(parts[2]);
       else S.season = S.season && S.idx.byGame[S.game].seasons.has(Number(S.season)) ? Number(S.season) : defaultSeason(S.game);
-      if (parts[3]) { view = 'section'; S.sec = parts[3]; } else { view = 'home'; S.sec = null; }
+      if (parts[3]) { view = 'section'; S.sec = (S.game === 'nba2k27' && NBA_SEC_ALIAS[parts[3]]) || parts[3]; } else { view = 'home'; S.sec = null; }
     } else if (parts[0] === 't' && parts[1]) {
       view = 'table'; S.tableId = parts[1];
       const t = tableById(parts[1]);
@@ -891,7 +907,7 @@
     const next = idx >= 0 && idx < secs.length - 1 ? secs[idx + 1] : null;
 
     if (window.SSNews && window.SSNews.NEWS_SEC.test(sec || '')) return renderNewsSection(section ? section.tables[0] : null, sec);
-    if (/^Лучшие матчи/.test(sec || '')) return renderBestSection(section ? section.tables[0] : null);
+    if (BEST_SEC.test(sec || '')) return renderBestSection(section ? section.tables[0] : null);
     if (S.game === 'fc27' && /^Плей-офф$/i.test(sec || '')) return renderPlayoffBracket(section ? section.tables[0] : null);
 
     if (!section) {
@@ -995,8 +1011,10 @@
   function newsTables(g = S.game, s = S.season) {
     return [
       ...tablesIn(g, s, 'Новости'),
+      ...tablesIn(g, s, 'NBA — News'),
       ...tablesIn(g, s, 'NBA — Новости'),
       ...tablesIn(g, s, 'Новости (все сезоны)'),
+      ...tablesIn(g, s, 'NBA — News (all seasons)'),
       ...tablesIn(g, s, 'NBA — Новости (все сезоны)'),
     ].filter((t) => t.r.length);
   }
@@ -1016,11 +1034,11 @@
     return null;
   }
   const isNewsSec = (t) => !!window.SSNews && window.SSNews.NEWS_SEC.test(t.sec || '');
-  const isBestSec = (t) => /^Лучшие матчи/.test(t.sec || '');
+  const isBestSec = (t) => BEST_SEC.test(t.sec || '');
 
   // Разделы, которые по смыслу не привязаны к одному сезону («за всю историю»)
-  const CROSS_SEASON_SEC = /Историч|История|Зал славы|Рекорд|все сезоны/i;
-  const COMMON_SEC_RE = /Историч|История|Зал славы|Рекорд|все сезоны|League History|Hall of Fame/i;
+  const CROSS_SEASON_SEC = /Историч|История|Зал славы|Рекорд|все сезоны|Historical|History|Hall of Fame|Record|All-Time|all seasons/i;
+  const COMMON_SEC_RE = /Историч|История|Зал славы|Рекорд|все сезоны|League History|Hall of Fame|Historical|History|Record|All-Time|all seasons/i;
 
   // Итоги и рейтинги игры: берём самый свежий сезон, в котором раздел заполнен
   function commonSections(g = S.game) {
@@ -1229,7 +1247,7 @@
   }
 
   function renderBestSection(t) {
-    if (!t) t = tablesIn(S.game, S.season, 'Лучшие матчи')[0];
+    if (!t) t = bestTable(S.game, S.season);
     let foreign = null;
     if (!t || !t.r.length) {
       // в этом сезоне лучших матчей нет — берём ближайший сезон, где они есть
@@ -1286,7 +1304,7 @@
             <span class="bestitem__num">${x.num}</span>
             ${arena ? `<span class="bestitem__arena">${esc(arena)}</span>` : ''}
             <span class="bestitem__body">
-              <span class="bestitem__stage">${esc(cleanNote(x.stage) || '')}${x.season ? ' · сезон ' + esc(x.season) : ''}</span>
+              <span class="bestitem__stage">${esc(cleanNote(x.stage) || '')}${x.season ? (t.g === 'nba2k27' ? ' · season ' : ' · сезон ') + esc(x.season) : ''}</span>
               <span class="bestitem__teams">${teamCell(x.home)} <b>${esc(x.score)}</b> ${teamCell(x.away)}</span>
               <span class="bestitem__note">${esc(cleanNote(x.note))}</span>
               <span class="bestitem__go">${x.art ? 'Читать отчёт →' : 'Открыть таблицу →'}</span>

@@ -40,6 +40,8 @@
     return out;
   }
 
+  var EN_KEYS = ['nba2k27'];
+
   function deep(node) {
     if (typeof node === 'string') return toRu(node);
     if (Array.isArray(node)) { for (var i = 0; i < node.length; i++) node[i] = deep(node[i]); return node; }
@@ -54,6 +56,8 @@
   function localize(data) {
     if (!data || data.__ru) return data;
     (data.tables || []).forEach(function (t) {
+      // NBA 2K27 показываем по-английски: подписи, значения, имена — как в данных
+      if (t.g === 'nba2k27') { t.secRu = t.sec; t.nRu = t.n; return; }
       // названия и разделы не меняем: по ним строятся разделы сайта и церемония.
       // русские версии кладём рядом — их показываем в интерфейсе.
       t.secRu = MAPS.sections[t.sec] || toRu(t.sec);
@@ -69,7 +73,14 @@
         }
       });
     });
-    ['analytics', 'countries', 'goals', 'awards', 'games'].forEach(function (k) { if (data[k]) deep(data[k]); });
+    ['analytics', 'countries', 'goals', 'awards', 'games'].forEach(function (k) {
+      if (!data[k]) return;
+      if (!EN_KEYS.length) { deep(data[k]); return; }
+      Object.keys(data[k]).forEach(function (key) {
+        if (EN_KEYS.some(function (n) { return key.indexOf(n) >= 0; })) return;  // баскетбол — по-английски
+        data[k][key] = deep(data[k][key]);
+      });
+    });
     data.__ru = true;
     return data;
   }
