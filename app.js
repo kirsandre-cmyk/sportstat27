@@ -1112,12 +1112,25 @@
       });
       const order = ['Game', 'Game Playoffs', 'Season', 'Career'];
       const filled = [...byScope.keys()].sort((a, b) => (order.indexOf(a) + 1 || 9) - (order.indexOf(b) + 1 || 9));
-      const blocks = filled.map((sc) => `<div class="rblock">
+      // внутри типа рекорда категории идут отдельными группами: трёшки, очки, подборы… не в общей куче
+      const blocks = filled.map((sc) => {
+        const cats = new Map();
+        byScope.get(sc).forEach((r) => {
+          const cat = String(r[I.category] ?? '');
+          if (!cats.has(cat)) cats.set(cat, []);
+          cats.get(cat).push(r);
+        });
+        const catBlocks = [...cats.entries()].map(([cat, rows]) => `<div class="rcat">
+            <div class="rcat__t">${esc(cat)}<span class="rcat__n">${rows.length}</span></div>
+            ${rows.map((r) => recLine(
+              String(r[I.rank] ?? ''), '', String(r[I.player] ?? ''),
+              String(r[I.date] ?? ''), fmt(r[I.value]), String(r[I.note] ?? ''), String(r[I.player] ?? ''))).join('')}
+          </div>`).join('');
+        return `<div class="rblock">
           <div class="rblock__t">${esc(REC_SCOPE_RU[sc] || sc)}</div>
-          ${byScope.get(sc).map((r) => recLine(
-            String(r[I.rank] ?? ''), String(r[I.category] ?? ''), String(r[I.player] ?? ''),
-            String(r[I.date] ?? ''), fmt(r[I.value]), String(r[I.note] ?? ''), String(r[I.player] ?? ''))).join('')}
-        </div>`).join('');
+          ${catBlocks}
+        </div>`;
+      }).join('');
       const missing = order.filter((sc) => !byScope.has(sc)).map((sc) => REC_SCOPE_RU[sc] || sc);
       return `<div class="reccard">
         ${recHead(club, logoFor(club), t.r.length + ' ' + plural(t.r.length, 'рекорд', 'рекорда', 'рекордов'))}
