@@ -363,8 +363,8 @@
     else if (view === 'players') renderPlayers();
     else if (view === 'teams') renderTeams();
     else if (view === 'vs') renderCompare(S.vs.kind, S.vs.a, S.vs.b);
-    else if (view === 'team') renderTeamProfile(S.teamId);
-    else if (view === 'player') renderPlayerProfile(S.playerName);
+    else if (view === 'team') { if (String(S.teamId || '').startsWith('nba-')) renderNbaTeamProfile(nbaTeamNameBySlug(String(S.teamId).slice(4))); else renderTeamProfile(S.teamId); }
+    else if (view === 'player') { if (nbaPlayerKey(S.playerName) && S.game === 'nba2k27') renderNbaPlayerProfile(nbaPlayerKey(S.playerName)); else renderPlayerProfile(S.playerName); }
     else if (view === 'matchday') renderMatchday(S.mdTab);
     else if (view === 'analytics') renderAnalytics();
     else if (view === 'goals') renderGoals();
@@ -911,6 +911,8 @@
     if (BEST_SEC.test(sec || '')) return renderBestSection(section ? section.tables[0] : null);
     if (S.game === 'fc27' && /^Плей-офф$/i.test(sec || '')) return renderPlayoffBracket(section ? section.tables[0] : null);
     if (S.game === 'nba2k27' && /^Rosters?$/i.test(sec || '')) return renderNbaRosters(list);
+    if (S.game === 'nba2k27' && /^Playoff Picture$/i.test(sec || '')) return renderPlayoffPicture(list);
+    if (S.game === 'nba2k27' && /^NBA — Title Contenders$/i.test(sec || '')) return renderTitleContenders(list);
     if (S.game === 'nba2k27' && /^NBA — Team Records$/i.test(sec || '')) return renderNbaTeamRecords(list);
     if (S.game === 'nba2k27' && /^NBA — Records \(All-Time\)$/i.test(sec || '')) return renderNbaRecords(list);
 
@@ -984,6 +986,31 @@
   });
 
 
+
+
+  /* ---------------- NBA: агрегаты клубов и игроков (data.nba) ---------------- */
+  const NBA_DATA = () => (window.SS_DATA && window.SS_DATA.nba) || { teams: {}, players: {} };
+  const nbaSlug = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const pidOf = (n) => {
+    const p = String(n).trim().split(/\s+/);
+    return p.length > 1 ? p[0][0].toUpperCase() + ' ' + p.slice(1).join(' ').toLowerCase() : String(n).trim().toLowerCase();
+  };
+  function nbaTeamId(name) {
+    const T = NBA_DATA().teams || {};
+    return T[name] ? 'nba-' + nbaSlug(name) : '';
+  }
+  function nbaTeamNameBySlug(slug) {
+    const T = NBA_DATA().teams || {};
+    for (const k in T) if (nbaSlug(k) === slug) return k;
+    return '';
+  }
+  function nbaPlayerKey(raw) {
+    const P = NBA_DATA().players || {};
+    const whole = stripColor(String(raw)).trim();
+    if (P[pidOf(whole)]) return P[pidOf(whole)].name;
+    return '';
+  }
+  const nbaUrlTeam = (name) => `#/team/${encodeURIComponent(nbaTeamId(name))}`;
 
   /* ---------------- РОСТЕРЫ NBA: карточки по клубам ---------------- */
   function renderNbaRosters(list) {
@@ -1184,6 +1211,283 @@
         <div class="pagehead__actions"><a class="btn" href="#/tables">${icon('table')} Все таблицы</a></div>
       </div>
       <div class="recgrid">${cards}</div>`;
+  }
+
+
+  /* ---------------- Гонка за плей-офф ---------------- */
+  function renderPlayoffPicture(list) {
+    const N = NBA_DATA();
+    const confs = ['East', 'West'];
+    const cardsFor = (conf) => {
+      const name = conf === 'East' ? 'Eastern Conference' : 'Western Conference';
+      const rows = list.filter((t) => String(t.n).startsWith(name)).map((t) => t.r)[0] || [];
+      const I = {}; (list.find((t) => String(t.n).startsWith(name)) || { c: [] }).c.forEach((c, n) => { I[c[0]] = n; });
+      const body = rows.map((r) => {
+        const seed = Number(r[I.seed] || 0);
+        const team = String(r[I.team] || '');
+        const gap = Number(r[I.gap] || 0);
+        const zone = seed <= 6 ? 'is-in' : seed <= 10 ? 'is-playin' : 'is-out';
+        const logo = logoFor(team);
+        return `<div class="prow ${zone}">
+          <span class="prow__seed">${seed}</span>
+          <span class="prow__team"${nbaTeamId(team) ? ` data-team="${esc(nbaTeamId(team))}" role="link" tabindex="0" title="Профиль клуба"` : ''}>
+            ${logo ? `<img class="prow__logo" src="${esc(logo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}
+            <span class="prow__name">${esc(team)}</span>
+          </span>
+          <span class="prow__rec">${esc(r[I.wins])}-${esc(r[I.losses])}</span>
+          <span class="prow__pct">${esc(fmt(r[I.winPct]))}%</span>
+          <span class="prow__gb">${Number(r[I.gb]) === 0 ? '—' : '-' + fmt(r[I.gb])}</span>
+          <span class="prow__gap ${gap >= 0 ? 'is-up' : 'is-down'}">${gap > 0 ? '+' : ''}${fmt(gap)}</span>
+          <span class="prow__streak">${esc(r[I.streak] || '')}</span>
+        </div>`;
+      }).join('');
+      return `<div class="pcard">
+        <div class="pcard__head"><h2>${name}</h2><span class="hint">${rows.length} клубов</span></div>
+        <div class="pcard__cols"><span>#</span><span>Team</span><span>W-L</span><span>WIN %</span><span>GB</span><span>Playoff gap</span><span>Streak</span></div>
+        ${body}
+      </div>`;
+    };
+    app.innerHTML = `
+      ${crumbs([...baseCrumbs(), { label: 'Playoff Picture' }])}
+      <div class="pagehead">
+        <div>
+          <h1>Playoff Picture</h1>
+          <div class="pagehead__sub">Гонка за плей-офф: посев в конференции, отставание от первого места и запас над зоной плей-ин. Считается из турнирных таблиц сезона ${S.season}.</div>
+          <div class="pagehead__meta">
+            <span class="tag tag--accent">${GAME_NAME[S.game]}</span>
+            <span class="tag">сезон ${S.season}</span>
+            <span class="tag tag--ok">1–6 — плей-офф</span>
+            <span class="tag">7–10 — плей-ин</span>
+          </div>
+        </div>
+        <div class="pagehead__actions"><a class="btn btn--sm" href="#/g/${S.game}/${S.season}/${encodeURIComponent('NBA — Title Contenders')}">${icon('trophy')} Претенденты на титул</a></div>
+      </div>
+      <div class="pgrid">${confs.map(cardsFor).join('')}</div>
+      <div class="recfoot">GB — отставание от 1-го места. Playoff gap: для зоны плей-ин (+ запас над 11-м местом), для остальных (− отставание от 10-го).</div>`;
+  }
+
+  /* ---------------- Страница клуба NBA ---------------- */
+  function renderNbaTeamProfile(name) {
+    const tm = (NBA_DATA().teams || {})[name];
+    if (!tm) {
+      app.innerHTML = `${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Клубы', href: '#/teams' }, { label: 'Не найдено' }])}
+        <div class="card"><div class="empty"><strong>Клуб не найден</strong><a class="btn" href="#/teams">← Все клубы</a></div></div>`;
+      return;
+    }
+    const logo = logoFor(name);
+    const idxCls = Number(tm.index) >= 72 ? 'is-elite' : Number(tm.index) >= 58 ? 'is-great' : Number(tm.index) >= 42 ? 'is-good' : 'is-low';
+    const roster = (tm.roster || []).map((p) => `<div class="rrow ${p.role === 'Starter' ? 'is-start' : ''}">
+        <span class="rrow__pos">${esc(p.pos || '—')}</span>
+        <span class="rrow__name" data-player="${esc(p.name)}" role="link" tabindex="0" title="Профиль игрока">${esc(p.name)}</span>
+        ${p.status ? `<span class="rrow__flag">${esc(p.status)}</span>` : ''}
+        <span class="rrow__age">${p.age || ''}</span>
+        <span class="rrow__ovr ${Number(p.ovr) >= 90 ? 'is-elite' : Number(p.ovr) >= 85 ? 'is-great' : Number(p.ovr) >= 80 ? 'is-good' : 'is-low'}">${p.ovr || '—'}</span>
+      </div>`).join('');
+    const recs = (tm.records || []).map((r) => recLine(String(r.rank), String(r.category), String(r.player),
+      String(r.date), fmt(r.value), String(r.note), String(r.player))).join('');
+    const awards = (tm.awards || []).map((a) => `<div class="kv"><span data-player="${esc(a.name)}" role="link" tabindex="0" title="Профиль игрока">${esc(a.name)}</span>
+        <span>${[a.potm ? 'POTM ×' + a.potm : '', a.potw ? 'POTW ×' + a.potw : '', a.rotm ? 'ROTM ×' + a.rotm : ''].filter(Boolean).join(' · ')}</span></div>`).join('');
+    const stars = (tm.allStars || []).slice(0, 8).map((a) => `<div class="kv">
+        <span data-player="${esc(a.name)}" role="link" tabindex="0" title="Профиль игрока">${esc(a.name)}</span>
+        <span>${esc(a.conf)} · ${esc(a.slot)} · #${esc(a.rank)} · ${numRu(a.votes)} голосов</span></div>`).join('');
+
+    app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[S.game], href: urlHome() }, { label: name }])}
+      <div class="profilehero">
+        <span class="profilehero__crest">${logo ? `<img src="${esc(logo)}" alt="" onerror="this.remove()">` : esc(initials(name))}</span>
+        <div class="profilehero__body">
+          <h1>${esc(name)}</h1>
+          <div class="pagehead__meta">
+            <span class="tag tag--accent">${tm.conf === 'East' ? 'Eastern Conference' : 'Western Conference'}</span>
+            ${tm.division ? `<span class="tag">${esc(tm.division)}</span>` : ''}
+            <span class="tag tag--gold">#${tm.seed} в конференции</span>
+            <span class="tag">${tm.wins}-${tm.losses} · ${fmt(tm.winPct)}%</span>
+            ${tm.tier ? `<span class="tag">${esc(tm.tier)}</span>` : ''}
+          </div>
+        </div>
+        <div class="profilehero__actions">
+          <a class="btn btn--sm" href="#/g/${S.game}/${S.season}/${encodeURIComponent('Playoff Picture')}">${icon('chart')} Гонка</a>
+          <a class="btn btn--sm" href="#/g/${S.game}/${S.season}/${encodeURIComponent('Rosters')}">${icon('layers')} Ростеры</a>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('chart')}</span><h2>Сезон ${S.season}</h2></div>
+          <div class="card__body">
+            ${kvRow('Рекорд', `${tm.wins}-${tm.losses} (${fmt(tm.winPct)}%)`)}
+            ${kvRow('Очки за игру · пропущено', `${fmt(tm.ppg)} · ${fmt(tm.oppPpg)}`)}
+            ${kvRow('Разница очков', (tm.diff > 0 ? '+' : '') + fmt(tm.diff))}
+            ${kvRow('Серия', tm.streak || '—')}
+            ${kvRow('Отставание от 1-го места', Number(tm.gb) === 0 ? 'лидер конференции' : '-' + fmt(tm.gb))}
+            ${kvRow('Запас над зоной плей-ин', (tm.gap > 0 ? '+' : '') + fmt(tm.gap))}
+            ${tm.sos ? kvRow('Сила календаря (SOS)', fmt(tm.sos)) : ''}
+          </div>
+        </div>
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('trophy')}</span><h2>Рейтинг силы</h2></div>
+          <div class="card__body">
+            <div class="kv"><span>Power Index</span><span class="rrow__ovr ${idxCls}">${fmt(tm.index)}</span></div>
+            <div class="kv"><span>Тир</span><span>${esc(tm.tier || '—')}</span></div>
+            <div class="kv"><span>Место в лиге по индексу</span><span>${tm.leagueRank ? '#' + tm.leagueRank + ' из 30' : '—'}</span></div>
+            ${tm.allTime ? kvRow('За всё время', `${tm.allTime.wins}-${tm.allTime.losses} · ${fmt(tm.allTime.winPct)}%`) : ''}
+            ${tm.allTime ? kvRow('Очков за всё время', numRu(tm.allTime.totalPoints)) : ''}
+            ${tm.cup ? kvRow('NBA Cup', `${esc(tm.cup.group)} · ${tm.cup.wins}-${tm.cup.losses}${tm.cup.status ? ' · ' + esc(tm.cup.status) : ''}`) : ''}
+          </div>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:12px">
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('layers')}</span><h2>Состав</h2>
+          <span class="hint">${(tm.roster || []).length} игроков · средний OVR ${(tm.roster || []).length ? fmt(Math.round(tm.roster.reduce((a, p) => a + Number(p.ovr || 0), 0) / tm.roster.length * 10) / 10) : '—'}</span></div>
+          <div class="card__body card__body--flush">
+            <div class="rcard__grp">Starters</div>${roster}
+          </div>
+        </div>
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('medal')}</span><h2>Награды и All-Star</h2></div>
+          <div class="card__body">
+            ${awards || '<p class="hint" style="margin:0">Наград месяца у игроков клуба нет.</p>'}
+            ${stars ? `<div class="divider"></div><div class="rcard__grp" style="padding-left:0">All-Star голосование</div>${stars}` : ''}
+          </div>
+        </div>
+      </div>
+
+      ${recs ? `<div class="reccard" style="margin-top:12px">
+        ${recHead(name + ' — рекорды клуба', '', (tm.records || []).length + ' ' + plural((tm.records || []).length, 'рекорд', 'рекорда', 'рекордов'), 'Франшизные рекорды из источника')}
+        <div class="rblock">${recs}</div>
+      </div>` : ''}`;
+  }
+
+  /* ---------------- Страница игрока NBA ---------------- */
+  function renderNbaPlayerProfile(name) {
+    const p = (NBA_DATA().players || {})[pidOf(name)];
+    if (!p) {
+      app.innerHTML = `${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Игроки', href: '#/players' }, { label: 'Не найдено' }])}
+        <div class="card"><div class="empty"><strong>Игрок не найден</strong><a class="btn" href="#/players">← Все игроки</a></div></div>`;
+      return;
+    }
+    const face = photoOf(p.name);
+    const st = p.stats || {};
+    const aw = p.awards || {};
+    const g40 = p.games40 || [];
+    const tds = p.tds || [];
+    const recs = p.records || [];
+    const avg = g40.length ? Math.round(g40.reduce((a, g) => a + Number(g.points || 0), 0) / g40.length * 10) / 10 : 0;
+
+    app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[S.game], href: urlHome() }, { label: p.name }])}
+      <div class="profilehero">
+        <span class="profilehero__face">${face ? `<img src="${esc(face)}" alt="" onerror="this.remove()">` : esc(initials(p.name))}</span>
+        <div class="profilehero__body">
+          <h1>${esc(p.name)}</h1>
+          <div class="pagehead__meta">
+            ${p.team ? `<span class="tag tag--accent"${nbaTeamId(p.team) ? ` data-team="${esc(nbaTeamId(p.team))}" role="link" tabindex="0" title="Профиль клуба"` : ''}>${esc(p.team)}</span>` : ''}
+            ${p.pos ? `<span class="tag">${esc(p.pos)}</span>` : ''}
+            ${p.age ? `<span class="tag">${p.age} лет</span>` : ''}
+            ${p.ovr ? `<span class="tag tag--gold">OVR ${p.ovr}</span>` : ''}
+            ${p.role ? `<span class="tag">${esc(p.role)}</span>` : ''}
+            ${p.status ? `<span class="tag" style="color:#f87171">${esc(p.status)}</span>` : ''}
+          </div>
+        </div>
+        <div class="profilehero__actions">
+          ${p.team && nbaTeamId(p.team) ? `<a class="btn btn--sm" href="${nbaUrlTeam(p.team)}">${icon('users')} Клуб</a>` : ''}
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('chart')}</span><h2>Статистика сезона ${S.season}</h2></div>
+          <div class="card__body">
+            ${st.ppg !== undefined ? kvRow('Очки (PPG)', fmt(st.ppg)) : ''}
+            ${st.rpg !== undefined ? kvRow('Подборы (RPG)', fmt(st.rpg)) : ''}
+            ${st.apg !== undefined ? kvRow('Передачи (APG)', fmt(st.apg)) : ''}
+            ${st.spg !== undefined ? kvRow('Перехваты (SPG)', fmt(st.spg)) : ''}
+            ${st.bpg !== undefined ? kvRow('Блоки (BPG)', fmt(st.bpg)) : ''}
+            ${!Object.keys(st).length ? '<p class="hint" style="margin:0">Развёрнутой статистики в источнике нет — только данные состава.</p>' : ''}
+            ${p.contract ? `<div class="divider"></div>${kvRow('Контракт', p.contract)}` : ''}
+          </div>
+        </div>
+        <div class="card"><div class="card__head"><span class="card__ic">${icon('medal')}</span><h2>Награды и All-Star</h2></div>
+          <div class="card__body">
+            ${aw.potm ? kvRow('Player of the Month', '×' + aw.potm) : ''}
+            ${aw.potw ? kvRow('Player of the Week', '×' + aw.potw) : ''}
+            ${aw.rotm ? kvRow('Rookie of the Month', '×' + aw.rotm) : ''}
+            ${p.asg ? kvRow('All-Star голосование', `${p.asg.conf} · ${p.asg.slot} · #${p.asg.rank} · ${numRu(p.asg.votes)} голосов`) : ''}
+            ${!aw.potm && !aw.potw && !aw.rotm && !p.asg ? '<p class="hint" style="margin:0">Наград и голосов в источнике нет.</p>' : ''}
+            ${g40.length ? kvRow('Игр с 40+ очками', g40.length) : ''}
+            ${tds.length ? kvRow('Трипл-даблов', tds.length) : ''}
+          </div>
+        </div>
+      </div>
+
+      ${g40.length ? `<div class="card" style="margin-top:12px"><div class="card__head"><span class="card__ic">${icon('chart')}</span><h2>Матчи с 40+ очками</h2>
+        <span class="hint">${g40.length} ${plural(g40.length, 'игра', 'игры', 'игр')} · в среднем ${fmt(avg)} очка</span></div>
+        <div class="card__body card__body--flush"><div class="tablewrap"><table class="ptable">
+          <thead><tr><th>Дата</th><th>Соперник</th><th>Счёт</th><th class="num">Очки</th><th>OT</th></tr></thead>
+          <tbody>${g40.map((g) => `<tr><td>${esc(g.date)}</td><td>${esc(g.vs)}</td><td>${esc(g.score)}</td><td class="num"><b>${esc(g.points)}</b></td><td>${esc(g.ot || '')}</td></tr>`).join('')}</tbody>
+        </table></div></div></div>` : ''}
+
+      ${tds.length ? `<div class="card" style="margin-top:12px"><div class="card__head"><span class="card__ic">${icon('layers')}</span><h2>Трипл-даблы</h2></div>
+        <div class="card__body card__body--flush"><div class="tablewrap"><table class="ptable">
+          <thead><tr><th>Дата</th><th>Соперник</th><th>Линия PTS-REB-AST</th></tr></thead>
+          <tbody>${tds.map((t) => `<tr><td>${esc(t.date)}</td><td>${esc(t.vs)}</td><td><b>${esc(t.line)}</b></td></tr>`).join('')}</tbody>
+        </table></div></div></div>` : ''}
+
+      ${recs.length ? `<div class="reccard" style="margin-top:12px">
+        ${recHead('Рекорды клуба', '', recs.length + ' ' + plural(recs.length, 'запись', 'записи', 'записей'), p.team)}
+        <div class="rblock">${recs.map((r) => recLine('', String(r.category), String(r.club), String(r.date), fmt(r.value), '', '')).join('')}</div>
+      </div>` : ''}`;
+  }
+
+
+  /* ---------------- Претенденты на титул ---------------- */
+  function renderTitleContenders(list) {
+    const t = list && list[0];
+    if (!t) {
+      app.innerHTML = `${crumbs([...baseCrumbs(), { label: 'NBA — Title Contenders' }])}
+        <div class="card"><div class="empty"><strong>Нет данных</strong></div></div>`;
+      return;
+    }
+    const I = {}; t.c.forEach((c, n) => { I[c[0]] = n; });
+    const rows = t.r.map((r) => ({
+      rank: r[I.rank], team: String(r[I.team]), tier: String(r[I.tier] || ''), seed: r[I.seed],
+      wins: r[I.wins], losses: r[I.losses], pct: r[I.winPct], diff: r[I.diff], sos: r[I.sos], index: Number(r[I.index] || 0),
+    }));
+    const tiers = ['Contender', 'Dark horse', 'Playoff team', 'Play-in', 'Rebuild'];
+    const color = (tier) => (tier === 'Contender' ? '#f5c451' : tier === 'Dark horse' ? '#34d399'
+      : tier === 'Playoff team' ? '#60a5fa' : tier === 'Play-in' ? '#a78bfa' : '#8b93a7');
+    const blocks = tiers.map((tier) => {
+      const items = rows.filter((r) => r.tier === tier);
+      if (!items.length) return '';
+      return `<div class="reccard">
+        ${recHead(tier, '', items.length + ' ' + plural(items.length, 'клуб', 'клуба', 'клубов'), 'Индекс силы: 55% побед + 30% разницы очков + 15% силы календаря')}
+        <div class="rblock">${items.map((r) => `<div class="tcline">
+          <span class="tcline__rank">${r.rank}</span>
+          <span class="tcline__team"${nbaTeamId(r.team) ? ` data-team="${esc(nbaTeamId(r.team))}" role="link" tabindex="0" title="Профиль клуба"` : ''}>
+            ${logoFor(r.team) ? `<img class="prow__logo" src="${esc(logoFor(r.team))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}
+            ${esc(r.team)}
+          </span>
+          <span class="tcline__rec">${esc(r.wins)}-${esc(r.losses)} · ${esc(fmt(r.pct))}%</span>
+          <span class="tcline__diff ${Number(r.diff) >= 0 ? 'is-up' : 'is-down'}">${Number(r.diff) > 0 ? '+' : ''}${esc(fmt(r.diff))}</span>
+          <span class="tcline__bar"><i style="width:${Math.max(3, Math.round(r.index))}%;background:${color(r.tier)}"></i></span>
+          <span class="tcline__idx">${esc(fmt(r.index))}</span>
+        </div>`).join('')}</div>
+      </div>`;
+    }).join('');
+
+    app.innerHTML = `
+      ${crumbs([...baseCrumbs(), { label: 'NBA — Title Contenders' }])}
+      <div class="pagehead">
+        <div>
+          <h1>Претенденты на титул</h1>
+          <div class="pagehead__sub">Рейтинг силы клубов сезона ${S.season}: процент побед, разница очков за игру и сила календаря. Клубы разложены по тирам — от главных претендентов до перестройки.</div>
+          <div class="pagehead__meta">
+            <span class="tag tag--accent">${GAME_NAME[S.game]}</span>
+            <span class="tag">сезон ${S.season}</span>
+            <span class="tag">${rows.length} клубов</span>
+            <a class="tag" href="#/analytics">Графики ${icon('chevR')}</a>
+          </div>
+        </div>
+        <div class="pagehead__actions"><a class="btn btn--sm" href="#/g/${S.game}/${S.season}/${encodeURIComponent('Playoff Picture')}">${icon('chart')} Гонка за плей-офф</a></div>
+      </div>
+      <div class="recgrid">${blocks}</div>`;
   }
 
   /* ---------------- СЕТКА ПЛЕЙ-ОФФ (NBA): визуальная, вместо таблицы ---------------- */
@@ -1399,6 +1703,25 @@
     ];
   }
 
+
+  // «Итоги и рейтинги»: раскладываем разделы по смысловым блокам
+  const COMMON_GROUPS = [
+    { title: 'Рекорды и история', re: /Record|History|Рекорд|Истори/i },
+    { title: 'Игроки', re: /Player|Stat Leaders|Awards Leaders|Triple|40\+|Scoring Champions|Leader/i },
+    { title: 'Команды и турнир', re: /Standings|Team|Division|Schedule|Scoring|Conference|Cup|Tournament/i },
+  ];
+  function groupCommonSections(secs) {
+    const groups = new Map();
+    secs.forEach((sec) => {
+      const grp = COMMON_GROUPS.find((g) => g.re.test(sec.name));
+      const title = grp ? grp.title : 'Прочее';
+      if (!groups.has(title)) groups.set(title, []);
+      groups.get(title).push(sec);
+    });
+    const order = [...COMMON_GROUPS.map((g) => g.title), 'Прочее'];
+    return order.filter((t) => groups.has(t)).map((t) => ({ title: t, items: groups.get(t) }));
+  }
+
   function renderCommon() {
     const g = S.game;
     const secs = commonSections(g);
@@ -1428,7 +1751,7 @@
         </a>`).join('')}
       </div>
 
-      ${secs.length ? secs.map((sec) => `<section class="panel">
+      ${secs.length ? groupCommonSections(secs).map((grp) => `<div class="secgrouphead">${esc(grp.title)}<span class="secgrouphead__n">${grp.items.length}</span></div>` + grp.items.map((sec) => `<section class="panel">
         <div class="panel__head">
           <h2>${icon('layers')} ${esc(sec.name)}</h2>
           <span class="hint">${sec.tables.length} ${plural(sec.tables.length, 'таблица', 'таблицы', 'таблиц')} · ${sec.rows.toLocaleString('ru-RU')} ${plural(sec.rows, 'строка', 'строки', 'строк')}</span>
@@ -1440,7 +1763,7 @@
             <span class="linklist__n">${t.r.length} ${plural(t.r.length, 'строка', 'строки', 'строк')}</span>
           </a>`).join('')}
         </div>
-      </section>`).join('') : `<div class="card"><div class="empty"><strong>Общих таблиц для ${GAME_NAME[g]} пока нет</strong>
+      </section>`).join('')).join('') : `<div class="card"><div class="empty"><strong>Общих таблиц для ${GAME_NAME[g]} пока нет</strong>
         <span class="hint">Выберите другую игру или откройте каталог таблиц.</span>
         <a class="btn" href="#/tables">${icon('table')} Все таблицы</a></div></div>`}
     `;
@@ -2329,7 +2652,7 @@
     const raw = String(v);
     const name = stripColor(raw).replace(/^[«»"']+|[«»"']+$/g, '').trim();
     const src = logoFor(raw);
-    const id = teamIdOf(raw);
+    const id = teamIdOf(raw) || nbaTeamId(stripColor(raw).replace(/^[«»"']+|[«»"']+$/g, '').trim());
     const attrs = id ? ` data-team="${esc(id)}" role="link" tabindex="0" title="Профиль команды"` : '';
     if (!src) return id ? `<span class="team team--link"${attrs}>${esc(name)}</span>` : esc(raw);
     return `<span class="team${id ? ' team--link' : ''}"${attrs}><img class="team__logo" src="${src}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="team__name">${esc(name)}</span></span>`;
@@ -2356,9 +2679,12 @@
   function playerCell(v) {
     const raw = String(v);
     const src = splitPeople(raw).map(photoOf).find(Boolean) || photoOf(stripColor(raw)) || '';
-    const who = playerNameOf(raw);
+    const who = playerNameOf(raw) || nbaPlayerKey(raw);
     const attrs = who ? ` data-player="${esc(who)}" role="link" tabindex="0" title="Профиль игрока"` : '';
-    if (!src) return logoFor(raw) ? teamCell(raw) : esc(raw);   // «Победитель» может быть клубом
+    if (!src) {
+      if (who) return `<span class="pl pl--link"${attrs}><span class="pl__name">${esc(raw)}</span></span>`;
+      return logoFor(raw) ? teamCell(raw) : esc(raw);
+    }   // «Победитель» может быть клубом
     return `<span class="pl${who ? ' pl--link' : ''}"${attrs}><img class="pl__face" src="${src}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="pl__name">${esc(raw)}</span></span>`;
   }
 
@@ -3114,7 +3440,133 @@
     </div>`;
   }
 
+
+  /* ---------------- Аналитика NBA: графики ---------------- */
+  function svgBars(items, opts = {}) {
+    const w = 860, rowH = opts.rowH || 22, padL = opts.padL || 190, padR = 52;
+    const h = items.length * rowH + 10;
+    const vals = items.map((i) => Number(i.value) || 0);
+    const hi = opts.max || Math.max(...vals, 1);
+    const lo = opts.base !== undefined ? opts.base : Math.min(0, ...vals);
+    const span = (hi - lo) || 1;
+    const innerW = w - padL - padR;
+    return `<svg class="chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMinYMin meet" role="img">
+      ${items.map((it, n) => {
+        const y = n * rowH + 4;
+        const bw = Math.max(2, Math.round(((Number(it.value) - lo) / span || 0) * innerW));
+        return `<g>
+          <text x="0" y="${y + 13}" class="chart__lab">${esc(it.label)}</text>
+          <rect x="${padL}" y="${y + 2}" width="${bw}" height="${rowH - 7}" rx="4" fill="${it.color || '#22d3ee'}" opacity=".85"></rect>
+          <text x="${padL + bw + 6}" y="${y + 13}" class="chart__val">${esc(it.note !== undefined ? it.note : it.value)}</text>
+        </g>`;
+      }).join('')}
+    </svg>`;
+  }
+
+  function svgScatter(points, opts = {}) {
+    const w = 860, h = 420, padL = 54, padR = 18, padT = 16, padB = 34;
+    const xs = points.map((p) => p.x), ys = points.map((p) => p.y);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const X = (v) => padL + (v - x0) / (x1 - x0 || 1) * (w - padL - padR);
+    const Y = (v) => h - padB - (v - y0) / (y1 - y0 || 1) * (h - padT - padB);
+    const gridX = [0, 0.25, 0.5, 0.75, 1].map((f) => {
+      const v = x0 + (x1 - x0) * f;
+      return `<line x1="${X(v)}" y1="${padT}" x2="${X(v)}" y2="${h - padB}" stroke="rgba(255,255,255,.07)"></line>
+        <text x="${X(v)}" y="${h - padB + 16}" text-anchor="middle" class="chart__ax">${fmt(Math.round(v * 10) / 10)}</text>`;
+    }).join('');
+    const gridY = [0, 0.5, 1].map((f) => {
+      const v = y0 + (y1 - y0) * f;
+      return `<line x1="${padL}" y1="${Y(v)}" x2="${w - padR}" y2="${Y(v)}" stroke="rgba(255,255,255,.07)"></line>
+        <text x="${padL - 8}" y="${Y(v) + 4}" text-anchor="end" class="chart__ax">${fmt(Math.round(v * 10) / 10)}</text>`;
+    }).join('');
+    const zero = y0 < 0 && y1 > 0 ? `<line x1="${padL}" y1="${Y(0)}" x2="${w - padR}" y2="${Y(0)}" stroke="rgba(255,255,255,.18)" stroke-dasharray="3 3"></line>` : '';
+    return `<svg class="chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMinYMin meet" role="img">
+      ${gridX}${gridY}${zero}
+      <text x="${padL}" y="12" class="chart__ax">${esc(opts.yLabel || '')}</text>
+      ${points.map((p) => `<g>
+        <circle cx="${X(p.x)}" cy="${Y(p.y)}" r="5" fill="${p.color || '#22d3ee'}" opacity=".9"></circle>
+        ${p.label ? `<text x="${X(p.x) + 7}" y="${Y(p.y) + 4}" class="chart__dot">${esc(p.label)}</text>` : ''}
+      </g>`).join('')}
+      <text x="${w - padR}" y="${h - 6}" text-anchor="end" class="chart__ax">${esc(opts.xLabel || '')}</text>
+    </svg>`;
+  }
+
+  function renderNbaAnalytics() {
+    const N = NBA_DATA();
+    const teams = Object.entries(N.teams || {}).map(([name, t]) => ({ name, ...t }));
+    const players = Object.values(N.players || {});
+    const byPpg = teams.slice().sort((a, b) => b.ppg - a.ppg);
+    const byIndex = teams.slice().sort((a, b) => Number(b.index) - Number(a.index));
+    const tierColor = (tier) => (tier === 'Contender' ? '#f5c451' : tier === 'Dark horse' ? '#34d399'
+      : tier === 'Playoff team' ? '#60a5fa' : tier === 'Play-in' ? '#a78bfa' : '#8b93a7');
+
+    // распределение OVR
+    const bins = [70, 75, 80, 85, 90, 95];
+    const hist = bins.map((b, n) => {
+      const hi = bins[n + 1] || 100;
+      return { label: `${b}–${hi - 1}`, value: players.filter((p) => Number(p.ovr) >= b && Number(p.ovr) < hi).length, color: b >= 90 ? '#f5c451' : b >= 85 ? '#34d399' : b >= 80 ? '#60a5fa' : '#8b93a7' };
+    });
+    const top40 = players.map((p) => ({ label: p.name, value: (p.games40 || []).length, color: '#f5c451' }))
+      .filter((x) => x.value > 0).sort((a, b) => b.value - a.value).slice(0, 10);
+
+    app.innerHTML = `
+      ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[S.game], href: urlHome() }, { label: 'Аналитика' }])}
+      <div class="pagehead">
+        <div>
+          <h1>Аналитика · NBA 2K27</h1>
+          <div class="pagehead__sub">Сезон ${S.season} в цифрах: результативность клубов, баланс побед и разницы очков, индекс претендентов на титул и распределение силы составов.</div>
+          <div class="pagehead__meta">
+            <span class="tag tag--accent">${GAME_NAME[S.game]}</span>
+            <span class="tag">сезон ${S.season}</span>
+            <span class="tag">${teams.length} клубов</span>
+            <span class="tag">${players.length} игроков</span>
+          </div>
+        </div>
+        <div class="pagehead__actions">
+          <a class="btn btn--sm" href="#/g/${S.game}/${S.season}/${encodeURIComponent('Playoff Picture')}">${icon('chart')} Playoff Picture</a>
+          <a class="btn btn--sm" href="#/g/${S.game}/${S.season}/${encodeURIComponent('NBA — Title Contenders')}">${icon('trophy')} Претенденты</a>
+        </div>
+      </div>
+
+      <div class="chartgrid">
+        <div class="reccard">
+          ${recHead('Претенденты на титул', '', 'Power index', 'Индекс: 55% побед + 30% разницы очков + 15% силы календаря')}
+          <div class="chartbody">${svgBars(byIndex.slice(0, 15).map((t) => ({
+            label: t.name, value: Number(t.index), note: fmt(t.index), color: tierColor(t.tier),
+          })))}</div>
+        </div>
+        <div class="reccard">
+          ${recHead('Очки за игру', '', 'PPG', 'Результативность атаки, все 30 клубов')}
+          <div class="chartbody">${svgBars(byPpg.map((t) => ({
+            label: t.name, value: t.ppg, note: fmt(t.ppg), color: t.ppg >= 124 ? '#f5c451' : t.ppg >= 119 ? '#34d399' : '#60a5fa',
+          })), { rowH: 19, base: Math.max(0, Math.min(...byPpg.map((t) => t.ppg)) - 6) })}</div>
+        </div>
+      </div>
+
+      <div class="reccard" style="margin-top:12px">
+        ${recHead('Победы и разница очков', '', 'scatter', 'По горизонтали — процент побед, по вертикали — разница очков за игру')}
+        <div class="chartbody">${svgScatter(byPpg.map((t, n) => ({
+          x: Number(t.winPct), y: Number(t.diff),
+          label: n < 8 || n > byPpg.length - 5 ? t.name.split(' ').slice(-1)[0] : '',
+          color: t.conf === 'East' ? '#22d3ee' : '#f5c451',
+        })), { xLabel: 'WIN %', yLabel: '+/-' })}</div>
+        <div class="chartlegend"><span><i style="background:#22d3ee"></i> Восток</span><span><i style="background:#f5c451"></i> Запад</span></div>
+      </div>
+
+      <div class="chartgrid" style="margin-top:12px">
+        <div class="reccard">
+          ${recHead('Распределение OVR', '', 'игроки', 'Сколько игроков в каждой вилке рейтинга')}
+          <div class="chartbody">${svgBars(hist, { padL: 90, rowH: 30, base: 0 })}</div>
+        </div>
+        <div class="reccard">
+          ${recHead('Больше всех игр с 40+', '', 'топ-10', 'По количеству матчей с 40 и более очками')}
+          <div class="chartbody">${top40.length ? svgBars(top40, { padL: 170, rowH: 26, base: 0 }) : '<p class="hint" style="padding:12px">Нет данных.</p>'}</div>
+        </div>
+      </div>`;
+  }
+
   function renderAnalytics() {
+    if (S.game === 'nba2k27' && window.SS_DATA && window.SS_DATA.nba) return renderNbaAnalytics();
     const d = S.data, a = d.analytics, sKey = String(S.season), fcLike = S.game === 'fc27';
     const records = fcLike ? (a.records[sKey] || {}).records || [] : [];
     const gk = fcLike ? (a.goalkeepers[sKey] || {}).goalkeepers || [] : [];
