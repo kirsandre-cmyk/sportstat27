@@ -910,6 +910,7 @@
     if (window.SSNews && window.SSNews.NEWS_SEC.test(sec || '')) return renderNewsSection(section ? section.tables[0] : null, sec);
     if (BEST_SEC.test(sec || '')) return renderBestSection(section ? section.tables[0] : null);
     if (S.game === 'fc27' && /^Плей-офф$/i.test(sec || '')) return renderPlayoffBracket(section ? section.tables[0] : null);
+    if (S.game === 'nba2k27' && /^Rosters?$/i.test(sec || '')) return renderNbaRosters(list);
 
     if (!section) {
       app.innerHTML = `${crumbs([...baseCrumbs(), { label: sec || 'Раздел' }])}
@@ -980,6 +981,87 @@
     btn.textContent = open ? 'Свернуть' : btn.dataset.full;
   });
 
+
+
+  /* ---------------- РОСТЕРЫ NBA: карточки по клубам ---------------- */
+  function renderNbaRosters(list) {
+    if (!list || !list.length) {
+      app.innerHTML = `${crumbs([...baseCrumbs(), { label: 'Rosters' }])}
+        <div class="card"><div class="empty"><strong>Ростеров пока нет</strong></div></div>`;
+      return;
+    }
+    const col = (t, k) => t.c.findIndex((c) => c[0] === k);
+    const ovrClass = (v) => (v >= 90 ? 'is-elite' : v >= 85 ? 'is-great' : v >= 80 ? 'is-good' : v >= 75 ? '' : 'is-low');
+
+    const teams = list.map((t) => {
+      const I = {
+        player: col(t, 'player'), pos: col(t, 'pos'), age: col(t, 'age'), ovr: col(t, 'ovr'),
+        delta: col(t, 'delta'), role: col(t, 'role'), contract: col(t, 'contract'), status: col(t, 'status'),
+      };
+      const name = String(t.n || '').replace(/^Roster — /, '');
+      const players = t.r.map((r) => ({
+        name: String(r[I.player] ?? ''), pos: String(r[I.pos] ?? ''), age: r[I.age],
+        ovr: Number(r[I.ovr] || 0), delta: r[I.delta],
+        role: String(r[I.role] ?? ''), contract: String(r[I.contract] ?? ''), status: String(r[I.status] ?? ''),
+      }));
+      const avg = players.length ? players.reduce((a, p) => a + p.ovr, 0) / players.length : 0;
+      return { name, players, avg, best: players.reduce((a, p) => Math.max(a, p.ovr), 0) };
+    }).sort((a, b) => a.name.localeCompare(b.name, 'en'));
+
+    const row = (p) => {
+      const face = photoOf(p.name);
+      const exists = !!(profiles().players || {})[p.name];
+      return `<div class="rrow ${p.role === 'Starter' ? 'is-start' : ''}">
+        <span class="rrow__pos">${esc(p.pos || '—')}</span>
+        ${face ? `<img class="rrow__face" src="${esc(face)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '<span class="rrow__face rrow__face--ph"></span>'}
+        <span class="rrow__name"${exists ? ` data-player="${esc(p.name)}" role="link" tabindex="0" title="Профиль игрока"` : ''}>${esc(p.name)}</span>
+        ${p.status ? `<span class="rrow__flag" title="${esc(p.status)}">${esc(p.status)}</span>` : ''}
+        <span class="rrow__age">${p.age || ''}</span>
+        <span class="rrow__ovr ${ovrClass(p.ovr)}">${p.ovr || '—'}</span>
+      </div>`;
+    };
+
+    const card = (tm) => {
+      const src = logoFor(tm.name);
+      const starters = tm.players.filter((p) => p.role === 'Starter');
+      const bench = tm.players.filter((p) => p.role !== 'Starter');
+      return `<div class="rcard">
+        <div class="rcard__head">
+          ${src ? `<img class="rcard__logo" src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '<span class="rcard__logo rcard__logo--ph"></span>'}
+          <span class="rcard__title">
+            <span class="rcard__name">${esc(tm.name)}</span>
+            <span class="rcard__sub">${tm.players.length} игроков · средний OVR ${fmt(Math.round(tm.avg * 10) / 10)}</span>
+          </span>
+          <span class="rcard__best ${ovrClass(tm.best)}">${tm.best}</span>
+        </div>
+        <div class="rcard__rows">
+          <div class="rcard__grp">Starters</div>
+          ${starters.map(row).join('')}
+          ${bench.length ? `<div class="rcard__grp">Bench</div>${bench.map(row).join('')}` : ''}
+        </div>
+      </div>`;
+    };
+
+    const total = teams.reduce((a, t) => a + t.players.length, 0);
+    app.innerHTML = `
+      ${crumbs([...baseCrumbs(), { label: 'Rosters' }])}
+      <div class="pagehead">
+        <div>
+          <h1>Rosters</h1>
+          <div class="pagehead__sub">Составы всех клубов лиги: стартовая пятёрка и скамейка, OVR и возраст каждого игрока.</div>
+          <div class="pagehead__meta">
+            <span class="tag tag--accent">${GAME_NAME[S.game]}</span>
+            <span class="tag">сезон ${S.season}</span>
+            <span class="tag">${teams.length} клубов</span>
+            <span class="tag">${total} игроков</span>
+          </div>
+        </div>
+        <div class="pagehead__actions">
+          <a class="btn" href="#/tables">${icon('table')} Все таблицы</a>
+        </div>
+      </div>
+      <div class="rostergrid">${teams.map(card).join('')}</div>`;
+  }
 
   /* ---------------- СЕТКА ПЛЕЙ-ОФФ (NBA): визуальная, вместо таблицы ---------------- */
   const BRACKET_ROUND_ORDER = ['First Round', 'Quarterfinals', 'Conference Semifinals', 'Semifinals',

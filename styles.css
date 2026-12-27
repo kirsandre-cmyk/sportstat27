@@ -1960,3 +1960,34 @@ body.bracket-full{overflow:hidden}
   .nbr__flow{grid-template-columns:1fr}
   .nbr__round+.nbr__round::before{display:none}
 }
+
+/* ---------- ростеры NBA: карточки по клубам ---------- */
+.rostergrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-top:14px}
+.rcard{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.rcard__head{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.rcard__logo{width:26px;height:26px;flex:0 0 26px;object-fit:contain}
+.rcard__logo--ph{display:inline-block;border-radius:50%;background:rgba(255,255,255,.07)}
+.rcard__title{display:flex;flex-direction:column;min-width:0;flex:1}
+.rcard__name{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcard__sub{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.rcard__best{font:800 15px var(--mono);padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.06);color:var(--text-dim)}
+.rcard__rows{display:flex;flex-direction:column}
+.rcard__grp{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:8px 12px 4px;background:rgba(255,255,255,.015)}
+.rrow{display:flex;align-items:center;gap:8px;padding:5px 12px;border-top:1px solid rgba(255,255,255,.045);font-size:12.5px}
+.rrow:hover{background:rgba(255,255,255,.03)}
+.rrow__pos{width:44px;flex:0 0 44px;font:600 10.5px var(--mono);color:var(--muted);text-transform:uppercase}
+.rrow__face{width:20px;height:20px;flex:0 0 20px;border-radius:50%;object-fit:cover;background:rgba(255,255,255,.06)}
+.rrow__face--ph{border-radius:50%;background:rgba(255,255,255,.07)}
+.rrow__name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.rrow__name:hover{color:#f5c451;text-decoration:underline}
+.rrow.is-start .rrow__name{font-weight:600}
+.rrow__flag{font:600 9.5px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:#f87171;border:1px solid rgba(248,113,113,.45);border-radius:5px;padding:1px 4px}
+.rrow__age{width:22px;flex:0 0 22px;text-align:right;font:500 11.5px var(--mono);color:var(--muted)}
+.rrow__ovr{width:30px;flex:0 0 30px;text-align:right;font:800 13px var(--mono)}
+.rrow__ovr.is-elite{color:#f5c451}
+.rrow__ovr.is-great{color:#34d399}
+.rrow__ovr.is-good{color:#60a5fa}
+.rrow__ovr.is-low{color:var(--muted)}
+.rcard__best.is-elite{color:#f5c451;background:rgba(245,196,81,.14)}
+.rcard__best.is-great{color:#34d399;background:rgba(52,211,153,.12)}
+@media (max-width:640px){.rostergrid{grid-template-columns:1fr}}
