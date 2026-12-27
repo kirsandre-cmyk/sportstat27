@@ -911,6 +911,8 @@
     if (BEST_SEC.test(sec || '')) return renderBestSection(section ? section.tables[0] : null);
     if (S.game === 'fc27' && /^Плей-офф$/i.test(sec || '')) return renderPlayoffBracket(section ? section.tables[0] : null);
     if (S.game === 'nba2k27' && /^Rosters?$/i.test(sec || '')) return renderNbaRosters(list);
+    if (S.game === 'nba2k27' && /^NBA — Team Records$/i.test(sec || '')) return renderNbaTeamRecords(list);
+    if (S.game === 'nba2k27' && /^NBA — Records \(All-Time\)$/i.test(sec || '')) return renderNbaRecords(list);
 
     if (!section) {
       app.innerHTML = `${crumbs([...baseCrumbs(), { label: sec || 'Раздел' }])}
@@ -1061,6 +1063,114 @@
         </div>
       </div>
       <div class="rostergrid">${teams.map(card).join('')}</div>`;
+  }
+
+
+  /* ---------------- РЕКОРДЫ: красиво и по клубам/категориям ---------------- */
+  const REC_SCOPE_RU = { Game: 'Game', 'Game Playoffs': 'Playoffs', Season: 'Season', Career: 'Career' };
+
+  function recHead(title, logo, tagText, sub) {
+    return `<div class="reccard__head">
+      ${logo ? `<img class="reccard__logo" src="${esc(logo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}
+      <span class="reccard__title">
+        <span class="reccard__name">${esc(title)}</span>
+        ${sub ? `<span class="reccard__sub">${esc(sub)}</span>` : ''}
+      </span>
+      <span class="reccard__tag">${esc(tagText)}</span>
+    </div>`;
+  }
+
+  function recLine(rank, cat, who, date, val, note, link) {
+    return `<div class="rline">
+      <span class="rline__rank">${esc(rank)}</span>
+      <span class="rline__body">
+        ${cat ? `<span class="rline__cat">${esc(cat)}</span>` : ''}
+        <span class="rline__who"${link ? ` data-player="${esc(link)}" role="link" tabindex="0" title="Профиль игрока"` : ''}>${esc(who)}${date ? ` <em>${esc(date)}</em>` : ''}</span>
+        ${note ? `<span class="rline__note">${esc(note)}</span>` : ''}
+      </span>
+      <span class="rline__val">${esc(val)}</span>
+    </div>`;
+  }
+
+  function renderNbaTeamRecords(list) {
+    const all = list.slice().sort((a, b) => b.r.length - a.r.length || String(a.n).localeCompare(String(b.n), 'en'));
+    const clubs = all.length;
+    let totalClubs = clubs;
+    try {
+      const se = seasonData(S.game, S.season);
+      totalClubs = (se ? se.tables : []).filter((t) => t.sec === 'Rosters').length || clubs;
+    } catch (e) { /* оставляем как есть */ }
+
+    const cards = all.map((t) => {
+      const club = String(t.n).replace(' — Team Records', '');
+      const I = {}; t.c.forEach((c, n) => { I[c[0]] = n; });
+      const byScope = new Map();
+      t.r.forEach((r) => {
+        const sc = String(r[I.scope] || 'Game');
+        if (!byScope.has(sc)) byScope.set(sc, []);
+        byScope.get(sc).push(r);
+      });
+      const order = ['Game', 'Game Playoffs', 'Season', 'Career'];
+      const filled = [...byScope.keys()].sort((a, b) => (order.indexOf(a) + 1 || 9) - (order.indexOf(b) + 1 || 9));
+      const blocks = filled.map((sc) => `<div class="rblock">
+          <div class="rblock__t">${esc(REC_SCOPE_RU[sc] || sc)}</div>
+          ${byScope.get(sc).map((r) => recLine(
+            String(r[I.rank] ?? ''), String(r[I.category] ?? ''), String(r[I.player] ?? ''),
+            String(r[I.date] ?? ''), fmt(r[I.value]), String(r[I.note] ?? ''), String(r[I.player] ?? ''))).join('')}
+        </div>`).join('');
+      const missing = order.filter((sc) => !byScope.has(sc)).map((sc) => REC_SCOPE_RU[sc] || sc);
+      return `<div class="reccard">
+        ${recHead(club, logoFor(club), t.r.length + ' ' + plural(t.r.length, 'рекорд', 'рекорда', 'рекордов'))}
+        ${blocks}
+        ${missing.length ? `<div class="reccard__empty">Нет данных: ${esc(missing.join(' · '))}</div>` : ''}
+      </div>`;
+    }).join('');
+
+    app.innerHTML = `
+      ${crumbs([...baseCrumbs(), { label: 'NBA — Team Records' }])}
+      <div class="pagehead">
+        <div>
+          <h1>NBA — Team Records</h1>
+          <div class="pagehead__sub">Клубные рекорды: отдельная карточка на каждый клуб, внутри — по типам (игра, плей-офф, сезон, карьера). Кто держит рекорд, сколько набрал и когда.</div>
+          <div class="pagehead__meta">
+            <span class="tag tag--accent">${GAME_NAME[S.game]}</span>
+            <span class="tag">${clubs} из ${totalClubs} клубов с рекордами</span>
+          </div>
+        </div>
+        <div class="pagehead__actions"><a class="btn" href="#/tables">${icon('table')} Все таблицы</a></div>
+      </div>
+      <div class="recgrid">${cards}</div>
+      <div class="recfoot">Рекорды в источнике заполнены у ${clubs} из ${totalClubs} клубов — у остальных данных нет, поэтому карточек не показываем.</div>`;
+  }
+
+  function renderNbaRecords(list) {
+    const all = list.slice().sort((a, b) => b.r.length - a.r.length || String(a.n).localeCompare(String(b.n), 'en'));
+    const cards = all.map((t) => {
+      const I = {}; t.c.forEach((c, n) => { I[c[0]] = n; });
+      return `<div class="reccard">
+        ${recHead(String(t.n), '', t.r.length + ' ' + plural(t.r.length, 'запись', 'записи', 'записей'), 'Рекорды клубов лиги')}
+        <div class="rblock">
+          ${t.r.map((r) => recLine(
+            String(r[I.rank] ?? ''), String(r[I.club] ?? ''), String(r[I.player] ?? ''),
+            String(r[I.date] ?? ''), fmt(r[I.value]), String(r[I.note] ?? ''), String(r[I.player] ?? ''))).join('')}
+        </div>
+      </div>`;
+    }).join('');
+    app.innerHTML = `
+      ${crumbs([...baseCrumbs(), { label: 'NBA — Records (All-Time)' }])}
+      <div class="pagehead">
+        <div>
+          <h1>NBA — Records (All-Time)</h1>
+          <div class="pagehead__sub">Исторические рекорды лиги по категориям. Каждая категория — отдельная карточка: место, игрок, клуб, значение и дата.</div>
+          <div class="pagehead__meta">
+            <span class="tag tag--accent">${GAME_NAME[S.game]}</span>
+            <span class="tag">${all.length} категорий</span>
+            <span class="tag">${all.reduce((a, t) => a + t.r.length, 0)} записей</span>
+          </div>
+        </div>
+        <div class="pagehead__actions"><a class="btn" href="#/tables">${icon('table')} Все таблицы</a></div>
+      </div>
+      <div class="recgrid">${cards}</div>`;
   }
 
   /* ---------------- СЕТКА ПЛЕЙ-ОФФ (NBA): визуальная, вместо таблицы ---------------- */
