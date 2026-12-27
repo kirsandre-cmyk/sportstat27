@@ -364,7 +364,11 @@
     else if (view === 'teams') renderTeams();
     else if (view === 'vs') renderCompare(S.vs.kind, S.vs.a, S.vs.b);
     else if (view === 'team') { if (String(S.teamId || '').startsWith('nba-')) renderNbaTeamProfile(nbaTeamNameBySlug(String(S.teamId).slice(4))); else renderTeamProfile(S.teamId); }
-    else if (view === 'player') { if (nbaPlayerKey(S.playerName) && S.game === 'nba2k27') renderNbaPlayerProfile(nbaPlayerKey(S.playerName)); else renderPlayerProfile(S.playerName); }
+    else if (view === 'player') {
+      const nk = nbaPlayerKey(S.playerName);
+      if (nk && !(profiles().players || {})[nk]) { S.game = 'nba2k27'; renderNbaPlayerProfile(nk); }
+      else renderPlayerProfile(S.playerName);
+    }
     else if (view === 'matchday') renderMatchday(S.mdTab);
     else if (view === 'analytics') renderAnalytics();
     else if (view === 'goals') renderGoals();
