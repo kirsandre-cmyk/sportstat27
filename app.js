@@ -436,11 +436,12 @@
             href="#/g/${g}/${c.season}/${encodeURIComponent(c.name)}">
             ${icon('trophy')}<span>${esc(c.name)}</span><span class="side__n">${c.tables.length}</span>
           </a>`).join('')}
+        ${g === 'fc27' ? `
         <a class="side__item ${S.view === 'goals' ? 'is-active' : ''}" href="#/goals">${icon('play')}<span>Голы в видео</span><span class="side__n">${(S.data.goals || []).length}</span></a>
         <a class="side__item ${S.view === 'saves' ? 'is-active' : ''}" href="#/saves">${icon('check')}<span>Сейвы в видео</span><span class="side__n">${(S.data.saves || []).length}</span></a>
         <a class="side__item ${S.view === 'chances' ? 'is-active' : ''}" href="#/chances">${icon('chart')}<span>Опасные моменты</span><span class="side__n">${(S.data.chances || []).length}</span></a>
         <a class="side__item ${S.view === 'reviews' || S.view === 'review' ? 'is-active' : ''}" href="#/reviews">${icon('ball')}<span>Обзоры матчей</span><span class="side__n">${(S.data.reviews || []).length}</span></a>
-        <a class="side__item" href="#/awards">${icon('crown')}<span>Церемония наград</span></a>
+        <a class="side__item" href="#/awards">${icon('crown')}<span>Церемония наград</span></a>` : ''}
       </div>
 
       <div class="side__seasons">
@@ -1178,11 +1179,15 @@
 
   // Общие страницы, которые вообще не привязаны к сезону
   function commonBoards(g = S.game) {
-    return [
+    // клипы голов/сейвов, обзоры и церемония наград — только для футбола (EA FC 27)
+    const football = g === 'fc27' ? [
       { href: '#/awards', ic: 'crown', title: 'Церемония наград', sub: 'Итоги и призы сезонов' },
       { href: '#/goals', ic: 'play', title: 'Голы в видео', sub: (S.data.goals || []).length + ' клипов' },
       { href: '#/chances', ic: 'chart', title: 'Опасные моменты', sub: (S.data.chances || []).length + ' клипов' },
       { href: '#/reviews', ic: 'ball', title: 'Обзоры матчей в видео', sub: (S.data.reviews || []).length + ' матчей' },
+    ] : [];
+    return [
+      ...football,
       { href: '#/countries', ic: 'flag', title: 'Страны и чемпионаты', sub: 'Все лиги проекта' },
       { href: '#/tables', ic: 'table', title: 'Каталог всех таблиц', sub: S.data.stats.tables + ' таблиц проекта' },
       { href: '#/data', ic: 'db', title: 'Открытые данные', sub: 'JSON и CSV без регистрации' },
