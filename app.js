@@ -979,7 +979,126 @@
     btn.textContent = open ? 'Свернуть' : btn.dataset.full;
   });
 
+
+  /* ---------------- СЕТКА ПЛЕЙ-ОФФ (NBA): визуальная, вместо таблицы ---------------- */
+  const BRACKET_ROUND_ORDER = ['First Round', 'Quarterfinals', 'Conference Semifinals', 'Semifinals',
+    'Conference Finals', 'Final', 'NBA Finals'];
+
+  const isBracketTable = (t) => {
+    if (!t || t.g !== 'nba2k27' || !t.c) return false;
+    const k = t.c.map((c) => c[0]);
+    return k.includes('round') && k.includes('team1') && k.includes('team2');
+  };
+
+  function bracketCard(t) {
+    const col = (key) => t.c.findIndex((c) => c[0] === key);
+    const I = {
+      round: col('round'), conf: col('conference'), t1: col('team1'), t2: col('team2'),
+      s1: col('seed1'), s2: col('seed2'), win: col('winner'), ss: col('seriesScore'),
+      sc1: col('score1'), sc2: col('score2'), type: col('winType'), note: col('note'),
+    };
+    const gs = [1, 2, 3, 4, 5, 6, 7].map((n) => col('g' + n));
+    const get = (r, i) => (i >= 0 && r[i] !== undefined && r[i] !== null ? r[i] : '');
+    const clean = (v) => String(v == null ? '' : v).replace(/[\u{1F000}-\u{1FAFF}\u{FE0F}\u{200D}\u{20E3}]/gu, '').trim();
+
+    const rowOf = (r) => ({
+      round: clean(get(r, I.round)),
+      conf: (clean(get(r, I.conf)) === '—' || clean(get(r, I.conf)) === '-' ? '' : clean(get(r, I.conf))),
+      t1: clean(get(r, I.t1)), t2: clean(get(r, I.t2)),
+      seed1: get(r, I.s1), seed2: get(r, I.s2),
+      win: clean(get(r, I.win)),
+      ss: clean(get(r, I.ss)),
+      sc1: get(r, I.sc1), sc2: get(r, I.sc2),
+      type: clean(get(r, I.type)),
+      note: clean(get(r, I.note)),
+      games: gs.map((i) => clean(get(r, i))).filter(Boolean),
+    });
+    const rows = t.r.map(rowOf);
+    const hasTeams = rows.some((x) => x.t1 || x.t2);
+    const sortRounds = (a, b) => {
+      const ia = BRACKET_ROUND_ORDER.indexOf(a), ib = BRACKET_ROUND_ORDER.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    };
+
+    const scoreLine = (x) => {
+      const m = /^(\d+)\s*[-–:]\s*(\d+)$/.exec(x.ss);
+      if (m) return { w1: m[1], w2: m[2], text: 'Series ' + m[1] + '–' + m[2] };
+      const parts = [];
+      if (x.type && !/regulation|ot/i.test(x.type)) parts.push(x.type);
+      if (x.games.length) parts.push('Games: ' + x.games.join(' · '));
+      if (/regulation|ot/i.test(x.type)) parts.unshift(x.type);
+      return { w1: '', w2: '', text: parts.join(' · ') };
+    };
+
+    const teamLine = (name, seed, wins, isWin) => {
+      const src = name ? logoFor(name) : '';
+      const logo = src
+        ? `<img class="nbr__logo" src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">`
+        : '<span class="nbr__logo nbr__logo--ph"></span>';
+      return `<div class="nbr__team ${isWin ? 'is-win' : ''} ${name ? '' : 'is-tbd'}">
+        <span class="nbr__seed">${seed ? esc(String(seed)) : '·'}</span>
+        ${logo}
+        <span class="nbr__name">${name ? esc(teamDisplay(name)) : 'TBD'}</span>
+        <span class="nbr__w">${wins ? esc(String(wins)) : ''}</span>
+      </div>`;
+    };
+
+    const seriesCard = (x, isFinal) => {
+      const sc = scoreLine(x);
+      const win1 = x.win && x.t1 && x.win === x.t1;
+      const win2 = x.win && x.t2 && x.win === x.t2;
+      const meta = [sc.text, x.note && x.note.length < 90 ? x.note : ''].filter(Boolean).join(' · ');
+      return `<div class="nbr__series ${isFinal ? 'is-final' : ''} ${(x.t1 || x.t2) ? '' : 'is-empty'}">
+        ${teamLine(x.t1, x.seed1, sc.w1, win1)}
+        ${teamLine(x.t2, x.seed2, sc.w2, win2)}
+        ${meta ? `<div class="nbr__meta">${esc(meta)}</div>` : ''}
+      </div>`;
+    };
+
+    const roundBlock = (title, list, isFinal) => `<div class="nbr__round">
+      <div class="nbr__rlabel">${esc(title)}</div>
+      ${list.map((x) => seriesCard(x, isFinal)).join('')}
+    </div>`;
+
+    const confs = I.conf >= 0 ? [...new Set(rows.map((x) => x.conf).filter(Boolean))] : [];
+    let body = '';
+
+    if (confs.length) {
+      const finals = rows.filter((x) => !x.conf);
+      const confRounds = [...new Set(rows.filter((x) => x.conf).map((x) => x.round))].sort(sortRounds);
+      body = confs.map((conf) => `<div class="nbr__conf">
+        <div class="nbr__ctitle">${esc(conf === 'East' ? 'Eastern Conference' : conf === 'West' ? 'Western Conference' : conf)}</div>
+        <div class="nbr__flow" style="--cols:${confRounds.length}">
+          ${confRounds.map((rd) => roundBlock(rd, rows.filter((x) => x.conf === conf && x.round === rd))).join('')}
+        </div>
+      </div>`).join('');
+      if (finals.length) {
+        body += `<div class="nbr__conf nbr__conf--final">
+          ${roundBlock('NBA Finals', finals, true)}
+        </div>`;
+      }
+    } else {
+      const rounds = [...new Set(rows.map((x) => x.round))].sort(sortRounds);
+      body = `<div class="nbr__flow" style="--cols:${rounds.length}">
+        ${rounds.map((rd) => roundBlock(rd, rows.filter((x) => x.round === rd), /final/i.test(rd))).join('')}
+      </div>`;
+    }
+
+    return `<div class="tcard tcard--bracket">
+      <div class="tcard__head">
+        <span class="tcard__ic">${icon('trophy')}</span>
+        <span class="tcard__name">${esc(viewName(t))}</span>
+        <span class="tcard__rows">${rows.length ? rows.length + ' ' + plural(rows.length, 'серия', 'серии', 'серий') : 'нет данных'}</span>
+      </div>
+      <div class="nbr">
+        ${hasTeams ? '' : `<div class="nbr__hint">${icon('calendar')} Сетка заполнится автоматически, когда определится посев — сейчас в источнике только слоты раундов.</div>`}
+        ${body}
+      </div>
+    </div>`;
+  }
+
   function tcard(t) {
+    if (isBracketTable(t)) return bracketCard(t);
     const rows = t.r.length;
     const cols = t.c.map((c, i) => ({ c, i }));
     const showCols = cols;                       // все колонки — ничего не скрываем

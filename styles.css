@@ -1923,3 +1923,40 @@ html[data-theme="light"] .md-tab.is-active{color:#fff}
   display:flex;flex-direction:column;gap:8px;overflow:auto}
 .bracketwrap.is-full .bracket{flex:1;min-height:0}
 body.bracket-full{overflow:hidden}
+
+/* ---------- сетка плей-офф NBA (визуальная) ---------- */
+.tcard--bracket{grid-column:1 / -1}
+.nbr{display:flex;flex-direction:column;gap:16px;padding:14px 14px 6px}
+.nbr__hint{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);background:var(--panel2);border:1px dashed var(--line);border-radius:10px;padding:9px 12px}
+.nbr__conf{display:flex;flex-direction:column;gap:10px}
+.nbr__conf--final{margin-top:4px}
+.nbr__ctitle{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.nbr__flow{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(186px,1fr));gap:14px}
+.nbr__conf--final .nbr__flow{grid-template-columns:minmax(220px,340px)}
+.nbr__round{display:flex;flex-direction:column;gap:10px;justify-content:space-around;position:relative}
+.nbr__round+.nbr__round::before{
+  content:'';position:absolute;left:-8px;top:8px;bottom:8px;width:1px;
+  background:linear-gradient(180deg,transparent,var(--line) 12%,var(--line) 88%,transparent);
+}
+.nbr__rlabel{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.nbr__series{
+  border:1px solid var(--line);border-radius:12px;background:var(--panel2);
+  padding:8px 10px;display:flex;flex-direction:column;gap:3px;transition:.15s;
+}
+.nbr__series:hover{border-color:rgba(245,196,81,.35)}
+.nbr__series.is-empty{border-style:dashed;opacity:.75}
+.nbr__series.is-final{border-color:rgba(245,196,81,.5);box-shadow:0 0 0 1px rgba(245,196,81,.12) inset}
+.nbr__team{display:flex;align-items:center;gap:8px;font-size:13px;min-height:22px}
+.nbr__team.is-win{font-weight:700}
+.nbr__team.is-win .nbr__name{color:#f5c451}
+.nbr__team.is-tbd .nbr__name{color:var(--muted)}
+.nbr__seed{width:14px;flex:0 0 14px;text-align:center;font:600 10.5px var(--mono);color:var(--muted)}
+.nbr__logo{width:18px;height:18px;flex:0 0 18px;object-fit:contain}
+.nbr__logo--ph{display:inline-block;border-radius:50%;background:rgba(255,255,255,.07)}
+.nbr__name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nbr__w{font:700 12.5px var(--mono);font-variant-numeric:tabular-nums;color:var(--text)}
+.nbr__meta{font:500 11px var(--mono);color:var(--muted);margin-top:2px;white-space:normal}
+@media (max-width:1080px){
+  .nbr__flow{grid-template-columns:1fr}
+  .nbr__round+.nbr__round::before{display:none}
+}
