@@ -363,10 +363,17 @@
     else if (view === 'players') renderPlayers();
     else if (view === 'teams') renderTeams();
     else if (view === 'vs') renderCompare(S.vs.kind, S.vs.a, S.vs.b);
-    else if (view === 'team') { if (String(S.teamId || '').startsWith('nba-')) renderNbaTeamProfile(nbaTeamNameBySlug(String(S.teamId).slice(4))); else renderTeamProfile(S.teamId); }
+    else if (view === 'team') { if (String(S.teamId || '').startsWith('nba-')) {
+      // прямая ссылка на НБА-клуб: переключаем игру/сезон, иначе шапка и меню остаются футбольными
+      S.game = 'nba2k27'; S.season = NBA_DATA().season || S.season;
+      renderNbaTeamProfile(nbaTeamNameBySlug(String(S.teamId).slice(4)));
+    } else renderTeamProfile(S.teamId); }
     else if (view === 'player') {
       const nk = nbaPlayerKey(S.playerName);
-      if (nk && !(profiles().players || {})[nk]) { S.game = 'nba2k27'; renderNbaPlayerProfile(nk); }
+      if (nk && !(profiles().players || {})[nk]) {
+        S.game = 'nba2k27'; S.season = NBA_DATA().season || S.season;
+        renderNbaPlayerProfile(nk);
+      }
       else renderPlayerProfile(S.playerName);
     }
     else if (view === 'matchday') renderMatchday(S.mdTab);
