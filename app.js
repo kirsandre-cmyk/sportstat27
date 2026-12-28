@@ -916,6 +916,7 @@
     if (S.game === 'fc27' && /^Плей-офф$/i.test(sec || '')) return renderPlayoffBracket(section ? section.tables[0] : null);
     if (S.game === 'nba2k27' && /^Rosters?$/i.test(sec || '')) return renderNbaRosters(list);
     if (S.game === 'nba2k27' && /^Playoff Picture$/i.test(sec || '')) return renderPlayoffPicture(list);
+    if (S.game === 'nba2k27' && /^All-Star Game$/i.test(sec || '')) return renderNbaAllStar(list);
     if (S.game === 'nba2k27' && /^NBA — Title Contenders$/i.test(sec || '')) return renderTitleContenders(list);
     if (S.game === 'nba2k27' && /^NBA — Team Records$/i.test(sec || '')) return renderNbaTeamRecords(list);
     if (S.game === 'nba2k27' && /^NBA — Records \(All-Time\)$/i.test(sec || '')) return renderNbaRecords(list);
@@ -1433,6 +1434,7 @@
             ${p.age ? `<span class="tag">${p.age} лет</span>` : ''}
             ${p.ovr ? `<span class="tag tag--gold">OVR ${p.ovr}</span>` : ''}
             ${p.role ? `<span class="tag">${esc(p.role)}</span>` : ''}
+            ${p.allStar ? `<span class="tag tag--gold">All-Star · ${esc(p.allStar)}</span>` : ''}
             ${p.status ? `<span class="tag" style="color:#f87171">${esc(p.status)}</span>` : ''}
           </div>
         </div>
@@ -1538,6 +1540,151 @@
         <div class="pagehead__actions"><a class="btn btn--sm" href="#/g/${S.game}/${S.season}/${encodeURIComponent('Playoff Picture')}">${icon('chart')} Гонка за плей-офф</a></div>
       </div>
       <div class="recgrid">${blocks}</div>`;
+  }
+
+
+  /* ---------------- Звёздный уик-энд NBA ---------------- */
+  function renderNbaAllStar(list) {
+    const byName = {};
+    list.forEach((t) => { byName[String(t.n)] = t; });
+    const get = (n) => byName[n] || null;
+    const col = (t, k) => (t ? t.c.findIndex((c) => c[0] === k) : -1);
+    const rowOf = (t, r) => {
+      const o = {};
+      if (!t) return o;
+      t.c.forEach((c, n) => { o[c[0]] = r[n]; });
+      return o;
+    };
+
+    const tour = get('ASG — Mini-Tournament Results');
+    const stand = get('ASG — Team Standings');
+    const finW = get('ASG — Final Box Score — Team World');
+    const finU = get('ASG — Final Box Score — Team USA');
+    const rsGame = get('ASG — Rising Stars — Game');
+    const rsU = get('ASG — Rising Stars — Team USA Box Score');
+    const rsW = get('ASG — Rising Stars — Team World Box Score');
+    const rsStats = get('ASG — Weekend Team Stats');
+    const three = get('ASG — 3-Point Contest');
+    const dunk = get('ASG — Slam Dunk Contest');
+    const rosters = [get('ASG — Team USA Roster'), get('ASG — Team World Roster'), get('ASG — Team Stars Roster')].filter(Boolean);
+
+    const boxRow = (t, r) => {
+      const o = rowOf(t, r);
+      const isDnp = String(o.player) === '—';
+      if (isDnp) return `<div class="asg-dnp">${esc(o.note)}</div>`;
+      return `<div class="asg-row">
+        <span class="asg-row__name"${nbaPlayerKey(o.player) ? ` data-player="${esc(nbaPlayerKey(o.player))}" role="link" tabindex="0" title="Профиль игрока"` : ''}>${esc(o.player)}</span>
+        <span class="asg-row__pts">${o.points === '' ? '—' : esc(o.points)}</span>
+        <span class="asg-row__st">${[o.rebounds !== '' && o.rebounds !== undefined ? o.rebounds + ' REB' : '', o.assists !== '' && o.assists !== undefined ? o.assists + ' AST' : '', o.blocks !== '' && o.blocks !== undefined ? o.blocks + ' BLK' : '', o.steals !== '' && o.steals !== undefined ? o.steals + ' STL' : ''].filter(Boolean).join(' · ') || '—'}</span>
+        <span class="asg-row__fg">${esc(o.fg || '')}${o.three ? ' · ' + esc(o.three) : ''}${o.note ? ' · ' + esc(o.note) : ''}</span>
+      </div>`;
+    };
+
+    const boxTable = (t) => (t ? t.r.map((r) => boxRow(t, r)).join('') : '');
+
+    const gameRow = (t, r) => {
+      const o = rowOf(t, r);
+      const w = Number(o.score1) > Number(o.score2);
+      return `<div class="asg-game">
+        <span class="asg-game__round">${esc(o.game)}</span>
+        <span class="asg-game__t ${w ? 'is-win' : ''}">${esc(o.team1)}</span>
+        <span class="asg-game__sc">${esc(o.score1)}:${esc(o.score2)}${o.overtime ? ' <em>' + esc(o.overtime) + '</em>' : ''}</span>
+        <span class="asg-game__t ${!w ? 'is-win' : ''}">${esc(o.team2)}</span>
+        ${o.note ? `<span class="asg-game__note">${esc(o.note)}</span>` : ''}
+      </div>`;
+    };
+
+    const standRow = (t, r) => {
+      const o = rowOf(t, r);
+      return `<span class="asg-chip"><b>${esc(o.team)}</b> ${o.wins}-${o.losses} <em>${o.pointsFor}:${o.pointsAgainst}</em></span>`;
+    };
+
+    const rosterCard = (t) => {
+      const o0 = t.r[0] || [];
+      return `<div class="asg-roster">
+        <div class="asg-roster__head">${esc(String(t.n).replace('ASG — ', '').replace(' Roster', ''))}<span>${t.r.length}</span></div>
+        ${t.r.map((r) => { const o = rowOf(t, r); return `<div class="asg-rrow">
+          <span class="asg-rrow__pos">${esc(o.position || '')}</span>
+          <span class="asg-rrow__name"${nbaPlayerKey(o.player) ? ` data-player="${esc(nbaPlayerKey(o.player))}" role="link" tabindex="0" title="Профиль игрока"` : ''}>${esc(o.player)}</span>
+          <span class="asg-rrow__team">${esc(o.team || '')}</span>
+          ${o.ovr ? `<span class="asg-rrow__ovr">${esc(o.ovr)}</span>` : ''}
+        </div>`; }).join('')}
+      </div>`;
+    };
+
+    const rs = rsGame ? rowOf(rsGame, rsGame.r[0]) : null;
+
+    app.innerHTML = `
+      ${crumbs([...baseCrumbs(), { label: 'All-Star Game' }])}
+      <div class="pagehead">
+        <div>
+          <h1>All-Star Game</h1>
+          <div class="pagehead__sub">Звёздный уик-энд 18–20 февраля 2028: матч восходящих звёзд, мини-турнир Матча всех звёзд (Team USA · Team World · Team Stars) и конкурсы.</div>
+          <div class="pagehead__meta">
+            <span class="tag tag--accent">${GAME_NAME[S.game]}</span>
+            <span class="tag">сезон ${S.season}</span>
+            ${quarterTag(S.season)}
+            <span class="tag">18–20 Feb 2028</span>
+          </div>
+        </div>
+        <div class="pagehead__actions"><a class="btn btn--sm" href="#/tables">${icon('table')} Все таблицы</a></div>
+      </div>
+
+      <div class="grid2">
+        <div class="reccard">
+          ${recHead('Матч всех звёзд · мини-турнир', '', '20 Feb 2028', 'Четыре матча по одной четверти')}
+          <div class="rblock">${tour ? tour.r.map((r) => gameRow(tour, r)).join('') : ''}</div>
+          <div class="asg-chips">${stand ? stand.r.map((r) => standRow(stand, r)).join('') : ''}</div>
+        </div>
+        <div class="reccard">
+          ${recHead('Матч восходящих звёзд', '', rs ? `${rs.score1}:${rs.score2}` : '18 Feb 2028', rs ? `${rs.team1} — ${rs.team2}` : '')}
+          <div class="rblock">
+            ${rs ? `<div class="asg-quarters">${esc(rs.quarters)}<em>${esc(rs.note || '')}</em></div>` : ''}
+            ${rsStats ? rsStats.r.map((r) => { const o = rowOf(rsStats, r); return `<div class="asg-stat"><span>${esc(o.category)}</span><b>${esc(o.teamUSA)}</b><b>${esc(o.teamWorld)}</b></div>`; }).join('') : ''}
+          </div>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:12px">
+        <div class="reccard">
+          ${recHead('Финал · Team World', '', finW ? finW.r.reduce((a, r) => a + Number(rowOf(finW, r).points || 0), 0) + ' PTS' : '', '33:31 против Team USA')}
+          <div class="rblock">${boxTable(finW)}</div>
+        </div>
+        <div class="reccard">
+          ${recHead('Финал · Team USA', '', finU ? finU.r.reduce((a, r) => a + Number(rowOf(finU, r).points || 0), 0) + ' PTS' : '', '31 очко в финале')}
+          <div class="rblock">${boxTable(finU)}</div>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:12px">
+        <div class="reccard">
+          ${recHead('Восходящие звёзды · Team USA', '', rsU ? rsU.r.length + ' игроков' : '', '110:106 против Team World')}
+          <div class="rblock">${boxTable(rsU)}</div>
+        </div>
+        <div class="reccard">
+          ${recHead('Восходящие звёзды · Team World', '', rsW ? rsW.r.length + ' игроков' : '', 'Лидеры матча 18 февраля')}
+          <div class="rblock">${boxTable(rsW)}</div>
+        </div>
+      </div>
+
+      <div class="secgrouphead">Составы Матча всех звёзд<span class="secgrouphead__n">${rosters.reduce((a, t) => a + t.r.length, 0)}</span></div>
+      <div class="asg-rosters">${rosters.map(rosterCard).join('')}</div>
+
+      <div class="grid2" style="margin-top:12px">
+        <div class="reccard">
+          ${recHead('Конкурс трёхочковых', '', 'Winner: B. Miller', 'Участники и их сезонный процент')}
+          <div class="rblock">${three ? three.r.map((r) => { const o = rowOf(three, r); return `<div class="asg-row">
+            <span class="asg-row__name"${nbaPlayerKey(o.player) ? ` data-player="${esc(nbaPlayerKey(o.player))}" role="link" tabindex="0" title="Профиль игрока"` : ''}>${esc(o.player)}${o.result ? ` <em class="asg-win">${esc(o.result)}</em>` : ''}</span>
+            <span class="asg-row__pts">${esc(o.seasonThreePct)}</span>
+            <span class="asg-row__st">${esc(o.team)}</span></div>`; }).join('') : ''}</div>
+        </div>
+        <div class="reccard">
+          ${recHead('Слэм-данк контест', '', 'Winner: K. Sanders', 'Участники')}
+          <div class="rblock">${dunk ? dunk.r.map((r) => { const o = rowOf(dunk, r); return `<div class="asg-row">
+            <span class="asg-row__name"${nbaPlayerKey(o.player) ? ` data-player="${esc(nbaPlayerKey(o.player))}" role="link" tabindex="0" title="Профиль игрока"` : ''}>${esc(o.player)}${o.result ? ` <em class="asg-win">${esc(o.result)}</em>` : ''}</span>
+            <span class="asg-row__st">${esc(o.team)}</span></div>`; }).join('') : ''}</div>
+        </div>
+      </div>`;
   }
 
   /* ---------------- СЕТКА ПЛЕЙ-ОФФ (NBA): визуальная, вместо таблицы ---------------- */
