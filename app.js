@@ -950,6 +950,7 @@
         </div>
       </div>
 
+      ${S.game === 'nba2k27' && /40|Triple-Doubles/i.test(sec || '') ? eraLegend() : ''}
       ${S.game === 'nba2k27' && COMMON_SEC_RE.test(sec || '') ? quarterNote(secSeason) : ''}
       ${fallbackFrom ? noticeHTML(`Исторические таблицы не привязаны к сезону. В сезоне ${fallbackFrom} строк нет — показаны данные сезона ${secSeason}.`, sec, S.game, secSeason) : ''}
       ${list.length ? `<div class="tablecards">
@@ -994,6 +995,27 @@
 
 
 
+
+
+  // пороги «событий» по эрам: 12 минут — 40+ и 10-10-10, 5 минут — 20+ и 5-5-5
+  function eraLegend() {
+    const q = QUARTERS();
+    if (!q || !q.thresholds) return '';
+    const pts = q.thresholds.points || {}, td = q.thresholds.tripleDouble || {}, mins = q.bySeason || {};
+    const seasons = Object.keys(pts).map(Number).sort((a, b) => a - b).filter((x) => mins[String(x)]);
+    const groups = [];
+    seasons.forEach((x) => {
+      const key = `${mins[String(x)]}|${pts[String(x)]}|${td[String(x)]}`;
+      const last = groups[groups.length - 1];
+      if (last && last.key === key) last.to = x;
+      else groups.push({ key, from: x, to: x, m: mins[String(x)], p: pts[String(x)], t: td[String(x)] });
+    });
+    const rows = groups.map((g) => {
+      const range = g.from === g.to ? String(g.from) : `${g.from}–${g.to}`;
+      return `<span class="eralegend__row"><b>${range}</b><em>четверть ${g.m} мин</em> порог <b>${g.p}+ очков</b> · трипл-дабл <b>${g.t}-${g.t}-${g.t}</b></span>`;
+    }).join('');
+    return `<div class="eralegend">${rows}</div>`;
+  }
 
   /* ---------------- длина четверти по сезонам ---------------- */
   const QUARTERS = () => ((S.data && S.data.meta && S.data.meta.quarters) || null);
