@@ -668,7 +668,7 @@
       ${crumbs([{ label: 'Главная', href: '#/' }, { label: GAME_NAME[g] }])}
 
       <section class="dash">
-        <div class="dash__kicker">${esc(GAME_NAME[g])}${isFc ? ' · Суперлига' : ''} · сезон ${s}</div>
+        <div class="dash__kicker">${esc(GAME_NAME[g])}${isFc ? ' · Суперлига' : ''} · сезон ${s}${g === 'nba2k27' ? quarterKicker(s) : ''}</div>
         <h1 class="dash__title">Сезон ${s} <span class="dash__state dash__state--${state === 'завершён' ? 'done' : 'live'}">${state}</span></h1>
 
         ${progress ? `<div class="dash__prog">
@@ -939,6 +939,7 @@
           <div class="pagehead__meta">
             <span class="tag tag--accent">${GAME_NAME[S.game]}</span>
             <span class="tag">сезон ${secSeason}</span>
+            ${S.game === 'nba2k27' ? quarterTag(secSeason) : ''}
             <span class="tag">${list.length} ${plural(list.length, 'таблица', 'таблицы', 'таблиц')}</span>
             <span class="tag">${section.rows.toLocaleString('ru-RU')} ${plural(section.rows, 'строка', 'строки', 'строк')}</span>
           </div>
@@ -949,6 +950,7 @@
         </div>
       </div>
 
+      ${S.game === 'nba2k27' && COMMON_SEC_RE.test(sec || '') ? quarterNote(secSeason) : ''}
       ${fallbackFrom ? noticeHTML(`Исторические таблицы не привязаны к сезону. В сезоне ${fallbackFrom} строк нет — показаны данные сезона ${secSeason}.`, sec, S.game, secSeason) : ''}
       ${list.length ? `<div class="tablecards">
         ${list.map((t) => tcard(t)).join('')}
@@ -991,6 +993,26 @@
 
 
 
+
+
+  /* ---------------- длина четверти по сезонам ---------------- */
+  const QUARTERS = () => ((S.data && S.data.meta && S.data.meta.quarters) || null);
+  function quarterTag(season) {
+    const q = QUARTERS();
+    const m = q && (q.bySeason || {})[String(season)];
+    if (!m) return '';
+    return `<span class="tag ${m <= 5 ? 'tag--gold' : ''}">четверть ${m} мин</span>`;
+  }
+  function quarterKicker(season) {
+    const q = QUARTERS();
+    const m = q && (q.bySeason || {})[String(season)];
+    return m ? ` · четверть ${m} мин` : '';
+  }
+  function quarterNote(season) {
+    const q = QUARTERS();
+    if (!q) return '';
+    return `<div class="qnote">${icon('clock')} <span>${esc(q.note)}</span></div>`;
+  }
 
   /* ---------------- NBA: агрегаты клубов и игроков (data.nba) ---------------- */
   const NBA_DATA = () => (window.SS_DATA && window.SS_DATA.nba) || { teams: {}, players: {} };
@@ -1260,6 +1282,7 @@
           <div class="pagehead__meta">
             <span class="tag tag--accent">${GAME_NAME[S.game]}</span>
             <span class="tag">сезон ${S.season}</span>
+            ${quarterTag(S.season)}
             <span class="tag tag--ok">1–6 — плей-офф</span>
             <span class="tag">7–10 — плей-ин</span>
           </div>
@@ -1485,6 +1508,7 @@
           <div class="pagehead__meta">
             <span class="tag tag--accent">${GAME_NAME[S.game]}</span>
             <span class="tag">сезон ${S.season}</span>
+            ${quarterTag(S.season)}
             <span class="tag">${rows.length} клубов</span>
             <a class="tag" href="#/analytics">Графики ${icon('chevR')}</a>
           </div>
@@ -3522,6 +3546,7 @@
           <div class="pagehead__meta">
             <span class="tag tag--accent">${GAME_NAME[S.game]}</span>
             <span class="tag">сезон ${S.season}</span>
+            ${quarterTag(S.season)}
             <span class="tag">${teams.length} клубов</span>
             <span class="tag">${players.length} игроков</span>
           </div>

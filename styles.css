@@ -2081,3 +2081,8 @@ body.bracket-full{overflow:hidden}
 .tcline__bar{height:7px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}
 .tcline__bar i{display:block;height:100%;border-radius:4px}
 .tcline__idx{font:800 12.5px var(--mono);text-align:right;color:#f5c451}
+
+/* ---------- формат сезона: длина четверти ---------- */
+.qnote{display:flex;gap:9px;align-items:flex-start;margin:0 0 14px;padding:10px 13px;border:1px solid rgba(245,196,81,.35);
+  border-radius:11px;background:rgba(245,196,81,.07);font-size:12px;line-height:1.5;color:#e8dcc0}
+.qnote svg{flex:0 0 15px;width:15px;height:15px;margin-top:1px;color:#f5c451}
