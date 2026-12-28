@@ -951,7 +951,7 @@
         </div>
       </div>
 
-      ${S.game === 'nba2k27' && /40|Triple-Doubles/i.test(sec || '') ? eraLegend() : ''}
+      ${S.game === 'nba2k27' && /40|Triple-Doubles|20\+ Point/i.test(sec || '') ? eraLegend() : ''}
       ${S.game === 'nba2k27' && COMMON_SEC_RE.test(sec || '') ? quarterNote(secSeason) : ''}
       ${fallbackFrom ? noticeHTML(`Исторические таблицы не привязаны к сезону. В сезоне ${fallbackFrom} строк нет — показаны данные сезона ${secSeason}.`, sec, S.game, secSeason) : ''}
       ${list.length ? `<div class="tablecards">
@@ -1015,7 +1015,9 @@
       const range = g.from === g.to ? String(g.from) : `${g.from}–${g.to}`;
       return `<span class="eralegend__row"><b>${range}</b><em>четверть ${g.m} мин</em> порог <b>${g.p}+ очков</b> · трипл-дабл <b>${g.t}-${g.t}-${g.t}</b></span>`;
     }).join('');
-    return `<div class="eralegend">${rows}</div>`;
+    const caveat = '<span class="eralegend__note">С 21 марта 2028 часть матчей сезона-2027 '
+      + 'идёт в пятиминутном формате — для них порог <b>20+ очков</b> (раздел «20+ Point Performances»).</span>';
+    return `<div class="eralegend">${rows}${caveat}</div>`;
   }
 
   /* ---------------- длина четверти по сезонам ---------------- */
