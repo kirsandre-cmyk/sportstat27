@@ -1062,11 +1062,19 @@
     for (const k in T) if (nbaSlug(k) === slug) return k;
     return '';
   }
-  function nbaPlayerKey(raw) {
-    const P = NBA_DATA().players || {};
-    const whole = stripColor(String(raw)).trim();
-    if (P[pidOf(whole)]) return P[pidOf(whole)].name;
-    return '';
+  function nbaPlayerKey(raw, team) {
+    const D = NBA_DATA();
+    const P = D.players || {};
+    const A = D.aliases || {};
+    const id = pidOf(stripColor(String(raw)).trim());
+    const cands = (A[id] || []).filter((k) => P[k]);
+    if (!cands.length) return P[id] ? id : '';
+    if (team) {
+      const t = nbaSlug(String(team));
+      const hit = cands.find((k) => nbaSlug(P[k].team || '') === t);
+      if (hit) return hit;
+    }
+    return cands.find((k) => !/#\d+$/.test(k)) || cands[0];
   }
   const nbaUrlTeam = (name) => `#/team/${encodeURIComponent(nbaTeamId(name))}`;
 
@@ -1337,7 +1345,7 @@
     const idxCls = Number(tm.index) >= 72 ? 'is-elite' : Number(tm.index) >= 58 ? 'is-great' : Number(tm.index) >= 42 ? 'is-good' : 'is-low';
     const roster = (tm.roster || []).map((p) => `<div class="rrow ${p.role === 'Starter' ? 'is-start' : ''}">
         <span class="rrow__pos">${esc(p.pos || '—')}</span>
-        <span class="rrow__name" data-player="${esc(p.name)}" role="link" tabindex="0" title="Профиль игрока">${esc(p.name)}</span>
+        <span class="rrow__name" data-player="${esc(p.key || nbaPlayerKey(p.name, name) || p.name)}" role="link" tabindex="0" title="Профиль игрока">${esc(p.name)}</span>
         ${p.status ? `<span class="rrow__flag">${esc(p.status)}</span>` : ''}
         <span class="rrow__age">${p.age || ''}</span>
         <span class="rrow__ovr ${Number(p.ovr) >= 90 ? 'is-elite' : Number(p.ovr) >= 85 ? 'is-great' : Number(p.ovr) >= 80 ? 'is-good' : 'is-low'}">${p.ovr || '—'}</span>
@@ -1417,7 +1425,8 @@
 
   /* ---------------- Страница игрока NBA ---------------- */
   function renderNbaPlayerProfile(name) {
-    const p = (NBA_DATA().players || {})[pidOf(name)];
+    const PP = NBA_DATA().players || {};
+    const p = PP[pidOf(name)] || PP[name];
     if (!p) {
       app.innerHTML = `${crumbs([{ label: 'Главная', href: '#/' }, { label: 'Игроки', href: '#/players' }, { label: 'Не найдено' }])}
         <div class="card"><div class="empty"><strong>Игрок не найден</strong><a class="btn" href="#/players">← Все игроки</a></div></div>`;
